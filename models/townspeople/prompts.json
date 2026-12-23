@@ -1,0 +1,56 @@
+[
+  {
+    "name": "folk1-cowboy",
+    "prompt": "Full-body realistic 3D character of a rugged cowboy townsman from an 1880s Wild West frontier town, standing in an A-pose. Brown felt wide-brimmed cowboy hat, thick dark mustache, red bandana tied around his neck, rust-red cotton work shirt under a dark brown leather vest, navy blue denim trousers, leather belt with a brass buckle, tall tan leather cowboy boots. Sun-tanned skin, dark brown hair. Natural adult proportions.",
+    "texture": "Rust-red cotton shirt, dark brown leather vest, red bandana, navy blue denim trousers, brown felt cowboy hat, tan leather boots, sun-tanned skin, detailed face with a dark mustache. Realistic fabric and leather.",
+    "height": 1.8
+  },
+  {
+    "name": "folk2-woman-blue",
+    "prompt": "Full-body realistic 3D character of a young frontier woman from an 1880s Wild West town, standing in an A-pose. Long-sleeved dark blue cotton prairie dress with a high collar, skirt reaching her ankles, a cream-white apron tied at the waist, chestnut brown hair pinned up in a bun, fair skin, small dark brown leather boots. Natural adult proportions.",
+    "texture": "Dark blue cotton dress, cream-white apron, chestnut brown hair in a bun, fair skin, detailed face, dark brown leather boots. Realistic fabric.",
+    "height": 1.66
+  },
+  {
+    "name": "folk3-old-man",
+    "prompt": "Full-body realistic 3D character of an elderly man from an 1880s Wild West frontier town, standing in an A-pose. Black bowler hat, full grey beard and grey hair, weathered kind face, beige linen shirt with a buttoned collar, dark brown leather suspenders, brown wool trousers, worn dark leather boots. Natural adult proportions.",
+    "texture": "Black felt bowler hat, grey beard and hair, beige linen shirt, dark brown leather suspenders, brown wool trousers, worn dark leather boots, weathered skin, detailed face. Realistic fabric and leather.",
+    "height": 1.74
+  },
+  {
+    "name": "folk4-cowboy-tan-hat",
+    "prompt": "Full-body realistic 3D character of a tall Black cowboy from an 1880s Wild West frontier town, standing in an A-pose. Light tan wide-brimmed cowboy hat, olive green cotton shirt with the sleeves rolled up to the elbows, brown canvas trousers, leather belt, dark brown leather cowboy boots. Dark brown skin, short black hair, clean-shaven. Natural adult proportions.",
+    "texture": "Light tan felt cowboy hat, olive green cotton shirt with rolled sleeves, bare dark brown forearms, brown canvas trousers, dark brown leather boots, dark brown skin, detailed face. Realistic fabric and leather.",
+    "height": 1.85
+  },
+  {
+    "name": "folk5-woman-plum",
+    "prompt": "Full-body realistic 3D character of a Black woman from an 1880s Wild West frontier town, standing in an A-pose. Long-sleeved plum purple cotton dress with the skirt reaching her ankles, a cream sash tied around her waist, long straight black hair falling past her shoulders, dark brown skin, black leather boots. Natural adult proportions.",
+    "texture": "Plum purple cotton dress, cream sash at the waist, long black hair, dark brown skin, detailed face, black leather boots. Realistic fabric.",
+    "height": 1.65
+  },
+  {
+    "name": "folk6-workman-cap",
+    "prompt": "Full-body realistic 3D character of a stocky workman from an 1880s Wild West frontier town, standing in an A-pose. Grey wool flat cap, short sandy-brown beard and hair, mustard-yellow short-sleeved work shirt showing bare forearms, charcoal grey trousers, leather belt, brown leather work boots. Fair skin. Natural adult proportions.",
+    "texture": "Grey wool flat cap, sandy-brown beard, mustard-yellow short-sleeved shirt, bare fair-skinned arms, charcoal grey trousers, brown leather boots, detailed face. Realistic fabric and leather.",
+    "height": 1.76
+  },
+  {
+    "name": "folk7-banker",
+    "prompt": "Full-body realistic 3D character of a well-dressed banker from an 1880s Wild West frontier town, standing in an A-pose. Black bowler hat, neat black mustache, crisp white dress shirt, dark red waistcoat with brass buttons, charcoal black trousers, polished black leather shoes. Tanned skin, short black hair. Natural adult proportions.",
+    "texture": "Black felt bowler hat, white dress shirt, dark red waistcoat with brass buttons, charcoal black trousers, polished black shoes, tanned skin, detailed face with a black mustache. Realistic fabric.",
+    "height": 1.78
+  },
+  {
+    "name": "folk8-woman-brown",
+    "prompt": "Full-body realistic 3D character of a middle-aged frontier woman from an 1880s Wild West town, standing in an A-pose. Long-sleeved rust-brown cotton dress with the skirt reaching her ankles, a light beige apron tied at the waist, sandy blonde hair pinned up in a bun, fair skin, dark brown leather boots. Natural adult proportions.",
+    "texture": "Rust-brown cotton dress, light beige apron, sandy blonde hair in a bun, fair skin, detailed face, dark brown leather boots. Realistic fabric.",
+    "height": 1.64
+  },
+  {
+    "name": "folk9-cowboy-black-hat",
+    "prompt": "Full-body realistic 3D character of a Black cowboy from an 1880s Wild West frontier town, standing in an A-pose. Black wide-brimmed cowboy hat, cream-colored bandana tied around his neck, steel blue cotton shirt, brown canvas trousers, leather belt, dark brown leather cowboy boots. Dark brown skin, short black hair, short stubble. Natural adult proportions.",
+    "texture": "Black felt cowboy hat, cream bandana, steel blue cotton shirt, brown canvas trousers, dark brown leather boots, dark brown skin, detailed face. Realistic fabric and leather.",
+    "height": 1.82
+  }
+]

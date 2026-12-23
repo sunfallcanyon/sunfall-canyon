@@ -1,0 +1,17 @@
+# installed packages
+node_modules/
+__pycache__/
+
+# made by the tests and the model scripts
+tests/out/
+build/
+
+# keys and private settings
+.env
+.env.*
+*.pem
+*.key
+
+# junk from computers
+.DS_Store
+Thumbs.db
