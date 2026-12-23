@@ -1,0 +1,17 @@
+{
+  "name": "sunfall-canyon",
+  "version": "52.0.0",
+  "private": true,
+  "description": "Sunfall Canyon, a 3D flying and exploring game that runs in the browser",
+  "scripts": {
+    "test": "node tests/run.js v52 HAP 1280 720"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "0.22.0",
+    "sharp": "0.33.5",
+    "three": "0.160.0"
+  }
+}
