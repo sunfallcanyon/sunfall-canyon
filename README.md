@@ -2,7 +2,7 @@
 
 A 3D game in one file. Fly a glider through canyons, land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home.
 
-**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 52.
+**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 53.
 
 ## What's in here
 

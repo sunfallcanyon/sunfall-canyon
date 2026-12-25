@@ -11806,6 +11806,7 @@ const missionDone = (id) => MS.done.includes(id);
 const spaceOK = () => missionDone('earth');
 const hyperOK = () => missionDone('proxb');
 const DUST_NEED = 3.5;
+const dustFull = () => !missionDone('moon') && MS.dust >= DUST_NEED;   // the incubator is full and still aboard: a station comes next, not the Moon again
 // type: cave (find one thing underground, carry it back, install it), collect (things lying around), detect (buried, find them with the detector)
 const MISSIONS = [
   { id: 'earth', world: 'earth', z: -2300, title: 'The Drive', type: 'cave', item: 'interstellar drive', short: 'drive', verb: 'Install', reward: 25000, unlock: 'Space travel',
@@ -14026,8 +14027,8 @@ function completeMission(m) {
   showBanner(`Mission complete · +${fmtBig(m.reward * ampMul())}`, m.title, `Unlocked: ${m.unlock}`);
   Sound.chime(4); Sound.chime(7); Sound.chime(10);
   if (state === 'station') renderShop();
-  const next = recommended();
-  if (next) setTimeout(() => popup(`Recommended: ${worldName(next.world)}`, 'teal'), 2600);
+  const next = recommended(), go = dustFull() ? 'any station · deliver the moon dust' : next && worldName(next.world);
+  if (go) setTimeout(() => popup(`Recommended: ${go}`, 'teal'), 2600);
   if (m.id === 'proxb') setTimeout(() => showBanner('Hyperdrive online', 'Press H in space', 'Jump to other stars in the Milky Way, then on to other galaxies'), 4200);
   if (m.gkey && ['siriusb', 'trappist', 'betelgeuse'].every(missionDone)) setTimeout(() => showBanner('Galaxy key complete', 'Intergalactic jumps unlocked', 'Andromeda is waiting'), 4200);
   if (m.id === 'lmc') CUT.endSoon();   // the last world explored: the ending, home to Earth at sundown
@@ -14402,7 +14403,7 @@ function updatePrompt(dt) {
     } };
     else if (f.carrying && shipD < 6) p = { key: 'install', text: `Hold E · ${m.verb.toLowerCase()} the ${m.item}`, btn: m.verb, hold: 3, act: () => { f.carrying = null; heldItem.clear(); completeMission(m); } };
     else if (shipD < 6 && !needsRepair() && (f.grounded || f.swim)) p = { key: 'board', text: 'E · Enter the ship', btn: 'Enter ship', hold: 0, act: () => EGR.in() };
-    else if (shipD < 6) p = { key: 'nb', text: 'Weld the damage before you can fly', btn: 'Weld first', hold: 0, act: () => {} };
+    else if (shipD < 6 && needsRepair()) p = { key: 'nb', text: 'Weld the damage before you can fly', btn: 'Weld first', hold: 0, act: () => {} };
     if (!p && m && !missionDone(m.id)) {
       for (const it of site.nodes) if (!it.done && Math.hypot(it.p.x - f.pos.x, it.p.z - f.pos.z) < 3) { p = collectPrompt(m, it); break; }
       if (!p) for (const it of site.buried) if (!it.done && Math.hypot(it.p.x - f.pos.x, it.p.z - f.pos.z) < 2.4) { p = collectPrompt(m, it); break; }
@@ -15500,7 +15501,7 @@ function updateMissions(dt) {
   if (hullDmg.length && Math.random() < dt * 8) { const d = hullDmg.find((x) => !x.fixed); if (d) { ship.root.updateMatrixWorld(true); const w = ship.body.localToWorld(d.p.clone()); smoke.emit(w.x, w.y, w.z, rnd(0.5), 1.5 + Math.random(), rnd(0.5), 0.18, 0.16, 0.15, 0.4, 1.4, 2, -0.5, 0.4, 2.5); } }
   if (pilot.mode !== 'foot') { $('prompt').hidden = !(pilot.mode === 'ground' && P.speed < 0.8 && state === 'playing'); actBtn.hidden = !(isTouch && state === 'playing' && pilot.mode === 'ground' && P.speed < 0.8); if (pilot.mode === 'ground') { $('promptText').textContent = touchText('E · Leave the ship'); $('promptBar').style.width = '0%'; setAct('Leave ship'); } RIG.hide(); sprintBtn.hidden = true; helmBtn.hidden = true; if (!foot.inCave) flashlight.intensity = 0; }
   // left the strip far behind: never move the player, just put a fresh strip ahead in the direction they're flying
-  if (state === 'playing' && SITE && pilot.mode === 'air' && world.mode === 'atmo' && !missionDone(SITE.m.id)) {
+  if (state === 'playing' && SITE && pilot.mode === 'air' && world.mode === 'atmo' && !missionDone(SITE.m.id) && !(SITE.m.deliver && dustFull())) {
     const dz = SITE.z - P.pos.z, fz = -Math.cos(P.h);
     if (Math.abs(dz) > SITE.len * 0.5 + 1500 && dz * fz < 0) {
       moveSiteAhead(P.pos.z + (fz < 0 ? -2400 : 2400));
@@ -15513,11 +15514,14 @@ function objectiveText() {
   const fo = FAIL.objective(); if (fo) return fo;
   const m = SITE && SITE.m;
   if (m && !missionDone(m.id) && world.mode === 'atmo') {
+    const full = m.deliver && dustFull();   // nothing left to land for: the dust goes to a station next
     if (pilot.mode === 'air') {
+      if (full) return 'Incubator full · fly to space and dock at any station';
       const dz = SITE.z - P.pos.z, dist = Math.abs(dz);
       if (dist > 320) return dz * -Math.cos(P.h) >= 0 ? `Fly to the beacon · ${fmtDist(dist)} ahead` : `The beacon is ${fmtDist(dist)} behind you · turn around`;
       return 'Gear down (G), flaps (V), throttle back (Z) and land on the strip';
     }
+    if (full && pilot.mode === 'ground' && !needsRepair()) return 'Incubator full · take off and fly it to any station';
     if (pilot.mode === 'ground') return P.speed > 0.8 ? (pilot.brake ? 'Braking' : isTouch ? 'Rolling out · hold Brake to stop sooner' : 'Rolling out · hold C to brake') : needsRepair() ? (isTouch ? 'Tap Leave ship and weld the damage' : 'Leave the ship (E) and weld the damage') : isTouch ? 'Tap Leave ship to get out' : 'Leave the ship (E)';
     if (needsRepair()) return 'Weld the damage with the fabricate welder';
     if (m.type === 'cave') {
@@ -15528,7 +15532,7 @@ function objectiveText() {
     if (have >= m.need) return m.deliver ? 'Incubator full · board the ship and take it to a station' : 'Done here · back to the ship';
     return m.deliver ? `Scoop moon dust · incubator ${have.toFixed(2)} / ${m.need.toFixed(2)} t` : `${m.type === 'detect' ? 'Dig up' : 'Collect'} ${m.item} · ${have} / ${m.need}`;
   }
-  if (!missionDone('moon') && MS.dust >= DUST_NEED && !(SITE && SITE.m.id === 'moon' && world.mode === 'atmo')) return `Take the incubator (${MS.dust.toFixed(2)} t of moon dust) to any station`;
+  if (dustFull()) return `Take the incubator (${MS.dust.toFixed(2)} t of moon dust) to any station`;
   if (!spaceOK() && world.mode === 'atmo') return 'Find the interstellar drive: follow the beacon down the canyon';
   return BIG.objective();
 }
@@ -15536,7 +15540,7 @@ function updateMissionHud() {
   const playing = state === 'playing';
   const rec = recommended(), here = SITE && SITE.m && !missionDone(SITE.m.id) && world.mode === 'atmo';
   const recEl = $('recommend');
-  const delivering = !missionDone('moon') && MS.dust >= DUST_NEED;
+  const delivering = dustFull();
   const showRec = playing && rec && !here && spaceOK();
   recEl.hidden = !showRec;
   if (showRec) setText('rec', delivering ? 'Any station · deliver the moon dust' : `${worldName(rec.world)} · ${rec.title}`);
@@ -15562,7 +15566,7 @@ function updateMissionHud() {
 }
 // moon dust becomes hull plating at any station
 function deliverAtStation() {
-  if (!missionDone('moon') && MS.dust >= DUST_NEED) {
+  if (dustFull()) {
     MS.dust = 0; saveMS();
     completeMission(MISSION_BY.moon);
     popup('3.5 t of moon dust delivered · Hull plating unlocked for good', 'teal');
@@ -15665,7 +15669,7 @@ function renderMissionLog() {
   }).join('');
 }
 function missionTarget() {
-  if (!missionDone('moon') && MS.dust >= DUST_NEED && world.region === 'sol') return 'station';
+  if (dustFull() && world.region === 'sol') return 'station';
   const r = recommended();
   return r && BODY[r.world] && BODY[r.world].region === world.region ? r.world : null;
 }
