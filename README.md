@@ -1,8 +1,8 @@
 # Sunfall Canyon
 
-A 3D game in one file. Fly a glider through canyons, visit Sunfall Town and talk with the people who live there (you pick what you say, and they remember), land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home. After that the whole town is out to cheer, and you can stay for as long as you like. When you're ready to finish, there's a bed at the hotel.
+A 3D game in one file. Fly a glider through canyons, visit Sunfall Town, talk with the people who live there (you pick what you say, and they remember) and try out what's in it (the bells, the piano, the telegraph, fireworks), land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home. After that the whole town is out to cheer, and you can stay for as long as you like. When you're ready to finish, there's a bed at the hotel.
 
-**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 59.
+**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 60.
 
 ## What's in here
 
