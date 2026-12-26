@@ -84,12 +84,15 @@ module.exports = async (page, { gwait }) => {
       }
       return false;
     };
-    H.box = () => { const b = document.getElementById('talk'); return !b || b.hidden || !b.getClientRects().length ? null : { name: document.getElementById('tkName').textContent, line: document.getElementById('tkLine').textContent, keys: [...b.querySelectorAll('button')].filter((x) => !x.hidden && x.getClientRects().length).map((x) => x.textContent.replace(/\s+/g, ' ').trim()) }; };
+    H.box = () => { const b = document.getElementById('talk'); return !b || b.hidden || !b.getClientRects().length ? null : { name: document.getElementById('tkName').textContent, line: document.getElementById('tkLine').textContent, keys: [...b.querySelectorAll('button')].filter((x) => !x.hidden && x.getClientRects().length).map((x) => x.textContent.replace(/\s+/g, ' ').trim()),
+      you: ((e) => (e && !e.hidden ? e.textContent : ''))(document.getElementById('tkYou')), say: [...b.querySelectorAll('.tk-say')].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden').map((x) => x.lastElementChild.textContent) }; };   // you: what you said last; say: what you could say now
   }, WHO);
   const box = () => ev(() => H.box());
   // press E, or tap the button that stands for it
   const use = async () => { if (touch) await ev(() => { const b = document.getElementById('actBtn'); if (!b.getClientRects().length) return; for (const k of ['touchstart', 'touchend']) b.dispatchEvent(new Event(k, { bubbles: true, cancelable: true })); }); else await page.keyboard.press('KeyE'); await gwait(0.15); };
-  const choose = async (n) => { if (touch) await page.click(`#talk button:nth-of-type(${n})`); else await page.keyboard.press(n === 1 ? 'KeyE' : `Digit${n - 1}`); await gwait(0.15); };
+  // what you can do: 1 go on, 2 wave, 3 give a coin, 4 their own; and what you can say
+  const choose = async (n) => { if (touch) await page.click(`#talk .tk-opts .tk-o:nth-of-type(${n})`); else await page.keyboard.press(n === 1 ? 'KeyE' : `Digit${n + 2}`); await gwait(0.15); };
+  const reply = async (n) => { if (touch) await page.click(`#talk .tk-say:nth-of-type(${n})`); else await page.keyboard.press(`Digit${n}`); await gwait(0.15); };
   // turn your back on them and go
   const leave = async (sec = 1.8) => { await ev(() => { window.__t.foot.yaw += Math.PI; }); await walk(sec); };
   // or off the way that takes you furthest from somebody, round whatever is in the room
@@ -124,7 +127,7 @@ module.exports = async (page, { gwait }) => {
         if (t.time - t0 > sec) done(out); else requestAnimationFrame(tick);
       }; tick();
     }), sec);
-    return { CAST, WHO, LINES, touch, box, use, choose, leave, off, said, watch, visit, follow };
+    return { CAST, WHO, LINES, touch, box, use, choose, reply, leave, off, said, watch, visit, follow };
   };
   const done = () => console.log(fails ? `${fails} FAILED` : 'ALL GOOD');
   return { ev, tag, shot, check, pops, see, until, play, walk, stand, at, done, folk, failed: () => fails };

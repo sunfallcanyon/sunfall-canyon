@@ -6,6 +6,8 @@
 // and data-h says where each one starts, how many characters it takes, how long it lasts (ms), what is said, the shapes the
 // mouth makes (voices/<person>/lips.json), and the look on the face:
 //   { "nell": { "a1": [start, length, ms, "Coffee's hot...", "_3k4o9...", "smirk"], ... }, ... }
+// data-r has what you can say to them (say: line -> your words, or [your words, which line comes next or !what happens]) and
+// what they bring up again later (recall: line -> [what you said, the chapters it fits]).
 // The game decodes a clip when it is first wanted. Make the clips with tools/make_voices.py.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), VOICES = path.join(ROOT, 'voices');
@@ -19,7 +21,9 @@ function block() {
   const ms = files.map((f) => Math.round(1000 * +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f[2]]).toString()));
   let text = '';
   files.forEach(([who, key, file, say, mood], i) => { const b = fs.readFileSync(file).toString('base64'); (H[who] ||= {})[key] = [text.length, b.length, ms[i], say, lips[who][key], mood]; text += b; });
-  return { html: `<script type="application/octet-stream" id="voiceData" data-h='${JSON.stringify(H).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;')}'>${text}</script>`, clips: files.length, size: text.length, secs: ms.reduce((a, b) => a + b, 0) / 1000 };
+  const R = Object.fromEntries(Object.entries(people).map(([who, p]) => [who, { say: p.replies || {}, recall: p.recalls || {} }]));
+  const attr = (o) => JSON.stringify(o).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+  return { html: `<script type="application/octet-stream" id="voiceData" data-h='${attr(H)}' data-r='${attr(R)}'>${text}</script>`, clips: files.length, size: text.length, secs: ms.reduce((a, b) => a + b, 0) / 1000 };
 }
 
 // the page with the voices in it, in place of any that were there

@@ -59,7 +59,7 @@ python3 tools/astronaut/pack.py build/astronaut
 
 ## Voices
 
-What the townspeople say is in `voices/lines.json`. After changing a line, speak it again, then put the clips in the game. Needs ffmpeg, `pip install kokoro-onnx soundfile`, and Kokoro's two model files (the script says where they are).
+What the townspeople say is in `voices/lines.json`, with what you can answer (`replies`) and what they bring up again another day (`recalls`). After changing a line, speak it again, then put the clips in the game. Needs ffmpeg, `pip install kokoro-onnx soundfile`, and Kokoro's two model files (the script says where they are).
 
 ```
 python tools/make_voices.py <folder with the model files>
