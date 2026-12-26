@@ -6,52 +6,9 @@
 //   DEEDS  waving, giving a coin, and what each of them can do for you
 //   HAIL   they call out as you come up, once, louder the nearer you are, and not at all with the sound off
 // TOUCH=1 does it all with taps instead of keys. FAST=1 NOPICS=1 is the quick way.
-const fs = require('fs'), path = require('path');
 module.exports = async (page, { gwait, part, info }) => {
-  const { ev, tag, shot, check, pops, see, until, play, walk, stand, at, done } = await require('../town.js')(page, { gwait });
-  const LINES = JSON.parse(fs.readFileSync(path.join(__dirname, '../../voices/lines.json'), 'utf8')).people;
-  const touch = !!process.env.TOUCH;
-  // who is where: the building (hangar: none of the ten), in it or outside, and what the prompt calls them
-  const CAST = { boone: ['SHERIFF', 'out', 'Sheriff Boone'], nell: ['DINER', 'in', 'Nell'], amos: ['POST OFFICE', 'out', 'Amos'], wade: ['FEED & SEED', 'out', 'Wade'], rosa: ['HOTEL', 'in', 'Rosa'],
-    gus: ['hangar', 'out', 'Gus'], whitlock: ['BANK', 'out', 'Mr. Whitlock'], ida: ['POST OFFICE', 'in', 'Ida'], cole: ['BARBER', 'out', 'Cole'] }, WHO = Object.keys(CAST);
-  await ev((WHO) => {
-    const t = window.__t, pl = t.CUT.place, q = [0, 0];
-    H.WHO = WHO; H.root = (who) => pl.walkers[WHO.indexOf(who)].p.root; H.man = (who) => pl.walkers[WHO.indexOf(who)].p;
-    H.seen = (who) => { for (let o = H.root(who); o; o = o.parent) if (!o.visible) return false; return true; };
-    // the building somebody is at, and whether in it
-    H.where = (who) => {
-      const p = H.root(who).position; let best = null;
-      for (const b of [...pl.HOUSES, ...pl.LOTS.filter((b) => b.hangar)]) { pl.into(b, p.x, p.z, q); const w = (b.w || 14) / 2, dx = Math.max(0, Math.abs(q[0]) - w), dz = q[1] > 0 ? Math.max(0, q[1] - (b.hangar ? 9 : 2.8)) : Math.max(0, -9 - q[1]), d = Math.hypot(dx, dz); if (!best || d < best.d) best = { d, name: b.name || 'hangar', in: dx === 0 && q[1] < 0 && !b.hangar, x: +q[0].toFixed(2), z: +q[1].toFixed(2) }; }
-      return best;
-    };
-    // stand d metres from somebody, on the side they are facing, looking at them
-    H.meet = (who, d = 1.9) => {
-      const f = t.foot; if (t.pilot.mode !== 'foot') { H.park(16, -300, 0); t.getOut(); }
-      const r = H.root(who).position, all = [...pl.HOUSES, ...pl.LOTS];
-      // anything within m of a point, between the knees and the head (or, for high, over your head: a wall)
-      const inWay = (x, z, m, high) => all.some((b) => { if ((x - b.px) ** 2 + (z - b.pz) ** 2 > 400) return false; pl.into(b, x, z, q); const lo = r.y - b.py + 0.4, hi = r.y - b.py + (high ? 2.4 : 1.6); return b.box.some((B) => B[4] < hi && B[5] > (high ? r.y - b.py + 1.9 : lo) && B[4] < r.y - b.py + 1.5 && q[0] > B[0] - m && q[0] < B[1] + m && q[1] > B[2] - m && q[1] < B[3] + m) || b.round.some((C) => C[3] < hi && C[4] > lo && !high && Math.hypot(q[0] - C[0], q[1] - C[1]) < C[2] + m); });
-      for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
-        const y = H.root(who).rotation.y + a, x = r.x - Math.sin(y) * d, z = r.z - Math.cos(y) * d; if (inWay(x, z, 0.32)) continue;
-        let wall = false; for (let k = 1; k < 10; k++) wall ||= inWay(r.x + (x - r.x) * k / 10, r.z + (z - r.z) * k / 10, 0, true); if (wall) continue;
-        f.pos.set(x, 0, z); f.pos.y = r.y + 1.65; const g = t.footGround(x, z); f.pos.y = g + 1.65; f.yaw = y + Math.PI; f.pitch = -0.05; f.vy = 0; f.grounded = true; t.keys.clear(); return true;
-      }
-      return false;
-    };
-    H.box = () => { const b = document.getElementById('talk'); return !b || b.hidden || !b.getClientRects().length ? null : { name: document.getElementById('tkName').textContent, line: document.getElementById('tkLine').textContent, keys: [...b.querySelectorAll('button')].filter((x) => !x.hidden && x.getClientRects().length).map((x) => x.textContent.replace(/\s+/g, ' ').trim()) }; };
-  }, WHO);
-  const box = () => ev(() => H.box());
-  // press E, or tap the button that stands for it
-  const use = async () => { if (touch) await ev(() => { const b = document.getElementById('actBtn'); if (!b.getClientRects().length) return; for (const k of ['touchstart', 'touchend']) b.dispatchEvent(new Event(k, { bubbles: true, cancelable: true })); }); else await page.keyboard.press('KeyE'); await gwait(0.15); };
-  const choose = async (n) => { if (touch) await page.click(`#talk button:nth-of-type(${n})`); else await page.keyboard.press(n === 1 ? 'KeyE' : `Digit${n - 1}`); await gwait(0.15); };
-  // turn your back on them and go
-  const leave = async (sec = 1.8) => { await ev(() => { window.__t.foot.yaw += Math.PI; }); await walk(sec); };
-  // or off the way that takes you furthest from somebody, round whatever is in the room
-  const off = async (who) => { await ev((w) => { const t = window.__t, f = t.foot, r = H.root(w).position; let best = [0, -1]; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, p = f.pos.clone(), n = p.clone(); for (let k = 0; k < 26; k++) { n.set(p.x - Math.sin(a) * 0.25, p.y, p.z - Math.cos(a) * 0.25); t.LIFE.slide(p, n, p.y - 1.65); p.copy(n); } const d = Math.hypot(p.x - r.x, p.z - r.z); if (d > best[1]) best = [a, d]; } f.yaw = best[0]; }, who); await walk(1.8); };
-  const said = () => ev(() => { const v = window.__t.VOICE.last; return v && { who: v.who, key: v.key, text: v.text, sec: v.sec }; });
-  // a while of somebody: how high their right hand gets over the shoulder, how far it goes, and how high your own is in a wave
-  const watch = (w, sec) => ev(([w, sec]) => new Promise((done) => { const t = window.__t, t0 = t.time, V = t.THREE.Vector3, p = H.man(w); let up = -9, went = 0, was = null, mine = 0; const tick = () => { const h = p.arms[1].hand.getWorldPosition(new V()), s = p.arms[1].sh.getWorldPosition(new V()); up = Math.max(up, h.y - s.y); if (was) went += was.distanceTo(h); was = h; mine = Math.max(mine, t.RIG.waving || 0); if (t.time - t0 > sec) done({ up: +up.toFixed(2), went: +went.toFixed(2), mine: +mine.toFixed(2) }); else requestAnimationFrame(tick); }; tick(); }), [w, sec]);
-  // near enough to somebody's house for its room to be shown, and then up to them, on foot
-  const visit = async (who, d) => { await ev((w) => { const pl = window.__t.CUT.place, b = pl.HOUSES.find((h) => h.name === w); if (b) H.stand(pl.HOUSES.indexOf(b), 0, 3.4, 0, 0); else H.meet('gus', 6); }, CAST[who][0]); await gwait(1.2); await ev(([w, d]) => H.meet(w, d), [who, d]); await gwait(0.5); await ev(([w, d]) => H.meet(w, d), [who, d]); await gwait(0.3); };
+  const { ev, tag, shot, check, pops, see, until, play, walk, stand, at, done, folk } = await require('../town.js')(page, { gwait });
+  const { CAST, WHO, LINES, touch, box, use, choose, leave, off, said, watch, visit, follow } = await folk();
 
   if (part === 'JOBS') {
     await play(); await ev(() => H.stand(3, 0, 5, 0, 0)); await gwait(2);
@@ -88,30 +45,7 @@ module.exports = async (page, { gwait, part, info }) => {
     const lost = WHO.filter((w) => { const [name, side] = CAST[w], q = where[w]; return q.name !== name || q.in !== (side === 'in') || q.d > 3.5; });
     check('each of the nine is at a place of their own', !lost.length, lost.map((w) => [w, where[w]]));
     // a minute and a half of their day: where they go, what they pass through, and what they stand on
-    const day = await ev(() => new Promise((done) => {
-      const t = window.__t, pl = t.CUT.place, q = [0, 0], t0 = t.time, V = t.THREE.Vector3, was = {}, hand = {}, off = {}, out = { far: {}, busy: {}, feet: [], through: [], close: [9, ''] }; let n = 0;
-      const all = [...pl.HOUSES, ...pl.LOTS];
-      const tick = () => {
-        if (n++ % 4 === 0) for (const w of H.WHO) {
-          const p = H.root(w).position, h = H.man(w).arms[1].hand.getWorldPosition(new V()); (was[w] ||= p.clone()); (hand[w] ||= h.clone());
-          out.far[w] = Math.max(out.far[w] || 0, +Math.hypot(p.x - was[w].x, p.z - was[w].z).toFixed(2)); out.busy[w] = Math.max(out.busy[w] || 0, +h.sub(p).distanceTo(hand[w].clone().sub(was[w])).toFixed(2));
-          let floor = t.heightAt(p.x, p.z), deep = 0;
-          for (const b of all) {
-            if ((p.x - b.px) ** 2 + (p.z - b.pz) ** 2 > 400) continue; pl.into(b, p.x, p.z, q);
-            for (const B of b.box) {
-              const inx = Math.min(q[0] - B[0], B[1] - q[0]), inz = Math.min(q[1] - B[2], B[3] - q[1]), e = Math.min(inx, inz); if (e <= 0) continue;
-              if (b.py + B[5] < p.y + 0.4) floor = Math.max(floor, b.py + B[5]); else if (b.py + B[4] < p.y + 1.6) deep = Math.max(deep, e);
-            }
-            for (const C of b.round) { const e = C[2] - Math.hypot(q[0] - C[0], q[1] - C[1]); if (e > 0 && b.py + C[4] > p.y + 0.4 && b.py + C[3] < p.y + 1.6) deep = Math.max(deep, e); }
-          }
-          off[w] = Math.abs(p.y - floor) > 0.06 ? (off[w] || t.time) : 0;   // (stepping down off the boards takes a moment)
-          if (off[w] && t.time - off[w] > 0.3 && out.feet.length < 5) out.feet.push([w, +(p.y - floor).toFixed(2), H.where(w)]);
-          if (deep > 0.04 && w !== 'amos' && out.through.length < 5) out.through.push([w, +deep.toFixed(2), H.where(w)]);
-          for (const o of H.WHO) if (o < w) { const d = H.root(o).position.distanceTo(p); if (d < out.close[0]) out.close = [+d.toFixed(2), o + ' and ' + w]; }
-        }
-        if (t.time - t0 > 90) done(out); else requestAnimationFrame(tick);
-      }; tick();
-    }));
+    const day = await follow(90);
     await ev(() => H.stand(5, 0, 5, 0, 0)); await gwait(1); day.busy.rosa = (await watch('rosa', 14)).went;   // (too far off to be shown until now)
     check('they are up to something: every one of them moves, and most walk about', WHO.every((w) => day.busy[w] > 0.1) && WHO.filter((w) => day.far[w] > 1).length >= 6, { walked: day.far, hands: day.busy });
     check('their feet stay on the floor they are on', !day.feet.length, day.feet);
@@ -121,6 +55,7 @@ module.exports = async (page, { gwait, part, info }) => {
     const tight = await ev(() => {
       const t = window.__t, pl = t.CUT.place, q = [0, 0], out = [];
       for (const [who, W] of t.CAST.ways()) for (const [x, z] of W) for (const b of [...pl.HOUSES, ...pl.LOTS]) {
+        if (t.CAST.cast.find((c) => c.who === who).seat && Math.hypot(x - W[W.length - 1][0], z - W[W.length - 1][1]) < 0.3) continue;   // (right up to a bench, to sit down on it)
         if ((x - b.px) ** 2 + (z - b.pz) ** 2 > 400) continue; pl.into(b, x, z, q);
         for (const B of b.box) if (B[5] > 0.72 && B[4] < 1.7) { const d = Math.hypot(Math.max(B[0] - q[0], 0, q[0] - B[1]), Math.max(B[2] - q[1], 0, q[1] - B[3])); if (d < 0.22) out.push([who, +d.toFixed(2), b.name || 'lot', q.map((v) => +v.toFixed(2))]); }
         for (const C of b.round) if (C[4] > 0.72 && C[3] < 1.7) { const d = Math.hypot(q[0] - C[0], q[1] - C[1]) - C[2]; if (d < 0.22) out.push([who, +d.toFixed(2), b.name || 'lot', q.map((v) => +v.toFixed(2))]); }
@@ -144,6 +79,8 @@ module.exports = async (page, { gwait, part, info }) => {
     }
     check('somebody going past a door does not keep you out', !past.length, past);
     // straight at somebody, dead centre: you stop in front of them, to talk; keep pushing and you step round them
+    // (Gus, at his usual place and staying there)
+    await ev(() => { const c = window.__t.CAST.cast.find((q) => q.who === 'gus'), a = c.day[0]; Object.assign(c, { i: 0, x: a.x, z: a.z, yaw: a.yaw, go: false, way: null, v: 0, t: 99 }); });
     const by = []; await visit('gus', 2); const at0 = await ev(() => { const p = H.root('gus').position, f = window.__t.foot; f.yaw = Math.atan2(-(p.x - f.pos.x), -(p.z - f.pos.z)); return [f.pos.x, f.pos.z]; });
     for (const sec of [0.7, 1.4]) { await walk(sec); by.push(await ev((a) => { const p = H.root('gus').position, f = window.__t.foot.pos, d = Math.hypot(p.x - a[0], p.z - a[1]); return +(((f.x - a[0]) * (p.x - a[0]) + (f.z - a[1]) * (p.z - a[1])) / d - d).toFixed(2); }, at0)); }
     check('walk straight up to somebody and you stop in front of them', by[0] < -0.4 && by[0] > -0.8, by); check('and keep on walking and you step round them', by[1] > 0.8, by);

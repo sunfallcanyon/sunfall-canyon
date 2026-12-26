@@ -351,7 +351,7 @@
   #recommend b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
   #objective { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(540px, calc(100vw - 32px)); display: grid; gap: 4px; text-align: center; pointer-events: none; }
   #objective .ob-t { font: 700 10px/1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--teal); text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
-  #objective .ob-s { font: 600 14px/1.35 var(--f-body); color: var(--ink); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+  #objective .ob-s { text-wrap: balance; font: 600 14px/1.35 var(--f-body); color: var(--ink); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
   /* ---------- in-flight failures: a marker on the station or strip, the hypoxia vignette, and the wiring panel ---------- */
   #failMark { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; display: grid; justify-items: center; gap: 5px; will-change: transform; }
   #failMark .fm-dot { width: 16px; height: 16px; border: 2px solid var(--fm, var(--gold)); border-radius: 50%; box-shadow: 0 0 12px var(--fm, var(--gold)); }
@@ -418,9 +418,9 @@
   body.on-foot #actBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 170px); right: calc(max(16px, env(safe-area-inset-right, 0px)) + 98px); }
   @media (max-height: 480px) { #sprintBtn, body.on-foot #actBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 122px); width: 70px; height: 70px; } body.on-foot #actBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 82px); } }
   /* talking to somebody in town: who it is, what they say, and what you can do */
-  #talk { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 10px; padding: 15px 16px 14px; z-index: 7;
+  :is(#talk, #bedBox) { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 10px; padding: 15px 16px 14px; z-index: 7;
     background: linear-gradient(180deg, rgba(30,15,24,0.84), rgba(12,8,14,0.92)); border: 1px solid rgba(255,180,71,0.42); color: var(--ink); animation: tkIn 0.18s ease-out; }
-  #talk[hidden] { display: none; }
+  :is(#talk, #bedBox)[hidden] { display: none; }
   @keyframes tkIn { from { opacity: 0; transform: translate(-50%, 10px); } }
   .tk-who { font: 700 12px/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); padding-right: 44px; }
   .tk-line { margin: 0; min-height: 2.8em; font: 500 18px/1.4 var(--f-body); text-wrap: pretty; }
@@ -439,12 +439,13 @@
   #hail[hidden] { display: none; }
   #hlWho { margin-right: 9px; font: 700 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
   /* with thumbs on the screen the box keeps clear of the buttons on the right: between them and the stick, or up out of the way */
-  #talk.touch { width: min(600px, calc(100vw - 420px)); } #hail.touch { max-width: min(560px, calc(100vw - 420px)); } .touch .tk-o kbd { display: none; }
-  @media (max-width: 960px) { #talk:not(.touch) { width: max(300px, min(600px, calc(100vw - 240px))); bottom: 58px; } }   /* a small window: over the buttons in the corner, and clear of Sprint */
-  @media (max-width: 720px) { .tk-opts, #talk.touch .tk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) and (orientation: portrait) { #talk.touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; width: min(600px, calc(100vw - 32px)); } #hail.touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; max-width: calc(100vw - 32px); } }
-  @media (max-height: 480px) { #talk { gap: 7px; padding: 11px 12px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); } .tk-line { font-size: 15px; } #talk.touch { width: min(560px, calc(100vw - 360px)); } #hail.touch { max-width: calc(100vw - 360px); } .tk-o { min-height: 42px; padding: 4px; font-size: 13px; } .tk-line { min-height: 1.4em; } }
-  @media (prefers-reduced-motion: reduce) { #talk { animation: none; } }
+  :is(#talk, #bedBox).touch { width: min(600px, calc(100vw - 420px)); } #hail.touch { max-width: min(560px, calc(100vw - 420px)); } .touch .tk-o kbd { display: none; }
+  @media (max-width: 960px) { :is(#talk, #bedBox):not(.touch) { width: max(300px, min(600px, calc(100vw - 240px))); bottom: 58px; } }   /* a small window: over the buttons in the corner, and clear of Sprint */
+  @media (max-width: 720px) { .tk-opts, :is(#talk, #bedBox).touch .tk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) and (orientation: portrait) { :is(#talk, #bedBox).touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; width: min(600px, calc(100vw - 32px)); } #hail.touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; max-width: calc(100vw - 32px); } }
+  @media (max-height: 480px) { :is(#talk, #bedBox) { gap: 7px; padding: 11px 12px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); } .tk-line { font-size: 15px; } :is(#talk, #bedBox).touch { width: min(560px, calc(100vw - 360px)); } #hail.touch { max-width: calc(100vw - 360px); } .tk-o { min-height: 42px; padding: 4px; font-size: 13px; } .tk-line { min-height: 1.4em; } }
+  @media (prefers-reduced-motion: reduce) { :is(#talk, #bedBox) { animation: none; } }
+  #bedBox .tk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.talking #detector, body.talking #inv, body.talking #jetGauge, body.talking #hail { display: none !important; }
   #footDot, #detector, #inv { display: none; }
   /* inside the station hangar */
@@ -610,18 +611,20 @@
   /* the ending starts from the middle of play, so everything of the game's own goes while it runs */
   body.cine #hud, body.cine #nav, body.cine #spaceHint, body.cine #popups, body.cine #recommend, body.cine #objective, body.cine #failMark,
   body.cine #hypoxia, body.cine #wires, body.cine #cockpit, body.cine #prompt, body.cine #actBtn, body.cine #sprintBtn, body.cine #jumpBtn, body.cine #helmBtn,
-  body.cine #jetGauge, body.cine #footDot, body.cine #detector, body.cine #inv, body.cine #talk, body.cine #hail, body.cine #banner, body.cine #centerMark,
+  body.cine #jetGauge, body.cine #footDot, body.cine #detector, body.cine #inv, body.cine #talk, body.cine #bedBox, body.cine #hail, body.cine #banner, body.cine #centerMark,
   body.cine #reticle, body.cine #stick, body.cine #touchBoost, body.cine #touchAim, body.cine #menuBtn, body.cine #sndBtn, body.cine #habHud,
   body.cine #pauseNote, body.cine #galaxy, body.cine #station, body.cine #suitDock, body.cine #gearDock, body.cine #navBtn { display: none !important; }
-  #endCard { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse 80% 70% at 50% 46%, rgba(4,3,10,0.38), rgba(4,3,10,0.86)); opacity: 0; transition: opacity 2.6s ease; }
-  #endCard.on { opacity: 1; }
-  #endCard .ec-in { display: grid; justify-items: center; gap: 18px; text-align: center; max-width: 640px; }
-  #endCard h1 { align-items: center; }
-  #endCard .ec-thanks { margin: 0; font: 500 clamp(15px, 2vw, 19px)/1.5 var(--f-body); color: #fff1dd; opacity: 0.85; text-wrap: balance; }
-  #endCard .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }
-  #endCard .cta, #endCard .ghost-b { pointer-events: auto; }
+  :is(#endCard, #soon) { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse 80% 70% at 50% 46%, rgba(4,3,10,0.38), rgba(4,3,10,0.86)); opacity: 0; transition: opacity 2.6s ease; }
+  :is(#endCard, #soon).on { opacity: 1; }
+  :is(#endCard, #soon) .ec-in { display: grid; justify-items: center; gap: 18px; text-align: center; max-width: 640px; }
+  :is(#endCard, #soon) h1 { align-items: center; }
+  :is(#endCard, #soon) .ec-thanks { margin: 0; font: 500 clamp(15px, 2vw, 19px)/1.5 var(--f-body); color: #fff1dd; opacity: 0.85; text-wrap: balance; }
+  :is(#endCard, #soon) .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }
+  :is(#endCard, #soon) .cta, :is(#endCard, #soon) .ghost-b { pointer-events: auto; }
+  #soon { background: linear-gradient(180deg, rgba(4,3,10,0.1), rgba(4,3,10,0.42) 45%, rgba(4,3,10,0.72)); }
+  #soon[hidden] { display: none; }
   #endWatch { align-self: flex-start; min-height: 36px; }
-  @media (prefers-reduced-motion: reduce) { #endCard { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { :is(#endCard, #soon) { transition: none; } }
 
   /* ---------- Developer studio ---------- */
   #devBtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
@@ -980,6 +983,15 @@
   </div>
   <button type="button" class="tk-bye" aria-label="Goodbye">&times;</button>
 </section>
+<section id="bedBox" hidden aria-labelledby="bbName">
+  <b id="bbName" class="tk-who">The bed in Room 1</b>
+  <p id="bbLine" class="tk-line" aria-live="polite"></p>
+  <div class="tk-opts">
+    <button type="button" class="tk-o"><kbd>1</kbd><span>Skip night</span></button>
+    <button type="button" class="tk-o"><kbd>2</kbd><span>Depart to next world</span></button>
+  </div>
+  <button type="button" class="tk-bye" aria-label="Not now">&times;</button>
+</section>
 <div id="hail" hidden aria-live="polite"><b id="hlWho"></b><span id="hlTxt"></span></div>
 <div id="banner" hidden aria-live="polite"><p class="b-eyebrow"></p><i class="b-line"></i><p class="b-title"></p><p class="b-sub"></p></div>
 <div id="centerMark" hidden></div>
@@ -990,7 +1002,7 @@
 
 <div id="title" class="overlay menu-ov">
   <div class="card menu">
-    <p class="eyebrow">A river canyon at golden hour</p>
+    <p id="menuEye" class="eyebrow">A river canyon at golden hour</p>
     <h1><span class="a">Sunfall</span><span class="b">Canyon</span></h1>
     <div id="modes" class="modes" role="radiogroup" aria-label="Game mode">
       <button type="button" class="mode m-normal" role="radio" data-mode="normal" aria-checked="true"><b>Normal</b><span>Crash and you fly again. Your progress is kept.</span></button>
@@ -1003,6 +1015,7 @@
         <p id="resumeNote" class="resume-note" hidden></p>
         <button id="resumeBtn" class="cta" type="button" aria-describedby="resumeNote" hidden>Continue <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button>
       </div>
+      <button id="freeBtn" class="ghost-b" type="button" hidden>Freeplay</button>
       <button id="play" class="cta" disabled><span id="playTxt">Play</span> <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button>
       <button id="quizBtn" class="ghost-b" type="button">Device quiz <em class="rec">Recommended</em></button>
       <button id="setBtn" class="ghost-b" type="button" aria-controls="settings" aria-expanded="false"><svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Settings</button>
@@ -1162,10 +1175,18 @@
 </div>
 <div id="endCard" hidden>
   <div class="ec-in">
-    <p class="eyebrow">The end</p>
+    <p id="ecEye" class="eyebrow">The end</p>
     <h1><span class="a">Sunfall</span><span class="b">Canyon</span></h1>
+    <p id="ecLine" class="ec-thanks">Thank you for flying.</p>
+    <div class="row"><button id="endFly" class="cta" type="button"><span id="endFlyTxt">Keep flying</span> <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button><button id="endMenu" class="ghost-b" type="button">Main menu</button></div>
+  </div>
+</div>
+<div id="soon" hidden>
+  <div class="ec-in">
+    <p class="eyebrow">The next world</p>
+    <h1 id="soonTitle"><span class="a">SC2</span> <span class="b">coming soon.</span></h1>
     <p class="ec-thanks">Thank you for flying.</p>
-    <div class="row"><button id="endFly" class="cta" type="button">Keep flying <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button><button id="endMenu" class="ghost-b" type="button">Main menu</button></div>
+    <div class="row"><button id="soonMenu" class="cta" type="button">Main menu <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button><button id="soonBack" class="ghost-b" type="button">Back to Sunfall Town</button></div>
   </div>
 </div>
 <aside id="settings" hidden aria-label="Settings">
@@ -3704,15 +3725,18 @@ atmo.add(sky);
 // Image-based lighting baked from each world's sky, made the first time you visit
 const envCache = {};
 // d: the ending's sunset, baked at a handful of steps (dropped again with dropDuskEnvs once the ending is over)
+let envKit = null;   // the tools, while several are made one after the other
+function envTools() {
+  const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
+  const g = new THREE.SphereGeometry(50, 32, 16), m = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uAlt: { value: 0 }, uTheme: { value: 0 }, uFlash: { value: 0 }, uDusk: { value: 0 } }, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false });
+  envScene.add(new THREE.Mesh(g, m));
+  return { u: m.uniforms, bake: () => pmrem.fromScene(envScene, 0.02, 0.1, 200).texture, drop(all) { pmrem.dispose(); if (all) { g.dispose(); m.dispose(); } } };
+}
 function themeEnv(T, d = 0) {
   const key = d ? `${T.id}@${d}` : T.id;
   if (!envCache[key]) {
-    const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
-    const g = new THREE.SphereGeometry(50, 32, 16), m = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uAlt: { value: 0 }, uTheme: { value: T.idx }, uFlash: { value: 0 }, uDusk: { value: d } }, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false });
-    envScene.add(new THREE.Mesh(g, m));
-    envCache[key] = pmrem.fromScene(envScene, 0.02, 0.1, 200).texture;
-    pmrem.dispose();
-    if (d) { g.dispose(); m.dispose(); }
+    const kit = envKit || envTools(); kit.u.uTheme.value = T.idx; kit.u.uDusk.value = d;
+    envCache[key] = kit.bake(); if (kit !== envKit) kit.drop(!!d);
   }
   return envCache[key];
 }
@@ -7068,8 +7092,8 @@ function tryLock() { if (isTouch) return; try { const p = canvas.requestPointerL
 document.addEventListener('pointerlockchange', () => {
   const was = pointerLocked; pointerLocked = document.pointerLockElement === canvas; quietMouse();
   // a lock asked for just before a film began (leaving the hangar for one, say) is handed straight back: the film needs the pointer for Skip
-  if (pointerLocked && state === 'cutscene') { try { document.exitPointerLock(); } catch (e) { /* ignore */ } return; }
-  if (was && !pointerLocked && state === 'playing' && !detUI.open && !FAIL.puzzleOpen()) { if (CAST.talking) CAST.bye(); else togglePause(); }   // (Escape lets go of the pointer: with somebody to say goodbye to, it is for them)
+  if (pointerLocked && (state === 'cutscene' || state === 'sleep')) { try { document.exitPointerLock(); } catch (e) { /* ignore */ } return; }
+  if (was && !pointerLocked && state === 'playing' && !detUI.open && !FAIL.puzzleOpen() && !AFTER.asking) { if (CAST.talking) CAST.bye(); else togglePause(); }   // (Escape lets go of the pointer: with somebody to say goodbye to, it is for them)
 });
 canvas.addEventListener('touchstart', (e) => {
   if (state === 'paused') { togglePause(); return; }
@@ -7168,7 +7192,7 @@ function startRun() {
   P.energy = 0.6; P.speed = clamp(P.speed, 60, 80); prevShipPos.copy(P.pos);
   vc.x = 0; vc.y = 0; quietMouse();
   restoreShip(); UW.reset(true); DITCH.reset(); FAIL.reset(true);
-  timeScale = 1; damage = 0;
+  timeScale = 1; damage = 0; AFTER.load(); CAST.atHome();
   trailL.reset(P.pos); trailR.reset(P.pos);
   introT = state === 'title' ? 1.6 : 0.6;
   state = 'playing'; document.body.classList.add('flying');
@@ -12151,7 +12175,7 @@ let brakeHeld = false;
   b.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => { brakeHeld = false; });
 }
-for (const id of ['cockpit', 'actBtn', 'sprintBtn', 'helmBtn', 'navBtn', 'detector', 'inv', 'talk']) for (const ev of ['mousedown', 'touchstart', 'pointerdown']) $(id).addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+for (const id of ['cockpit', 'actBtn', 'sprintBtn', 'helmBtn', 'navBtn', 'detector', 'inv', 'talk', 'bedBox', 'soon']) for (const ev of ['mousedown', 'touchstart', 'pointerdown']) $(id).addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
 {
   // drag the throttle lever
   const tr = $('thrTrack');
@@ -14482,6 +14506,7 @@ function updatePrompt(dt) {
     else if (shipD < 6 && !needsRepair() && (f.grounded || f.swim)) p = { key: 'board', text: 'E · Enter the ship', btn: 'Enter ship', hold: 0, act: () => EGR.in() };
     else if (shipD < 6 && needsRepair()) p = { key: 'nb', text: 'Weld the damage before you can fly', btn: 'Weld first', hold: 0, act: () => {} };
     const tk = CAST.prompt(); if (tk && (!p || p.key === 'board' || p.key === 'nb')) p = tk;   // somebody you are looking at comes before the glider's door
+    if (!p) p = AFTER.prompt();
     if (!p && m && !missionDone(m.id)) {
       for (const it of site.nodes) if (!it.done && Math.hypot(it.p.x - f.pos.x, it.p.z - f.pos.z) < 3) { p = collectPrompt(m, it); break; }
       if (!p) for (const it of site.buried) if (!it.done && Math.hypot(it.p.x - f.pos.x, it.p.z - f.pos.z) < 2.4) { p = collectPrompt(m, it); break; }
@@ -14498,7 +14523,7 @@ function updatePrompt(dt) {
   }
   // holding E (or the touch button) charges hold actions
   // (not while the detector is up in front of you: E chooses on its screen then, and that press has to be let go first)
-  const holding = !detUI.open && !CAST.talking && ((keys.has('KeyE') && !detUI.held.has('KeyE')) || actHeld);
+  const holding = !detUI.open && !CAST.talking && !AFTER.asking && ((keys.has('KeyE') && !detUI.held.has('KeyE')) || actHeld);
   f.weldAt = p && p.key === 'weld' && holding ? p.at : null;
   if (p && p.hold) {
     if (holding && f.holdKey === p.key) {
@@ -14509,7 +14534,7 @@ function updatePrompt(dt) {
   } else f.hold = 0;
   promptNow = p;
   const el = $('prompt');
-  el.hidden = !p || detUI.open || CAST.talking; actBtn.hidden = !(p && isTouch) || detUI.open || CAST.talking;   // the prompt would sit right over the raised detector's screen
+  el.hidden = !p || detUI.open || CAST.talking || AFTER.asking; actBtn.hidden = !(p && isTouch) || detUI.open || CAST.talking || AFTER.asking;   // the prompt would sit right over the raised detector's screen
   if (p) { $('promptText').textContent = touchText(p.text); $('promptBar').style.width = p.hold ? `${clamp(f.hold / p.hold, 0, 1) * 100}%` : '0%'; setAct(p.btn || 'Use', p.hold, p.hold && f.holdKey === p.key ? f.hold / p.hold : 0, p.key === 'nb'); }
 }
 function collectPrompt(m, it) {
@@ -15627,7 +15652,7 @@ function updateMissionHud() {
   if (showRec) setText('rec', delivering ? 'Any station · deliver the moon dust' : `${worldName(rec.world)} · ${rec.title}`);
   const ob = objectiveText(), obEl = $('objective');
   obEl.hidden = !(playing && ob);
-  if (playing && ob) { setText('obT', FAIL.obTitle() || (LIFE.objective() ? 'Sunfall Town' : here ? SITE.m.title : 'Mission')); setText('obS', ob); }
+  if (playing && ob) { setText('obT', FAIL.obTitle() || (LIFE.objective() ? (AFTER.on ? 'Freeplay' : 'Sunfall Town') : here ? SITE.m.title : 'Mission')); setText('obS', ob); }
   // the inventory, on foot
   if (pilot.mode === 'foot' && playing) {
     const m = SITE && SITE.m;
@@ -17198,6 +17223,7 @@ function frame(now) {
   } else if (state === 'station') { if (HAB.on) HAB.update(dt); else stationIdle(dt); }
   else if (state === 'egress') EGR.update(dt);
   else if (state === 'cutscene') CUT.update(dt);
+  else if (state === 'sleep') AFTER.sleep(rdt);
   else if (state === 'docking') dockingStep(dt);
   else if (state === 'ejecting') BIG.ejectStep(dt);
   if (world.mode === 'space' && P.pos.lengthSq() > 640000) shiftWorld(P.pos.clone());
@@ -17209,7 +17235,8 @@ function frame(now) {
   updateWeather(dt); updateBirds(); updateReentry(dt); updateMissions(dt); FAIL.update(dt);
   if (world.mode === 'space') updateField(dt); else zoneNow = null;
   sparks.update(dt); smoke.update(dt);
-  if (state !== 'station' && state !== 'ejecting' && state !== 'cutscene' && state !== 'egress') updateCamera(rdt);
+  if (state !== 'station' && state !== 'ejecting' && state !== 'cutscene' && state !== 'egress' && state !== 'sleep') updateCamera(rdt);
+  AFTER.tick(dt);
   if (world.mode === 'space') updateSpaceBodies(dt); else updateAtmoSky();
   BIG.updateLanes(dt);
   updateSunFx(rdt);
@@ -17220,7 +17247,7 @@ function frame(now) {
   dust.uniforms.uCam.value.copy(camera.position); dust.uniforms.uTime.value = time;
   dust.visible = world.mode === 'atmo' || P.speed < 2500;
   finalPass.uniforms.uTime.value = time;
-  { const fp = state === 'playing' && pilot.mode === 'foot', k = foot.helmK, u = finalPass.uniforms;   // the gold visor, in first person only
+  { const fp = (state === 'playing' || state === 'sleep') && pilot.mode === 'foot', k = foot.helmK, u = finalPass.uniforms;   // the gold visor, in first person only
     u.uVisor.value = fp && k > 0.002 ? 1 : 0; u.uRim.value = fp && k > 0.002 && k < 0.998 ? lerp(1.2, -0.2, k) : -1; }
   HAPTIC.frame(rdt);   // the Haptic Detector: its screen, its video and its arrow
   finalPass.uniforms.uBoost.value += (((P.boosting && state === 'playing') || jumpFx > 0 ? 1 : 0) - finalPass.uniforms.uBoost.value) * damp(jumpFx > 0 ? 12 : 5, rdt);
@@ -17251,8 +17278,29 @@ function frame(now) {
 const DUSK = (() => {
   const STEPS = [0.15, 0.3, 0.42, 0.5, 0.58, 0.66, 0.76, 0.88, 1];   // the sky's lighting is baked at these, ahead of time
   const mix3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-  let on = false, envAt = -1;
-  function prepare() { for (const s of STEPS) themeEnv(THEMES.earth, s); }
+  let on = false, lit = [0, 0];   // lit: how bright it left the sun and the sky's own light
+  function prepare() { if (envCache['earth@1']) return; envKit = envTools(); for (const s of STEPS) themeEnv(THEMES.earth, s); envKit.drop(true); envKit = null; }
+  // the sky's lighting at any moment in between: the two steps either side of it, one drawn over the other as far as it has got,
+  // so that a whole evening goes by without a jump
+  const GRID = [0, ...STEPS], quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { a: { value: null }, b: { value: null }, k: { value: 0 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D a, b; uniform float k; varying vec2 vUv; void main() { gl_FragColor = mix(texture2D(a, vUv), texture2D(b, vUv), k); }',
+  })), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  quad.frustumCulled = false; let mixed = null, mixedAt = -1;
+  function between(T, d) {
+    let i = 0; while (i < GRID.length - 2 && d > GRID[i + 1]) i++;
+    const k = (d - GRID[i]) / (GRID[i + 1] - GRID[i]), a = themeEnv(T, GRID[i]), b = themeEnv(T, GRID[i + 1]); if (k < 0.004) return a; if (k > 0.996) return b;
+    if (!mixed) {
+      mixed = new THREE.WebGLRenderTarget(a.image.width, a.image.height, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false, colorSpace: THREE.LinearSRGBColorSpace });
+      mixed.texture.mapping = THREE.CubeUVReflectionMapping; mixedAt = -1;
+    }
+    if (Math.abs(d - mixedAt) > 0.0014) {
+      const u = quad.material.uniforms, was = renderer.getRenderTarget(); u.a.value = a; u.b.value = b; u.k.value = k; mixedAt = d;
+      renderer.setRenderTarget(mixed); renderer.render(quad, flat); renderer.setRenderTarget(was);
+    }
+    return mixed.texture;
+  }
   function set(v) {
     const d = clamp(v, 0, 1); on = true; duskNow = d;
     const e = sunElAt(d);
@@ -17282,22 +17330,24 @@ const DUSK = (() => {
     if (T.clouds) cloudMat.uniforms.uHaze.value.copy(atmoBg);
     dust.uniforms.uTint.value.setRGB(...mix3(mix3(T.dust.tint, [1.0, 0.55, 0.32], a), [0.12, 0.13, 0.2], b));
     renderer.toneMappingExposure = 0.88 * (1 + 0.55 * b);
-    // the lighting baked from the sky, from the nearest of the steps made ahead
-    const s = d < 0.075 ? 0 : STEPS.reduce((p, q) => (Math.abs(q - d) < Math.abs(p - d) ? q : p), STEPS[0]);
-    if (s !== envAt) { envAt = s; atmoEnv = themeEnv(T, s); scene.environment = atmoEnv; }
+    // the lighting baked from the sky
+    atmoEnv = between(T, d); if (scene.environment !== atmoEnv) scene.environment = atmoEnv;
+    lit = [sunLight.intensity, hemi.intensity];
   }
-  function reset() {
+  // back to the game's own light. keep: the lighting baked for the evening stays, for the next one
+  function reset(keep = false) {
     if (!on) return;
-    on = false; envAt = -1; duskNow = 0;
+    on = false; duskNow = 0;
     SUN.copy(SUN0); skyMat.uniforms.uDusk.value = 0; water.material.uniforms.sunDirection.value.copy(SUN);
     renderer.toneMappingExposure = 0.88;
     atmoEnv = themeEnv(TH); atmoBg.setRGB(...TH.bg);
     if (water.visible) { const u = water.material.uniforms; u.waterColor.value.setRGB(...(TH.water || THEMES.earth.water)); u.sunColor.value.setRGB(...(TH.waterSun || THEMES.earth.waterSun)); }
     if (TH.clouds) { const u = cloudMat.uniforms; u.uLit.value.setRGB(...TH.clouds.lit); u.uDark.value.setRGB(...TH.clouds.dark); u.uHaze.value.setRGB(...TH.bg); }
     applyModeLook();
-    dropDuskEnvs();
+    if (!keep) { dropDuskEnvs(); if (mixed) { mixed.dispose(); mixed = null; } }
   }
-  return { prepare, set, reset, get d() { return duskNow; }, get on() { return on; } };
+  // stale: a landing, a new flight or a way out of a cave has put the daylight back since
+  return { prepare, set, reset, get d() { return duskNow; }, get on() { return on; }, get stale() { return on && world.mode === 'atmo' && (sunLight.intensity !== lit[0] || hemi.intensity !== lit[1] || scene.environment !== atmoEnv); } };
 })();
 
 // ============================================================ the opening film: Sunfall Town, the airfield, the first flight
@@ -17744,6 +17794,14 @@ const CUT = (() => {
     put('gauge', 64, 64, (c, w) => { g.fillStyle = '#efe6d0'; g.fillRect(-4, -4, w + 8, w + 8); g.strokeStyle = '#2b1d14'; g.lineWidth = 3; g.beginPath(); g.arc(32, 36, 22, Math.PI, 0); g.stroke(); g.beginPath(); g.moveTo(32, 36); g.lineTo(44, 22); g.stroke(); });
     // numbers for the ends of the runway: 34 toward the canyon, 16 toward the town
     for (const n of ['34', '16']) put('rw' + n, 128, 128, (c, w, h) => { g.fillStyle = '#c2a582'; g.fillRect(-4, -4, w + 8, h + 8); g.fillStyle = '#f3efe6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px Arial, Helvetica, sans-serif'; g.fillText(n, w / 2, h / 2 + 6); age(w, h, 400, 0.25); });
+    put('plaque', 416, 264, (c, w, h) => {
+      const s = g.createLinearGradient(0, 0, w, h); s.addColorStop(0, '#d9b562'); s.addColorStop(0.45, '#c39a48'); s.addColorStop(0.55, '#dcb96a'); s.addColorStop(1, '#a88038'); g.fillStyle = s; g.fillRect(-4, -4, w + 8, h + 8);
+      g.strokeStyle = 'rgba(70,44,14,0.85)'; g.lineWidth = 3; g.strokeRect(13, 13, w - 26, h - 26); g.lineWidth = 1.5; g.strokeRect(20, 20, w - 40, h - 40);
+      for (const [x, y] of [[30, 30], [w - 30, 30], [30, h - 30], [w - 30, h - 30]]) { g.fillStyle = '#8a6426'; g.beginPath(); g.arc(x, y, 6, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(40,24,6,0.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 4, y - 2); g.lineTo(x + 4, y + 2); g.stroke(); }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const [txt, yy, size, wt] of [['ON THIS SPOT SAT', 0.2, 24, 600], ['THE PILOT', 0.41, 58, 800], ['who went farther than anybody', 0.63, 25, 600], ['and came home again', 0.76, 25, 600]]) { fit(txt, w - 78, size, SERIF, wt); g.fillStyle = 'rgba(255,236,180,0.55)'; g.fillText(txt, w / 2 + 1.2, yy * h + 1.4); g.fillStyle = '#3a240c'; g.fillText(txt, w / 2, yy * h); }
+      for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(60,36,10,${rr() * 0.12})`; g.fillRect(rr() * w, rr() * h, 1 + rr() * 5, 1); }
+    });
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     return (ART = { tex, rect: (k) => at0[k] || [0, 0, 0.01, 0.01] });
   }
@@ -19015,6 +19073,11 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
       const card = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: ART.tex, roughness: 1, side: THREE.DoubleSide })); card.castShadow = card.receiveShadow = true;
       place(card, 52.3, CUT.bankZ - 1.2, FACE.east, 0.24); card.rotation.y -= Math.PI; card.rotation.x = -0.3; town.add(card);
     }
+    {   // and a brass plate let into the boards where he used to sit, once he has come home from everywhere
+      const g = new THREE.BoxGeometry(0.66, 0.016, 0.42), r = ART.rect('plaque'), u = g.attributes.uv, b = HOUSES[1]; for (let i = 0; i < u.count; i++) { const top = i >= 8 && i < 12; u.setXY(i, top ? lerp(r[0], r[2], u.getX(i)) : lerp(r[0], r[2], 0.03), top ? lerp(r[1], r[3], u.getY(i)) : lerp(r[1], r[3], 0.5)); }
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: ART.tex, roughness: 0.42, metalness: 0.55, emissive: 0xffb060, emissiveMap: ART.tex, emissiveIntensity: 0 }));
+      m.receiveShadow = true; outOf(b, -0.6, 2.2, FL + 0.006, m.position); m.rotation.y = b.yaw; m.visible = false; town.add(m); CUT.plaque = m;
+    }
     // the windsock: it flutters, so it is an object of its own
     const sock = new THREE.Group(), sockM = new THREE.Group(); { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 6, 12), M.steel); pole.position.y = 3; pole.castShadow = true; sock.add(pole); }
     sockM.position.y = 5.8; sock.add(sockM);
@@ -19480,6 +19543,11 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
     P.bank += (clamp((dh / Math.max(dt, 1e-3)) * 0.75, -1.1, 1.1) - P.bank) * damp(4, dt);
   }
   // townsfolk keep to their errands, except that the ones near him stop, turn and watch him go by
+  // where each of them stands for him: on either side of his way in under the arch, and in the street outside the bank
+  const CHEER = {
+    E2: { boone: [56.2, -236.5], nell: [55.4, -234.2], gus: [55.6, -231.6], ida: [56.3, -229.4], wade: [62.9, -237], rosa: [63.6, -234.6], whitlock: [63.2, -232.2], cole: [62.7, -229.8], amos: [64.6, -231] },
+    E3: { rosa: [59.6, -186], nell: [58.4, -184.6], boone: [60.8, -187.8], amos: [57, -184], whitlock: [61.6, -189.6], cole: [60.5, -185], gus: [62, -187], ida: [59.5, -191.5], wade: [61, -192.5] },
+  };
   function crowdEnd(dt, near) {
     for (const w of walkers) {
       const wp = at(w.s, w.z, 0, _e4), dd = near ? Math.hypot(near.x - wp.x, near.z - wp.z) : 1e9;
@@ -19705,7 +19773,10 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
         focus.copy(seat);
       }
     }
-    crowdEnd(dt, near);
+    // the whole town is out for him: at the top of the street, and along at the bank, where they fall quiet as he looks down at his old sign
+    const out = CHEER[sh];
+    CAST.chorus(dt, out, out && { x: A.root.position.x, z: A.root.position.z, loud: t < ET.E3 + 1.6, still: t > ET.E3 + 3.1 });
+    if (!out) crowdEnd(dt, near);
     // the engine winds down once the glider has stopped
     S.engineOn = t < ET.TD + ET.ROLL + 0.4;
     ship.plume.visible = S.engineOn;
@@ -19727,6 +19798,9 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
     if (EV.card) return;
     EV.card = true;
     cineEl.classList.add('out'); capEl.classList.remove('on'); placeEl.classList.remove('on'); $('cineSkip').hidden = true;
+    const home = missionDone('lmc');
+    $('ecEye').textContent = home ? 'Home again' : 'The end'; $('endFlyTxt').textContent = home ? 'Freeplay' : 'Keep flying';
+    $('ecLine').textContent = home ? 'Stay for as long as you like: the whole town is waiting for you. When you are ready to move on, there is a bed at the hotel.' : 'Thank you for flying.';
     const el = $('endCard'); el.hidden = false; void el.offsetWidth; el.classList.add('on');
     tune([0, 2, 3, 5, 7], 0.42);
     setTimeout(() => { if (EV.card && film === 'end') $('endFly').focus({ preventScroll: true }); }, 1800);
@@ -19786,7 +19860,7 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
     cineEl.hidden = true; cineEl.classList.remove('out'); capEl.classList.remove('on'); placeEl.classList.remove('on'); $('cineSkip').hidden = false;
     document.body.classList.remove('cine', 'cine-end');
     offStage(); chunkHold = null;
-    DUSK.reset(); lampsAt(duskNow);
+    DUSK.reset(AFTER.on); lampsAt(duskNow);
     if (!SITE) { SITE = siteFor(world.body); if (SITE) { buildSite(); rebuildCanyon(); } }   // a world with its errand still to do gets its strip back
     for (const r of activeRings) if (r.state === 'idle') r.g.visible = true;
     headHidden = false; setCanopy(0); ship.plume.visible = true; reentryT = 0; shake = 0;
@@ -19794,6 +19868,7 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
   }
   function keepFlying() {
     if (!(playing && film === 'end')) return;
+    if (AFTER.on) { AFTER.start({ before: leaveEnd, evening: true }); return; }   // you have only just landed, and they are all there
     leaveEnd();
     dipFade(260);
     const z = -862; P.pos.set(pathX(z), 38, z); P.h = pathHeading(z); P.p = 0; P.bank = 0; P.speed = 68; P.sx = 0; P.sy = 0;
@@ -19878,7 +19953,7 @@ diffuseColor.a = smoothstep(0.12, 0.8, vEdge + (gD.r - gA.r) * 1.6 * gK);`)
   // Esc, Enter or Space skips; once the end card is up they are left to its buttons
   addEventListener('keydown', (e) => { if (playing && !(film === 'end' && EV.card) && (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); e.stopPropagation(); skip(); } }, true);
   return { play, playEnd, endSoon, update, skip, person, pose, get playing() { return playing; }, get film() { return film; }, get card() { return !!EV.card; }, get t() { return t; }, set t(v) { t = v; }, get end() { return END; }, get people() { return people; },
-    focus: (out) => out.copy(focus), engine: () => playing && S.engineOn, bankZ: 0, posterAt: null, home: HOME, ET, build, lampsAt, offStage, get built() { return built; },
+    focus: (out) => out.copy(focus), engine: () => playing && S.engineOn, bankZ: 0, posterAt: null, home: HOME, ET, build, lampsAt, offStage, parked, get built() { return built; },
     // what the rest of the game needs to know of the town
     place: { town, HOUSES, LOTS, into, outOf, at, phi, place, FACE, walkers, setPersonAt, bankAt, raiseRoom, hangDoor, OPEN, LITE, FL, CEIL, LAMPS, BEACON, standUp, sitDown, mats } };
 })();
@@ -20097,7 +20172,7 @@ const LIFE = (() => {
     if (!here()) return null;
     if (needsRepair()) return pilot.mode === 'foot' ? 'Weld the damage, or ask Gus at the hangar to fix it' : null;
     if (pilot.mode === 'ground') return P.speed > 0.8 ? null : isTouch ? 'Tap Leave ship and look around town' : 'Leave the ship (E) and look around town';
-    return 'Look around town, and talk to anybody you meet';
+    return AFTER.line() || 'Look around town, and talk to anybody you meet';
   }
 
   // ---- the airfield's lights: white down both sides, green where you come in, red at the far end, and the beacon turning
@@ -20121,7 +20196,7 @@ const LIFE = (() => {
   const ready = (k) => { for (const c of chunks) if (c.k === k) return c.mesh.visible; return false; };
   let raised = 0, wait = 0, told = false, filmed = false;
   function frame(dt) {
-    if (CUT.playing) { filmed = CUT.film === 'open'; if (lights) lights.visible = CUT.film === 'end'; if (flash && lights.visible) beacon(); return; }
+    if (CUT.playing) { inside = null; filmed = CUT.film === 'open'; if (lights) lights.visible = CUT.film === 'end'; if (flash && lights.visible) beacon(); return; }
     // it stands on the first two pieces of the canyon, so it shows when they do
     const on = earth() && CUT.built && ready(0) && ready(1);
     if (town.visible !== on) town.visible = on;
@@ -20129,7 +20204,7 @@ const LIFE = (() => {
       filmed = false;
       if (!store.get('sunfall-town-told', false)) { store.set('sunfall-town-told', true); setTimeout(() => { if (state === 'playing' && pilot.mode === 'air' && earth()) showBanner('Look behind you', 'Sunfall Town', 'It’s still there. Turn round any time and land on its runway'); }, 5200); }
     }
-    if (!on) { CAST.quiet(); return; }
+    if (!on) { CAST.quiet(); CAST.gone(!earth()); return; }
     ALL ||= every();
     if (!lights) light();
     lights.visible = true; beacon();
@@ -20138,7 +20213,7 @@ const LIFE = (() => {
     doors(dt);
     // the townsfolk, while you are near enough to see them
     if (Math.hypot(camera.position.x - (pathX(-200) + TOWN.D0 + 60), camera.position.z + 200) < 520) CAST.frame(dt, me ? foot.pos : null);
-    else { CAST.quiet(); for (const w of walkers) w.p.root.visible = false; }
+    else { CAST.quiet(); CAST.gone(false); for (const w of walkers) w.p.root.visible = false; }
     folk.length = 0; if (me) for (const w of walkers) if (w.p.root.visible && w.p.root.position.distanceTo(foot.pos) < 6) folk.push(w.p.root.position);
     CUT.sock.rotation.y = 0.6 + Math.sin(time * 0.7) * 0.25; CUT.sock.rotation.z = -0.15 + Math.sin(time * 2.3) * 0.06;
     // the rooms are fitted out one at a time as you come near, and shown when you are close enough to see in
@@ -20197,9 +20272,9 @@ const VOICE = (() => {
   // how it sounds from where you are: all there at two metres, a third of it at six, gone by thirty. In another room, or
   // from outdoors, it comes through the doorway, and through a shut door only faintly
   function hear(s, k) {
-    const p = s.at(_h), d = p.distanceTo(camera.position), t = Sound.ctx.currentTime, you = LIFE.inside, e = camera.matrixWorld.elements;
+    const p = s.at(_h), d = p.distanceTo(camera.position), f = d / s.reach, t = Sound.ctx.currentTime, you = LIFE.inside, e = camera.matrixWorld.elements;
     const gap = s.room === you ? 1 : (s.room ? s.room.open : 1) * (you ? you.open : 1), same = s.room === you;
-    s.gain.gain.setTargetAtTime(1.05 * Math.min(1, 2 / d) * (1 - smoothstep(16, 30, d)) * (same ? 1 : lerp(0.22, 0.75, gap)), t, k);
+    s.gain.gain.setTargetAtTime(1.05 * Math.min(1, 2 / f) * (1 - smoothstep(16, 30, f)) * (same ? 1 : lerp(0.22, 0.75, gap)), t, k);
     s.low.frequency.setTargetAtTime(same ? 16000 : lerp(650, 5200, gap), t, k);
     if (s.pan) s.pan.pan.setTargetAtTime(d > 0.2 ? clamp(((p.x - camera.position.x) * e[0] + (p.y - camera.position.y) * e[1] + (p.z - camera.position.z) * e[2]) / d, -1, 1) * 0.7 : 0, t, k);
   }
@@ -20214,11 +20289,12 @@ const VOICE = (() => {
     s.done = true; const i = on.indexOf(s); if (i >= 0) on.splice(i, 1);
     if (s.src) { try { const t = Sound.ctx.currentTime; s.gain.gain.cancelScheduledValues(t); s.gain.gain.setTargetAtTime(0, t, 0.02); s.src.stop(t + 0.12); } catch (e) { /* it had already ended */ } }
   }
-  // somebody says a line. at(v) puts where their mouth is in v; room is the building they are in, if any
-  function say(who, key, at, room = null) {
+  // somebody says a line. at(v) puts where their mouth is in v; room is the building they are in, if any; reach: how many
+  // times as far as talk it carries (a shout)
+  function say(who, key, at, room = null, reach = 1) {
     const L = line(who, key); if (!L) return null;
     hush(who);
-    const s = { who, key, text: L[3], sec: L[2] / 1000, t: 0, wait: 0, at, room, c: live() ? decode(who, key) : null, src: null, done: false };
+    const s = { who, key, text: L[3], sec: L[2] / 1000, t: 0, wait: 0, at, room, reach, c: live() ? decode(who, key) : null, src: null, done: false };
     on.push(s); last = s; if (s.c && s.c.buf) start(s);
     return s;
   }
@@ -20292,9 +20368,10 @@ const HANDS = (() => {
 
 // ============================================================ the people of Sunfall Town
 // Each of the nine has a place of their own and a round of things to do there. They notice you, call out, stop and turn to
-// you, and talk when you ask (VOICE says the words, HANDS moves the hands).
+// you, and talk when you ask (VOICE says the words, HANDS moves the hands). And once you have been to every world there is
+// they come out to the strip to cheer you in.
 const CAST = (() => {
-  const { HOUSES, LOTS, into, outOf, LITE, LAMPS, walkers } = CUT.place;
+  const { HOUSES, LOTS, into, outOf, at, sitDown, LITE, LAMPS, walkers } = CUT.place;
   const { arm } = HANDS, sin = Math.sin, cos = Math.cos, PI = Math.PI;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const up = (s, a, b) => smoothstep(a, b, s), hump = (s, a, b, e = 0.3) => up(s, a, a + e) * (1 - up(s, b - e, b));   // from 0 to 1 between a and b; and back again by b
@@ -20437,6 +20514,25 @@ const CAST = (() => {
     refuse(G, s, c) { DO[c.rest](G, s, c); G.r = G.l = ''; if (s < 2.4) { G.R = arm(0.03, -0.06, 0.33, -1.3, -1.2); G.L = arm(0.03, -0.06, 0.33, -1.3, -1.2); G.look = 0.28 * sin(s * 7) * hump(s, 0.2, 1.8); G.lean = -0.06; } },
     shrug(G, s, c) { if (s < 2.6) { G.R = arm(0.18, -0.19, 0.19, 1.5, -0.2); G.L = arm(0.18, -0.19, 0.19, 1.5, -0.2); G.tilt = 0.18; G.nod = 0.05; } else DO[c.rest](G, s, c); },
   };
+  // for joy. Everybody has three ways of cheering, and goes from one to the next
+  const clapping = (G, s, c, h = -0.08) => {   // three and a half claps a second
+    const k = 0.5 - 0.5 * cos(s * PI * 7), n = Math.floor(s * 3.5 + 0.5), o = lerp(-0.155, 0.0, Math.pow(k, 0.7)); G.R = arm(o, h, 0.29, 0.15, 0.1); G.L = arm(o, h - 0.02, 0.28, 0.15, 0.1); G.rate = 40; G.nod += 0.05; G.lean += 0.02;
+    if (c.clap !== n) { c.clap = n; if (c.d < 30 && c.room === LIFE.inside) Sound.noiseHit(0.045, 2300 + 500 * sin(c.seed * 9), 1100, 0.2 * Math.min(1, 3.5 / c.d), 'bandpass'); }
+  };
+  const JOY = {
+    clap(G, s, c) { clapping(G, s, c); },
+    high(G, s, c) { clapping(G, s, c, 0.16); G.nod += 0.06; },   // over their heads
+    arms(G, s) { const a = s * 8; G.R = arm(0.16 + 0.14 * sin(a), 0.38, 0.12, 0, 0, 0.35 * cos(a), [0.8, -0.6, -0.2]); G.L = arm(0.16 - 0.14 * sin(a), 0.38, 0.12, 0, 0, 0.35 * cos(a), [0.8, -0.6, -0.2]); G.crouch = 0.06 * Math.abs(sin(a / 2)); G.side = 0.05 * sin(a / 2); },
+    hand(G, s, c) { DO[c.rest](G, 9, c); const a = s * 9; G.R = arm(0.13 + 0.12 * sin(a), 0.36, 0.14, 0, 0, 0.35 * cos(a), [0.8, -0.6, -0.2]); G.side = -0.05; },
+    fist(G, s) { const k = Math.pow(Math.abs(sin(s * 5.2)), 0.7); G.R = arm(0.13 - 0.04 * k, -0.06 + 0.48 * k, 0.16 - 0.04 * k, 0, 0.7, 0, [0.85, -0.5, -0.15]); G.L = arm(-0.03, -0.2, 0.2, 0.2, 0.7); G.crouch = 0.07 * (1 - k); G.lean = 0.05 * (1 - k); },
+    jump(G, s) { const u = (s * 1.65) % 1, f = clamp((u - 0.3) / 0.5, 0, 1), k = 4 * f * (1 - f); G.hop = 0.15 * k; G.crouch = 0.2 * hump(u, 0, 0.3, 0.12) + 0.14 * hump(u, 0.8, 1, 0.08); const h = lerp(0.12, 0.43, up(u, 0.14, 0.4) * (1 - 0.5 * up(u, 0.8, 1))); G.R = arm(0.12, h, 0.13, 0, 0, 0, [0.8, -0.6, 0]); G.L = arm(0.12, h, 0.13, 0, 0, 0, [0.8, -0.6, 0]); G.rate = 26; },
+  };
+  const GLAD = { boone: ['high', 'fist', 'hand'], nell: ['jump', 'clap', 'arms'], amos: ['hand', 'clap', 'fist'], wade: ['arms', 'fist', 'jump'], rosa: ['clap', 'arms', 'hand'], gus: ['fist', 'jump', 'clap'], whitlock: ['clap', 'hand', 'high'], ida: ['hand', 'clap', 'arms'], cole: ['fist', 'arms', 'clap'] };
+  DO.cheer = (G, s, c) => {
+    if (PARTY.on && PARTY.over) { JOY.hand(G, s, c); return; }   // seeing you off, until it is their turn to walk home
+    if (!c.keen) { DO[c.rest](G, 9, c); G.r = G.l = ''; if (s % 9 < 4) { G.R = arm(-0.1, 0.23, 0.17, -1.2, 0, 0, [0.9, -0.3, 0.2]); G.nod = 0.1; } G.look = 0.4 * sin(s * 0.5); return; }   // looking out for you, a hand against the sun
+    const g = GLAD[c.who], u = s / 2.7; G.rate = 18; G.nod = 0.06; JOY[g[Math.floor(u) % g.length]](G, s, c);
+  };
   // a small knock where somebody is, if you are near enough to hear it
   function tap(c, g, f) { if (c.d < 14 && c.room === LIFE.inside) Sound.noiseHit(0.05, f * 3, f, g * Math.min(1, 3 / c.d)); }
 
@@ -20474,12 +20570,62 @@ const CAST = (() => {
   function muster() {
     const all = [...HOUSES, ...LOTS];
     cast = PEOPLE.map((d, i) => {
-      const b = named(d.at), c = { ...d, v0: d.v, p: walkers[i].p, b, inn: d.room ? b : null, has: {}, g: HANDS.have(), G: HANDS.want(), seed: i * 1.7, said: {}, hailed: -999, away: true, ready: false };
+      const b = named(d.at), c = { ...d, v0: d.v, p: walkers[i].p, b, inn: d.room ? b : null, has: {}, g: HANDS.have(), G: HANDS.want(), seed: i * 1.7, easy: d.v, said: {}, hailed: -999, away: true, ready: false };
       c.day = d.day.map((s) => { const sb = s.b ? named(s.b) : b, [x, z] = spot(sb, ...s.p); return { ...s, x, z, yaw: sb.yaw + Math.atan2(-s.f[0], -s.f[1]), via: (s.by || []).map((v) => (v.p ? spot(named(v.b), ...v.p) : spot(b, ...v))) }; });
       c.near = all.filter((o) => c.day.some((s) => Math.hypot(o.px - s.x, o.pz - s.z) < 15));
       if (c.p.mesh) c.mat = c.p.mesh.material;
-      return c;
+      wayBack(c); return c;
     });
+  }
+  // ---- coming out to meet you. When you come home from far off they are all by the end of the strip, where the road from town
+  // comes in, four of them on one side of it and five on the other. After a while they walk home, in two files: up the road,
+  // under the arch, down the middle of the street and round to their own doors.
+  // where: how far up the road from where you come to it, and how far to the side; go: when they leave, in seconds from the
+  // first; pace: metres a second; lane: which side of the street; home: from the street to the first place of their day, in the
+  // frame of their own building
+  const HERE = [24.4, -278.6], UP = [0.8, 0.6], PATH = [[35.5, -268.9], [47.8, -255.2], [51.6, -251.7], [59.3, -238.2]];
+  const MEET = {
+    rosa: { where: [6.9, 1.7], go: 0, pace: 1.34, home: [[-9.9, 8.4], [-2.1, 5.5], [0, 2.4], [0, -0.8], [-1.1, -5.2], [-1.3, -6.7], [-2.1, -7.35]] },
+    boone: { where: [5.7, 2.1], go: 1.5, pace: 1.3, home: [[-9.9, 8.4], [-4, 4.3]] },
+    cole: { where: [4.5, 2.55], go: 3, pace: 1.27, home: [[-9.9, 8.4], [1.4, 3], [2.2, 1.5]] },
+    gus: { where: [3.2, 3.15], go: 4, pace: 1.1, road: [[33.9, -282.6]], home: [] },
+    whitlock: { where: [7.4, -1.65], go: 0.8, pace: 1.34, home: [[3, 8.4]] },
+    nell: { where: [6.25, -1.95], go: 2.3, pace: 1.3, home: [[3, 8.4], [0, 2.4], [0, -0.7], [2.1, -4.4], [2.85, -5], [2.85, -6.2], [1.9, -6.6]] },
+    ida: { where: [5.1, -2.35], go: 3.8, pace: 1.27, home: [[3, 8.4], [0, 2.4], [0, -0.7], [2.15, -3.9], [2.15, -5.1], [1.3, -5.3]] },
+    amos: { where: [3.15, -2.38], via: [27.3, -275], go: 5.3, pace: 1.22, home: [[3, 8.4], [3.1, 2.2]] },
+    wade: { where: [2.3, -3.23], via: [27.3, -275], go: 6.8, pace: 1.22, home: [[3, 8.4]] },
+  };
+  function wayBack(c) {
+    const m = MEET[c.who], [a, b] = m.where, sd = Math.sign(b), put = (s, z) => { at(s, z, 0, V); return [V.x, V.z]; };
+    const [x, z] = put(HERE[0] + UP[0] * a + UP[1] * b, HERE[1] + UP[1] * a - UP[0] * b), S = c.day[0], pts = [[x, z]]; if (m.via) pts.push(put(...m.via));   // (round the light at the edge of the runway)
+    if (m.road) for (const q of m.road) pts.push(put(...q));
+    else { PATH.forEach(([s, z], i) => { const [s0, z0] = PATH[Math.max(0, i - 1)], [s1, z1] = PATH[Math.min(PATH.length - 1, i + 1)], l = Math.hypot(s1 - s0, z1 - z0); pts.push(put(s + 0.65 * sd * (z1 - z0) / l, z - 0.65 * sd * (s1 - s0) / l)); }); pts.push(put(60 + 2 * sd, -230.5)); }
+    for (const q of m.home) pts.push(spot(c.b, ...q));
+    pts.push([S.x, S.z]); c.spot = { x, z, yaw: 0, do: 'cheer', t: 0 }; c.back = way(pts);
+  }
+  const PARTY = { on: false, over: false, t: 0, near: 0, shout: 0, who: '' };   // t: how long you have been about; near: how long of that on your own feet
+  let out = false, force = false, metT = -1e9;   // out: you have been somewhere, and the next time you come into sight of the town they will be there; metT: when they last were
+  // you are nowhere near the town: a long way off, on another world, or only somewhere down the canyon (which does not bring them out every time)
+  function gone(far) { if (far || time - metT > 300) out = true; }
+  function gather() {
+    metT = time; Object.assign(PARTY, { on: true, over: false, t: 0, near: 0, shout: 0.5, who: '' }); LIFE.callers.length = 0;
+    for (const c of cast) { settle(c); Object.assign(c, { meet: { ...c.spot }, x: c.spot.x, z: c.spot.z, room: null, sat: 0, leave: MEET[c.who].go, hailed: time, away: false, a: c.seed * 2.3, keen: false }); c.y = c.fy = floor(c, c.x, c.z); c.yaw = Math.atan2(UP[0], UP[1]); }
+  }
+  function depart(c) { c.meet = null; Object.assign(c, { i: 0, way: c.back, s: 0, go: true, homing: true, v0: MEET[c.who].pace, bored: 0 }); if (c.inn) LIFE.callers.push(c); }
+  function arrived(c) { c.homing = false; c.v0 = c.easy; const i = LIFE.callers.indexOf(c); if (i >= 0) LIFE.callers.splice(i, 1); }
+  // how the welcome goes: they see you coming and cheer until you have been among them for a while; then they go home, those with the farthest to go first
+  function welcome(dt, me) {
+    if (!PARTY.on) return;
+    const p = me || P.pos, m = at(HERE[0] + 4, HERE[1] + 3, 0, V), d = Math.hypot(p.x - m.x, p.z - m.z), keen = !PARTY.over && d < (me ? 70 : 200);
+    for (const c of cast) if (c.meet) { c.keen = keen; if (keen || me) c.meet.yaw = Math.atan2(-(p.x - c.x), -(p.z - c.z)); }
+    if (keen) { PARTY.t += dt; if (me && !T) PARTY.near += dt; if (PARTY.near > 26 || PARTY.t > 110) PARTY.over = true; if (d < 50) shouts(dt); }
+    if (PARTY.over && cast.every((c) => !c.meet && !c.homing)) PARTY.on = false;
+  }
+  // one after another they shout, and everybody gets a turn: it is always one of those who have been quiet the longest
+  function shouts(dt) {
+    if ((PARTY.shout -= dt) > 0 || T) return; PARTY.shout = 0.75 + 0.5 * Math.random();
+    const free = cast.filter((c) => VOICE.level(c.who) < 0 && c.who !== PARTY.who).sort((a, b) => (a.aired || 0) - (b.aired || 0)), c = free[Math.floor(Math.random() * Math.min(4, free.length))]; if (!c) return;
+    c.shout = (c.shout || 0) + 1; c.aired = time; PARTY.who = c.who; const s = VOICE.say(c.who, `shout${2 - (c.shout % 2)}`, mouth(c), c.room, 3); if (s && !CUT.playing && capT < 0.5) caption(c, s);
   }
   // the floor under them: the ground, a boardwalk, a room's boards or the hangar's slab
   function floor(c, x, z) {
@@ -20488,7 +20634,7 @@ const CAST = (() => {
     return y;
   }
   function settle(c) {   // to the first place of their day
-    const s = c.day[0]; Object.assign(c, { i: 0, x: s.x, z: s.z, yaw: s.yaw, w: 0, v: 0, s: 0, wk: 0, a: 2 + c.seed, t: s.t, go: false, way: null, load: false, deed: null, bored: 0, turning: false, loud: 0, beat: 0, hand: 0, glance: 0, off: false, down: 0, ready: true, room: c.inn });
+    const s = c.day[0]; Object.assign(c, { i: 0, x: s.x, z: s.z, yaw: s.yaw, w: 0, v: 0, s: 0, wk: 0, a: 2 + c.seed, t: s.t, go: false, way: null, load: false, deed: null, bored: 0, turning: false, loud: 0, beat: 0, hand: 0, glance: 0, off: false, down: 0, ready: true, room: c.inn, meet: null, homing: false, v0: c.easy, sat: 1, lit: undefined, keen: false });
     c.y = floor(c, c.x, c.z); c.g = HANDS.have();
   }
   function onward(c) {   // to the next
@@ -20498,32 +20644,35 @@ const CAST = (() => {
     c.way = way([[c.x, c.z], ...s.via, [s.x, s.z]]); c.s = 0; c.go = true; c.off = false;
   }
   // every way they walk, for the tests: who, and the points along it
-  const ways = () => cast.flatMap((c) => c.day.map((s, i) => { const a = c.day[(i + c.day.length - 1) % c.day.length]; return Math.hypot(s.x - a.x, s.z - a.z) < 0.05 ? null : [c.who, way([[a.x, a.z], ...s.via, [s.x, s.z]])]; }).filter(Boolean));
+  const ways = () => cast.flatMap((c) => c.day.map((s, i) => { const a = c.day[(i + c.day.length - 1) % c.day.length]; return Math.hypot(s.x - a.x, s.z - a.z) < 0.05 ? null : [c.who, way([[a.x, a.z], ...s.via, [s.x, s.z]])]; }).filter(Boolean)).concat(cast.map((c) => [c.who, c.back]));
 
   // ---- one of them, one frame
   function step(c, dt, me) {
-    const p = c.p, G = c.G, S = c.day[c.i];
+    if (c.meet && PARTY.over && T !== c && !c.deed && (c.leave -= dt) <= 0) depart(c);
+    const p = c.p, G = c.G, S = c.meet || c.day[c.i];
     // how far off you are, and whether you share a room with them (or are both out of doors)
     const dx = me ? me.x - c.x : 999, dz = me ? me.z - c.z : 999, d = Math.hypot(dx, dz), at = Math.atan2(-dx, -dz); c.d = d;
     c.with = !!me && LIFE.inside === c.room && Math.abs(me.y - 1.65 - c.y) < 1.5;
     if (!c.with || d > 4.6) c.bored = 0;
     if (d < 14 && c.warm !== hero()) { c.warm = hero(); VOICE.warm(c.who, c.warm ? 'hailH' : 'hail0'); }
-    const mine = T === c, sees = c.with && d < 2.9 && c.bored < 7, heed = mine || !!c.deed || (sees && !(c.load && c.go));
+    const mine = T === c, sees = !c.meet && c.with && d < 2.9 && c.bored < 7, heed = mine || !!c.deed || (sees && !(c.load && c.go));
     if (sees && !mine) c.bored += dt;
-    if (c.with && !mine && !c.deed) callOut(c);
+    if (c.with && !mine && !c.deed && !c.meet) callOut(c);
     // on their way somewhere, or busy where they are
-    let to = S.yaw; const stay = (c.seat || (S.lean && !c.go)) && !c.off;
+    let to = S.yaw; const stay = ((c.seat && c.sat > 0) || (S.lean && !c.go)) && !c.off;
     if (S.lean && !c.go && mine && Math.abs(wrap(at - S.yaw)) > 1.1) c.off = true;   // off the wall to turn to you
     if (c.go && !heed) {
       const L = c.way[c.way.length - 1][2]; along(c.way, c.s, A1); along(c.way, Math.min(L, c.s + 0.3), A2);
       if (L - c.s > 0.12) to = Math.atan2(-(A2[0] - A1[0]), -(A2[1] - A1[1])); else to = c.yaw;
       along(c.way, Math.min(L, c.s + 0.55), A2); const stuck = me && c.with && Math.hypot(me.x - A2[0], me.z - A2[1]) < 0.66;
-      const want = stuck ? 0 : Math.min(c.v0, 0.2 + 1.5 * (L - c.s)) * clamp(1.35 - Math.abs(wrap(to - c.yaw)) * 1.1, 0, 1);
+      const held = c.homing && cast.some((o) => o !== c && o.homing && Math.hypot(o.x - A2[0], o.z - A2[1]) < 0.75);   // the one in front has stopped to look at you
+      const want = stuck || held ? 0 : Math.min(c.v0, 0.2 + 1.5 * (L - c.s)) * clamp(1.35 - Math.abs(wrap(to - c.yaw)) * 1.1, 0, 1);
       c.v += clamp(want - c.v, -4 * dt, 2 * dt); c.s = Math.min(L, c.s + c.v * dt); along(c.way, c.s, A1); c.x = A1[0]; c.z = A1[1];
-      if (L - c.s < 0.03) { c.go = false; c.v = 0; c.a = 0; c.t = S.t * (0.85 + 0.3 * Math.random()); }
+      if (c.homing && c.inn && !c.room) { into(c.b, c.x, c.z, q); if (q[1] < -0.2 && Math.abs(q[0]) < 2) c.room = c.inn; }
+      if (L - c.s < 0.03) { c.go = false; c.v = 0; c.a = 0; c.t = S.t * (0.85 + 0.3 * Math.random()); if (c.homing) arrived(c); }
     } else {
       if (c.v > 0) c.v = Math.max(0, c.v - 5 * dt);
-      if (!heed && !c.go) { c.t -= dt; c.a += dt; if (c.inn && c.with && d > 2.9 && c.a > 4) c.t = Math.min(c.t, 0.5); if (c.t <= 0) onward(c); }   // (nobody minding a counter leaves you waiting long)
+      if (c.meet) c.a += dt; else if (!heed && !c.go) { c.t -= dt; c.a += dt; if (c.inn && c.with && d > 2.9 && c.a > 4) c.t = Math.min(c.t, 0.5); if (c.t <= 0) onward(c); }   // (nobody minding a counter leaves you waiting long)
     }
     if (heed && !stay) to = c.deed && c.deed.face !== undefined ? c.deed.face : at;
     // turning: round to face you once you are well off to one side; exactly the right way for whatever they are about to do
@@ -20533,28 +20682,31 @@ const CAST = (() => {
     if (c.v > 0 || c.fy === undefined) c.fy = floor(c, c.x, c.z);
     c.y += clamp(c.fy - c.y, -2.4 * dt, 2.4 * dt);
 
+    // down on his bench once he has turned his back to it
+    if (c.seat) c.sat = c.go || c.meet ? 0 : c.sat > 0 || Math.abs(turn) < 0.12 ? Math.min(1, c.sat + dt / 1.7) : 0;
+
     // hands, body and head
-    HANDS.blank(G);
+    HANDS.blank(G); G.hop = 0;
     if (c.deed) { const D = c.deed; D.s += dt; D.fn(G, D.s, c, dt); if (D.s >= D.sec) { c.deed = null; if (D.end) D.end(); } }
     else if (heed && VOICE.level(c.who) >= 0) speak(G, c, dt);
     else if (heed) { DO[c.rest](G, 9, c); G.r = G.l = ''; }
-    else if (!c.go) DO[S.do](G, c.a, c, S);
+    else if (!c.go) { if (c.seat && c.sat < 1 && !c.meet) { if (c.sat > 0.4) DO.lap(G); } else DO[S.do](G, c.a, c, S); }
     c.down += ((c.deed && c.deed.free ? 1 : 0) - c.down) * damp(7, dt);   // the sack goes down beside him when he needs both hands
     if (((c.load && (S.do !== 'drop' || c.go || heed)) || (S.do === 'heave' && !c.go && c.a > 1.75 && !heed)) && c.down < 0.5) DO.loaded(G);
     if (S.lean && !c.go && !c.off) G.tip = 1;
     // eyes on you while you have their attention, and a glance now and then when you are about
     if ((c.glance -= dt) < -4 - c.seed % 3) c.glance = c.with && d < 7 ? 1.6 : 0;
-    const eyes = G.gaze ? wrap(Math.atan2(-(G.gaze[0] - c.x), -(G.gaze[1] - c.z)) - c.yaw) : me && c.with && (heed || (c.glance > 0 && d < 7) || (c.go && d < 4)) ? wrap(at - c.yaw) : null;
+    const eyes = G.gaze ? wrap(Math.atan2(-(G.gaze[0] - c.x), -(G.gaze[1] - c.z)) - c.yaw) : me && c.with && (heed || c.meet || (c.glance > 0 && d < 7) || (c.go && d < 4)) ? wrap(at - c.yaw) : c.meet && !me && c.keen ? wrap(S.yaw - c.yaw) : null;
     if (eyes !== null && Math.abs(eyes) < 2.1) {
-      const L = clamp(eyes, -1.4, 1.4); G.look = G.look * (heed ? 1 : 0) + L * 0.7; G.turn += L * 0.3; const lift = G.gaze || !me ? 0 : Math.atan2(me.y - c.y - (c.seat ? 1.2 : 1.6) * p.root.scale.y, Math.max(0.6, d)); G.nod = (heed ? G.nod : 0) + clamp(lift, -0.5, 0.5);
+      const L = clamp(eyes, -1.4, 1.4), y = me || (c.meet && P.pos), far = me ? d : Math.hypot(P.pos.x - c.x, P.pos.z - c.z), lift = G.gaze || !y ? 0 : Math.atan2(y.y - c.y - (c.sat && c.seat ? 1.2 : 1.6) * p.root.scale.y, Math.max(0.6, far));
+      G.look = G.look * (heed ? 1 : 0) + L * 0.7; G.turn += L * 0.3; G.nod = (heed || c.meet ? G.nod : 0) + clamp(lift, -0.5, 0.5);
     }
     p.ph += dt * (c.v * 5.6 + shuffle * 6 + G.pace); c.wk += (Math.max(Math.min(1, c.v / 0.8), 0.3 * shuffle, G.walk) - c.wk) * damp(10, dt); if (c.wk < 0.002) c.wk = 0;
     if (c.girth) for (const a of [G.R, G.L]) if (a && a[0] < 0 && a[1] < -0.12 && a[2] > 0) a[2] = Math.max(a[2], c.girth);   // hands in front of an apron, not in it
-    HANDS.ease(c.g, G, dt); p.root.position.set(c.x, c.y, c.z);
+    HANDS.ease(c.g, G, dt); p.root.position.set(c.x, c.y + G.hop, c.z);
     if (!p.root.visible) return;
     HANDS.tidy(p); p.look = c.g.look;
-    const o = c.pose || (c.pose = {}); o.walk = c.wk; o.crouch = c.g.crouch;
-    if (c.seat) { o.sit = 1; o.hipAt = [c.seat.y, c.seat.back]; o.feet = [0, 0, 0]; o.torso = 0.1; }
+    const o = c.sat && c.seat ? sitDown(p, c.sat, { ...c.seat, th: 0.1 }) : {}; o.walk = c.wk; o.crouch = c.g.crouch;
     CUT.pose(p, o); HANDS.apply(p, c.g);
     p.root.rotation.set(0, c.yaw + G.spin, 0);
     if (c.g.tip > 0.003) back(c, c.g.tip);
@@ -20569,7 +20721,7 @@ const CAST = (() => {
   // whatever they have in their hands just now, and nothing else
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler();
   function hold(c) {
-    const G = c.G, S = c.day[c.i], want = [c.g.rw > 0.4 ? G.r : '', c.g.lw > 0.4 ? G.l : '', G.hold];
+    const G = c.G, S = c.meet || c.day[c.i], want = [c.g.rw > 0.4 ? G.r : '', c.g.lw > 0.4 ? G.l : '', G.hold];
     for (const n of want) if (n) thing(c, n);
     for (const n in c.has) c.has[n].visible = want.includes(n);
     if (G.hold === 'parcel') c.has.parcel.position.set(0, 0.03, -0.38);
@@ -20580,10 +20732,11 @@ const CAST = (() => {
     }
   }
   // ---- the light on them indoors (every lamp in a room is painted into its walls) and under the street's lamps after dark
+  function unlit(c) { if (c.mat) { c.mat.emissive.setRGB(0, 0, 0); c.mat.color.setScalar(1); c.mat.envMapIntensity = 1; } }
   function light(c, dt) {
     const m = c.mat; if (!m || !m.emissiveMap) return;
-    const k = c.room ? 1 : 0; let s = 0;
-    if (!k && duskNow > 0.3) for (const l of LAMPS) s = Math.max(s, 1 / (1 + ((l.x - c.x) ** 2 + (l.z - c.z) ** 2) / 14));
+    c.lit = c.lit === undefined ? (c.room ? 1 : 0) : c.lit + ((c.room ? 1 : 0) - c.lit) * damp(5, dt); const k = c.lit; let s = 0;
+    if (k < 0.5 && duskNow > 0.3) for (const l of LAMPS) s = Math.max(s, 1 / (1 + ((l.x - c.x) ** 2 + (l.z - c.z) ** 2) / 14));
     m.color.setScalar(1 - 0.34 * k); m.envMapIntensity = 1 - 0.4 * k;
     m.emissive.copy(LITE.lamp.value).multiplyScalar(0.25 * k * (c.glow || 1)); if (s > 0) { W.set(LITE.street.value.r, LITE.street.value.g, LITE.street.value.b).multiplyScalar(0.34 * s); m.emissive.r += W.x; m.emissive.g += W.y; m.emissive.b += W.z; }
   }
@@ -20593,11 +20746,12 @@ const CAST = (() => {
   function say(c, key) { const s = VOICE.say(c.who, key, mouth(c), c.room); if (s) { c.beat = 0; c.hand = Math.floor(Math.random() * 5); } return s; }
   // a word as you come up, once, and not on top of anybody else
   const capEl = $('hail'), capWho = $('hlWho'), capTxt = $('hlTxt'); let capT = 0;
+  function caption(c, s) { capWho.textContent = c.name; capTxt.textContent = s.text; capT = s.sec + 0.7; capEl.hidden = false; }
   function callOut(c) {
     if (c.d > 9) c.away = true;
     if (!c.away || c.d > 6 || T || time - hailT < 3.5 || time - c.hailed < 75 || VOICE.busy()) return;
     const s = say(c, hero() ? 'hailH' : 'hail0'); if (!s) return;
-    c.away = false; c.hailed = hailT = time; capWho.textContent = c.name; capTxt.textContent = s.text; capT = s.sec + 0.7; capEl.hidden = false;
+    c.away = false; c.hailed = hailT = time; caption(c, s);
     if (!(c.go && c.load)) c.deed = { s: 0, sec: Math.max(1.5, s.sec), fn: (G, t, c2, dt) => { if (t < 1.4) DO[hero() ? 'wave' : c.hail](G, t, c2); else speak(G, c2, dt); } };
   }
 
@@ -20798,20 +20952,34 @@ const CAST = (() => {
     if (!cast) { if (!walkers.length) return; muster(); }
     const eye = camera.position; far = Q(110, 160, 220, 300, 380); spring = Math.max(0, spring - dt);
     if (me && T) { moved.n += Math.hypot(me.x - moved.x, me.z - moved.z) + Math.abs(wrap(foot.yaw - moved.yaw)) * 0.5 + (foot.grounded ? 0 : dt * 2); moved.x = me.x; moved.z = me.z; moved.yaw = foot.yaw; }
+    if (out && hero() && (!me || force)) gather(); out = force = false; welcome(dt, me);
     for (const c of cast) {
       if (!c.ready) settle(c);
       c.p.root.visible = (!c.room || !!(c.room.group && c.room.group.visible)) && Math.hypot(eye.x - c.x, eye.z - c.z) < far;
-      step(c, dt, me); light(c);
+      step(c, dt, me); light(c, dt);
     }
     if (T && (!me || !T.with || T.d > 4.6)) close(!me);
     fly(dt); VOICE.frame(dt); if (capT > 0 && (capT -= dt) <= 0) capEl.hidden = true;
   }
   // quiet, all of you: you have stopped the game, or gone where nobody can be heard
   function quiet() { if (!cast) return; close(true); hushTune(); VOICE.hush(); capEl.hidden = true; capT = 0; }
+  // in the ending film. marks: where in the street each of them stands (in the town's own frame); him: where he is. They turn with him and cheer
+  let sang = false;
+  function chorus(dt, marks, him) {
+    if (!marks) { if (!sang) return; sang = false; VOICE.hush(); for (const c of cast) { HANDS.tidy(c.p); c.p.look = 0; unlit(c); } return; }
+    if (!cast) muster(); const cut = !sang || sang !== marks, eye = camera.position; sang = marks;
+    for (const c of cast) {
+      const p = c.p, G = c.G, m = at(marks[c.who][0], marks[c.who][1], 0, V), yaw = Math.atan2(-(him.x - m.x), -(him.z - m.z));
+      c.x = m.x; c.z = m.z; c.y = heightAt(m.x, m.z); c.room = null; c.keen = true; c.a = cut ? c.seed * 2.3 : c.a + dt; c.yaw = cut ? yaw : wrap(c.yaw + wrap(yaw - c.yaw) * damp(5, dt)); c.d = Math.hypot(eye.x - c.x, eye.z - c.z); if (cut || !c.g) c.g = HANDS.have();
+      HANDS.blank(G); G.hop = 0; if (him.still) { DO[c.rest](G, 9, c); G.r = G.l = ''; } else DO.cheer(G, c.a, c); G.look += clamp(wrap(yaw - c.yaw), -1, 1) * 0.7; HANDS.ease(c.g, G, cut ? 1 : dt);
+      HANDS.tidy(p); p.look = c.g.look; CUT.pose(p, { walk: 0, crouch: c.g.crouch }); HANDS.apply(p, c.g); p.root.position.set(c.x, c.y + G.hop, c.z); p.root.rotation.set(0, c.yaw, 0); p.root.visible = true; light(c, dt);
+    }
+    if (him.loud) shouts(dt); VOICE.frame(dt);
+  }
   // before a film: hands empty, nothing in the air, and everybody back to their first place afterwards
   function clear() {
-    quiet(); for (const f of air.splice(0)) f.g.removeFromParent(); ropeEnd(); if (!cast) return;
-    for (const c of cast) { c.ready = false; c.deed = null; c.p.look = 0; HANDS.tidy(c.p); for (const n in c.has) c.has[n].visible = false; if (c.mat) { c.mat.emissive.setRGB(0, 0, 0); c.mat.color.setScalar(1); c.mat.envMapIntensity = 1; } }
+    quiet(); PARTY.on = false; sang = false; LIFE.callers.length = 0; for (const f of air.splice(0)) f.g.removeFromParent(); ropeEnd(); if (!cast) return;
+    for (const c of cast) { c.ready = false; c.deed = null; c.p.look = 0; HANDS.tidy(c.p); for (const n in c.has) c.has[n].visible = false; unlit(c); }
   }
 
   // the box's buttons, and its keys: while it is open E, 1, 2, 3 and Escape are for it, and nothing else hears them
@@ -20826,8 +20994,160 @@ const CAST = (() => {
     if (n) pick(n); else if (e.code === 'Escape') close(true);
   }, true);
 
-  return { frame, clear, quiet, prompt, ways, bye: () => close(true), get talking() { return !!T; }, get spring() { return spring > 0 ? 1.35 : 1; }, get flying() { return air.length; },
+  return { frame, clear, quiet, prompt, ways, gone, chorus, meet() { out = force = true; }, atHome(met) { clear(); out = force = false; metT = met ? time : -1e9; }, get party() { return PARTY; }, bye: () => close(true), get talking() { return !!T; }, get spring() { return spring > 0 ? 1.35 : 1; }, get flying() { return air.length; },
     rope: () => (RP.on ? { up: +(RP.at.y - cast.find((c) => c.who === 'wade').y).toFixed(2), wide: +(RP.r * 2).toFixed(2) } : null), get cast() { return cast; }, DO, speak };
+})();
+
+// ============================================================ after the ending: freeplay, and the bed at the hotel
+// Once you have been to every world and come home, the game goes on for as long as you like. The sun, which stands still
+// until then, goes down and comes up again over the Earth while you play. When you have had enough there is the bed in the
+// hotel's room: sleep until morning, or leave for the next world, which is where this one ends.
+const AFTER = (() => {
+  const T = { day: 540, dusk: 170, night: 320, dawn: 70 }, LONG = T.day + T.dusk + T.night + T.dawn;   // how long each part of a day lasts, in seconds of play
+  const { HOUSES, into, outOf, at, raiseRoom, FL } = CUT.place, box = $('bedBox'), soon = $('soon');
+  const kept = () => store.get('sunfall-town', null) || {}, keep = (o) => store.set('sunfall-town', { ...kept(), ...o });   // what the town remembers
+  const on = () => missionDone('lmc');   // you have been everywhere and come home
+  const q = [0, 0], v = new THREE.Vector3(), w = new THREE.Vector3();
+  let INN = null;   // the hotel, once the town is built
+  let clock = 0, day = 1, told = 0;   // clock: seconds since the sun came up; told: the day on which you were last told that night is falling
+
+  // ---------------------------------------------------------------- the time of day
+  const duskAt = (c) => (c < T.day ? 0 : c < T.day + T.dusk ? (c - T.day) / T.dusk : c < LONG - T.dawn ? 1 : (LONG - c) / T.dawn);
+  // a run starts: the hour is the one you left. The first evening is the one on which you come home
+  function load() { const k = kept(); clock = Number.isFinite(k.clock) ? clamp(k.clock, 0, LONG - 0.01) : T.day + 0.25 * T.dusk; day = k.day >= 1 ? Math.floor(k.day) : 1; told = 0; }
+  function save() { if (on()) keep({ clock: +clock.toFixed(2), day }); }
+  function morning() { clock = 0; day++; keep({ clock, day, gift: false }); }   // (and the bank's envelope is on offer again)
+  function tick(dt) {
+    if (asking && (state !== 'playing' || off() > 1.9)) shut(state === 'playing');
+    CUT.plaque.visible = on() && !CUT.playing; if (CUT.playing) return;   // the films have an evening of their own
+    const run = on() && state !== 'title' && state !== 'loading', earth = run && world.mode === 'atmo' && TOWN.on, cave = pilot.mode === 'foot' && foot.inCave;
+    if (run && state === 'playing') {
+      clock += dt; if (clock >= LONG) morning();
+      if (told !== day && earth && !cave && clock > T.day + 0.62 * T.dusk && clock < LONG - T.dawn) { told = day; popup('Night is falling · there is a bed for you at the hotel in Sunfall Town', 'teal'); }
+    }
+    if (!earth || cave) { if (DUSK.on) { DUSK.reset(true); if (cave) caveLights(true); } return; }   // it is never evening in space, on the other worlds or down a cave
+    DUSK.prepare();   // (all of it on your first frame back on Earth, and nothing to do after that)
+    const d = sky ?? duskAt(clock); CUT.plaque.material.emissiveIntensity = 0.3 * smoothstep(0.4, 0.8, d);
+    if (d <= 0) DUSK.reset(true); else if (!DUSK.on || DUSK.stale || Math.abs(d - duskNow) > 0.0002) DUSK.set(d);
+  }
+  // what the objective line says in town
+  const line = () => (!on() ? null : duskNow > 0.6 ? 'It is getting late. There is a bed for you at the hotel' : 'Go anywhere, talk to anybody. When you are ready to move on, there is a bed at the hotel');
+
+  // ---------------------------------------------------------------- starting in town: freeplay, or Continue
+  // ship: where the glider stands (x, y, z, heading); me: where you are, if you are out of it (x, y, z of your eyes, and which way you face)
+  function put(ship, me) {
+    CUT.parked(); P.pos.set(ship[0], ship[1], ship[2]); P.h = ship[3]; P.sx = 0; P.sy = 0; introT = 0;
+    manageChunks(); rebuildCanyon(); prevShipPos.copy(P.pos); lookSmooth.copy(P.pos);
+    camera.position.set(P.pos.x - Math.sin(P.h) * 15.5, P.pos.y + 4.6, P.pos.z + Math.cos(P.h) * 15.5); camTarget.copy(camera.position);
+    trailL.reset(P.pos); trailR.reset(P.pos); sparks.clear(); smoke.clear();
+    if (!me) return;
+    getOut(); foot.pos.set(me[0], me[1], me[2]); foot.yaw = me[3]; foot.pitch = 0;
+    for (const b of HOUSES) if (Math.hypot(b.px - me[0], b.pz - me[2]) < 14) raiseRoom(b);   // the rooms round you, before you see them
+  }
+  let busy = false;
+  // before: what has to be put away first; evening: you have only just come home; spot: a place to go back to
+  function start({ before, evening, spot } = {}) {
+    if (busy) return; busy = true;
+    Sound.init(); if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume();   // in the tap itself, or iPad keeps the game silent
+    black(0);
+    setTimeout(() => {
+      busy = false; if (before) before(); state = 'title'; startRun();   // startRun takes it from the menu's state
+      if (spot) { put(spot.ship, spot.foot); CAST.atHome(true); showBanner('Back where you were', 'In Sunfall Town', ''); }
+      else {
+        if (evening) { clock = T.day + 0.25 * T.dusk; save(); }
+        // out of the glider at the end of the strip, the road up to town in front of you and everybody on it
+        CUT.parked(); const ship = [P.pos.x, P.pos.y, P.pos.z, P.h]; at(23.4, -279.5, 0, v); at(29.8, -274.7, 0, w);
+        put(ship, [v.x, heightAt(v.x, v.z) + 1.65, v.z, Math.atan2(v.x - w.x, v.z - w.z)]); CAST.meet();
+        showBanner('You made it home', 'Freeplay', 'Go anywhere and talk to anybody, for as long as you like');
+      }
+      light(420, 260);
+    }, 60);
+  }
+  const black = (ms) => { fadeEl.style.transitionDuration = `${ms}ms`; fadeEl.classList.add('on'); }, light = (ms, wait = 0) => setTimeout(() => { fadeEl.style.transitionDuration = `${ms}ms`; fadeEl.classList.remove('on'); setTimeout(() => { fadeEl.style.transitionDuration = ''; }, ms + 60); }, wait);
+
+  // ---------------------------------------------------------------- the bed
+  let asking = false;
+  // how far you are from it
+  function off() {
+    INN ||= HOUSES[5]; if (pilot.mode !== 'foot' || !INN || LIFE.inside !== INN || !INN.bed) return 99;
+    into(INN, foot.pos.x, foot.pos.z, q); return Math.hypot(Math.max(0, Math.abs(q[0] - INN.bed[0]) - 0.81), Math.max(0, Math.abs(q[1] - INN.bed[1]) - 1.18));
+  }
+  function prompt() {
+    if (asking || off() > 1.1) return null;
+    outOf(INN, INN.bed[0], INN.bed[1], 0, v); const dx = v.x - foot.pos.x, dz = v.z - foot.pos.z;
+    if (-Math.sin(foot.yaw) * dx - Math.cos(foot.yaw) * dz < 0.4 * Math.hypot(dx, dz)) return null;   // facing it
+    return { key: 'bed', text: on() ? 'E · Sleep' : 'E · Lie down', btn: on() ? 'Sleep' : 'Lie down', hold: 0, act: open };
+  }
+  function open() {
+    if (!on()) { popup('It is a good bed, but you are not ready to rest. Not yet: there are worlds out there you have not been to', 'dim'); Sound.beep(240, 0.08, 0.04); return; }
+    asking = true; document.body.classList.add('talking'); $('bbLine').textContent = `Sleep until ${duskNow > 0.3 ? '' : 'tomorrow '}morning, or close your eyes and wake up somewhere new?`; box.hidden = false; Sound.beep(520, 0.03, 0.04);
+    if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { /* ignore */ } }   // the pointer comes back so you can click
+  }
+  function shut(relock) { if (!asking) return; asking = false; box.hidden = true; document.body.classList.remove('talking'); if (relock) tryLock(); }
+  function pick(n) { if (!asking) return; shut(false); lie(n); }
+
+  // ---------------------------------------------------------------- asleep
+  // ph: down (onto the bed), up (out of it again, the next morning), away (over the town and off into the night), gone (back from there)
+  let ph = '', t = 0, plan = 0, sky = null, said = false, A = null, B = null, C = null;
+  const m4 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  // a way of looking, in the hotel's own frame: from one point towards another
+  const view = (x, y, z, tx, ty, tz) => { const p = outOf(INN, x, z, FL + y), g = outOf(INN, tx, tz, FL + ty); return { p, q: new THREE.Quaternion().setFromRotationMatrix(m4.lookAt(p, g, UP)) }; };
+  const aim = (x, z, tx, tz) => { outOf(INN, x, z, 0, v); outOf(INN, tx, tz, 0, w); return Math.atan2(v.x - w.x, v.z - w.z); };
+  const glide = (u) => {   // from A by way of B to C
+    const k = smoothstep(0, 1, u); camera.position.copy(A.p).multiplyScalar((1 - k) * (1 - k)).addScaledVector(B.p, 2 * k * (1 - k)).addScaledVector(C.p, k * k);
+    camera.quaternion.copy(qa.copy(A.q).slerp(B.q, k).slerp(qb.copy(B.q).slerp(C.q, k), k));
+  };
+  function lens(f, near) { if (camera.fov === f && camera.near === near) return; camera.fov = f; camera.near = near; camera.updateProjectionMatrix(); }
+  // where your head goes: sitting on the edge of the bed, and then on the pillow on that side, looking up past the foot of it
+  function pillow() { const [x, z] = INN.bed; into(INN, camera.position.x, camera.position.z, q); const sd = q[0] > x + 0.81 ? 1 : -1; B = view(x + sd * 0.72, 1.2, z + 0.1, x + sd * 0.2, 1.0, z + 4); C = view(x + sd * 0.36, 0.98, z - 0.66, x + sd * 0.1, 3.3, z + 3.6); }
+  function lie(n) {
+    plan = n; ph = 'down'; t = 0; said = false; state = 'sleep'; document.body.classList.add('cine'); document.body.classList.remove('flying');
+    closeDetMenu(false); promptNow = null; keys.clear(); quietMouse(); foot.mv = 0; foot.sp = 0; foot.peerOn = false; foot.peerK = 0; RIG.hide(); flashlight.intensity = 0;
+    A = { p: camera.position.clone(), q: camera.quaternion.clone() }; pillow(); if (foot.helmet) setHelmet(false); Sound.noiseHit(0.5, 420, 160, 0.12, 'bandpass');
+  }
+  function sleep(dt) {
+    t += dt; foot.helmK = Math.max(0, foot.helmK - dt * 2.4);
+    if (ph === 'down') {
+      glide(clamp(t / 2.3, 0, 1)); lens(68, 0.05); if (t > 1.7 && !said) { said = true; black(800); }
+      if (t > 2.8) { t = 0; said = false; if (plan === 2) { ph = 'away'; sky = 1; keep({ done: true }); SPOT.clear(); light(1800); } else wake(); }
+    } else if (ph === 'up') {
+      glide(clamp((t - 0.5) / 2, 0, 1)); lens(70, 0.05); if (t > 2.55) rise();
+    } else if (ph === 'away') {
+      // up over the roofs and away: the street with its lamps lit below, and the whole of the night above
+      const u = 1 - Math.exp(-t / 5), y = t * 0.35;
+      camera.position.copy(at(lerp(76, 118, u), lerp(-206, -176, u), lerp(9.5, 52, u) + y, v)); camera.up.copy(UP); camera.lookAt(at(lerp(52, -60, u), lerp(-196, -214, u), lerp(5, 66, u) + y * 1.4, w)); lens(60, 0.5);
+      for (let i = 0; i < 4; i++) if (t > 0.6 + i * 0.8 && t - dt <= 0.6 + i * 0.8) Sound.chime([0, 3, 4, 7][i]);
+      if (t > 3.6 && !said) { said = true; soon.hidden = false; void soon.offsetWidth; soon.classList.add('on'); Sound.chime(5); Sound.chime(8); setTimeout(() => { if (ph === 'away' && said) $('soonMenu').focus({ preventScroll: true }); }, 1800); }
+    } else if (ph === 'gone' && t > 0.6) wake();
+  }
+  // the next morning: the same pillow, and then on your feet beside the bed
+  function wake() {
+    sky = null; morning(); CAST.atHome(true); soon.hidden = true; soon.classList.remove('on');
+    const [x, z] = INN.bed; outOf(INN, x - 1.55, z + 0.8, FL + 1.65, foot.pos); foot.yaw = aim(x - 1.55, z + 0.8, x - 2.3, -1); foot.pitch = 0; foot.vy = 0; foot.lift = 0; foot.grounded = true;
+    ph = 'up'; t = 0; camera.position.copy(foot.pos); pillow(); A = C; C = { p: foot.pos.clone(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, foot.yaw, 0, 'YXZ')) };
+    glide(0); lens(70, 0.05); light(1300, 150); Sound.chime(2); setTimeout(() => Sound.chime(4), 260);
+  }
+  function rise() {
+    ph = ''; state = 'playing'; document.body.classList.remove('cine'); document.body.classList.add('flying'); tryLock();
+    showBanner('Good morning', `Day ${day}`, 'Sunfall Town is up and about');
+  }
+
+  // ---------------------------------------------------------------- buttons and keys
+  box.classList.toggle('touch', isTouch);
+  box.querySelectorAll('.tk-o').forEach((b, i) => b.addEventListener('click', (e) => { e.stopPropagation(); pick(i + 1); }));
+  box.querySelector('.tk-bye').addEventListener('click', (e) => { e.stopPropagation(); shut(true); });
+  $('soonBack').addEventListener('click', (e) => { e.stopPropagation(); if (ph !== 'away') return; black(500); ph = 'gone'; t = 0; });
+  $('soonMenu').addEventListener('click', (e) => { e.stopPropagation(); toMenu(); });
+  $('freeBtn').addEventListener('click', (e) => { e.stopPropagation(); if (state !== 'title' || !on()) return; SPOT.clear(); start(); });
+  addEventListener('keydown', (e) => {
+    if (!asking || state !== 'playing') return;
+    const n = /^(Digit|Numpad)[12]$/.test(e.code) ? +e.code.slice(-1) : 0;
+    if (!n && e.code !== 'Escape' && e.code !== 'KeyE' && e.code !== 'KeyR' && !/^Digit/.test(e.code)) return;   // walking off goes on as ever
+    e.stopPropagation(); e.preventDefault(); if (e.repeat) return;
+    if (n) pick(n); else if (e.code === 'Escape') shut(true);
+  }, true);
+
+  return { T, tick, load, save, line, start, prompt, sleep, shut: () => shut(true), get on() { return on(); }, get done() { return !!kept().done; }, get asking() { return asking; }, get clock() { return clock; }, get day() { return day; } };
 })();
 
 // ============================================================ inside the station: the hangar bay, the two consoles, and getting in and out
@@ -21655,7 +21975,8 @@ function renderMenu() {
   for (const b of document.querySelectorAll('#modes .mode')) b.setAttribute('aria-checked', String(b.dataset.mode === MODE));
   $('playTxt').textContent = MODE === 'normal' ? 'Play' : `Play ${MODE_INFO[MODE].name}`;
   $('introChk').checked = introOn();
-  $('endWatch').hidden = !endingSeen();
+  $('endWatch').hidden = !endingSeen(); $('freeBtn').hidden = !AFTER.on;
+  $('menuEye').textContent = AFTER.done ? 'You made it all the way · SC2 coming soon' : 'A river canyon at golden hour';
   updateWalletLines();
   if (state === 'title') { const l = $('loading'); l.hidden = !(best > 0); l.textContent = `Best ${best.toLocaleString()}`; }
   renderResume();
@@ -21664,7 +21985,7 @@ function renderMenu() {
 function renderResume() {
   const s = SPOT.read(), btn = $('resumeBtn'), note = $('resumeNote'), play = $('play');
   $('resume').hidden = btn.hidden = note.hidden = !s;
-  play.classList.toggle('cta', !s); play.classList.toggle('ghost-b', !!s);
+  const lead = s ? null : AFTER.on ? $('freeBtn') : play; for (const b of [play, $('freeBtn')]) { b.classList.toggle('cta', b === lead); b.classList.toggle('ghost-b', b !== lead); }
   if (!s) return;
   const b = document.createElement('b'); b.textContent = SPOT.where(s);
   note.replaceChildren(b);
@@ -21754,10 +22075,13 @@ const SPOT = (() => {
     const s = { t: Date.now(), build: BUILD, body: world.body, region: world.region };
     if (state === 'station' || state === 'docking') { s.kind = 'dock'; s.st = DOCK.id; }
     else if (world.mode === 'space') { shipSolar(_p); s.kind = 'space'; s.p = [_p.x, _p.y, _p.z]; s.q = SP.q.toArray(); s.target = world.target; }
+    else if (pilot.mode !== 'air' && LIFE.here()) {   // on foot in town, or sitting in the glider there
+      const cm = (v) => +v.toFixed(3); s.kind = 'town'; s.ship = [P.pos.x, P.pos.y, P.pos.z, P.h].map(cm); if (pilot.mode === 'foot') s.foot = [foot.pos.x, foot.pos.y, foot.pos.z, foot.yaw].map(cm);
+    }
     else { s.kind = 'atmo'; s.z = pilot.mode === 'foot' && !foot.inCave ? foot.pos.z : P.pos.z; }
     return s;
   }
-  function save() { if (stopped || !LIVE.has(state)) return; store.set(KEY, snap()); gone = false; }
+  function save() { if (stopped || !LIVE.has(state)) return; store.set(KEY, snap()); AFTER.save(); gone = false; }
   function clear() { store.del(KEY); }
   // the saved place, if it still makes sense in this version of the game
   function read() {
@@ -21766,11 +22090,13 @@ const SPOT = (() => {
     const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
     if (s.kind === 'dock') return STATION_BY[s.st] ? s : null;
     if (s.kind === 'space') return REGIONS[s.region] && nums(s.p, 3) && nums(s.q, 4) ? s : null;
+    if (s.kind === 'town') return TOWN.on && nums(s.ship, 4) && (!s.foot || nums(s.foot, 4)) ? s : null;
     if (s.kind === 'atmo') return BODY[s.body] && THEMES[BODY[s.body].theme] && Number.isFinite(s.z) ? s : null;
     return null;
   }
   function where(s) {
     if (s.kind === 'dock') return `Docked at ${STATION_BY[s.st].name}`;
+    if (s.kind === 'town') return 'In Sunfall Town';
     if (s.kind === 'atmo') return `In the canyon on ${BODY[s.body].name}`;
     const p = _p.fromArray(s.p);
     let near = '', d = Infinity;
@@ -21789,6 +22115,7 @@ const SPOT = (() => {
     const s = read();
     if (!s || state !== 'title') return;
     clear(); lastT = -1e9;   // saved again on the next frame, from the new flight
+    if (s.kind === 'town') { AFTER.start({ spot: s }); return; }
     startRun();
     if (s.kind === 'atmo') {
       const b = BODY[s.body];
