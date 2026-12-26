@@ -243,7 +243,7 @@ module.exports = async (page, { info, gwait, part, W, H, logs }) => {
     });
     console.log('suit fx', JSON.stringify(r));
     // buying through the shop logic
-    const b = await ev(() => { const t = window.__t; t.bank.points = 50000; t.bank.suit.legs = 0; t.buySuit('legs', Infinity); return [t.bank.suit.legs, Math.round(t.bank.points), JSON.parse(t.store.get('sunfall-suit', '{}')).legs ?? t.store.get('sunfall-suit', {}).legs]; });
+    const b = await ev(() => { const t = window.__t; t.bank.points = 50000; t.bank.suit.legs = 0; t.buySuit('legs', Infinity); return [t.bank.suit.legs, Math.round(t.bank.points), t.store.get('sunfall-suit', {}).legs]; });
     console.log('bought legs', JSON.stringify(b));
   }
   if (part === 'CUTPOSE') {

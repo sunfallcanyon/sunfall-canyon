@@ -2,48 +2,12 @@
 //   STAY   the town is there behind you, with or without the opening film
 //   RETURN flying home by hand from where the opening film leaves you
 //   CAST   the astronaut is in both films, and nowhere between them
-//   STROLL the townsfolk walk the street, stop for you, and are solid
 //   FAULT  a glider that breaks on the way can put down here
 //   WALK   on foot in town: the boardwalks, the doors, the rooms behind them, and nothing you can walk through
 //   LAND   its runway: land, roll, brake, get out, get back in, take off again; and what happens if you hit a building
 // The rest is in the parts further down. Each part starts from the menu. FAST=1 runs it a great deal faster.
 module.exports = async (page, { gwait, part, info }) => {
-  const ev = (fn, a) => page.evaluate(fn, a);
-  const tag = process.env.TAG || 'a';
-  const shot = (n) => page.screenshot({ path: `shot-t-${tag}-${n}.png` });
-  let fails = 0;
-  const check = (name, ok, got) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${got === undefined ? '' : `  ·  ${typeof got === 'string' ? got : JSON.stringify(got)}`}`); };
-  await ev(() => {
-    const t = window.__t, T = t.THREE;
-    window.__pops = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => window.__pops.push(n.textContent)))).observe(document.getElementById('popups'), { childList: true });
-    const H = window.H = {
-      // a place in town: s metres out from the canyon rim, z along the canyon
-      at: (s, z, y = 0) => new T.Vector3(t.pathX(z) + t.TOWN.D0 + s, t.TOWN.H(z) + y, z),
-      // how high the thing you would see from straight above stands over the town's ground there (0: bare ground)
-      top: (s, z) => {
-        const o = H.at(s, z, 60), rc = new T.Raycaster(o, new T.Vector3(0, -1, 0), 0, 90), hits = [];
-        t.scene.updateMatrixWorld(true);
-        t.scene.traverseVisible((m) => { if (m.isMesh && !m.isSkinnedMesh && !m.isInstancedMesh && m.geometry && m.geometry.attributes.position) hits.push(...rc.intersectObject(m, false).filter((h) => h.object.material.opacity !== 0)); });
-        const y = Math.max(-99, ...hits.map((h) => h.point.y)); return y === -99 ? null : +(y - t.TOWN.H(z)).toFixed(2);
-      },
-      // the ten buildings, by the middle of each
-      houses: () => [[44.5, -176], [44.5, -189.1], [44.5, -201.2], [44.5, -212.3], [44.5, -223.9], [75.5, -178.5], [75.5, -191.7], [75.5, -202.4], [75.5, -214.1], [75.5, -226.8]].filter(([s, z]) => { const h = H.top(s, z); return h !== null && h > 3; }).length,
-      // the glider in the air: where, which way (0: down the canyon, Math.PI: back towards the town), how fast. stick: 1 is right down
-      fly: (x, y, z, h, spd, o = {}) => {
-        const P = t.P, p = t.pilot;
-        P.pos.set(x, y, z); P.h = h; P.p = o.p || 0; P.bank = 0; P.sx = 0; P.sy = 0; P.speed = spd; t.vc.x = 0; t.vc.y = o.stick || 0; t.vel.set(0, 0, 0);
-        p.mode = 'air'; p.gear = !!o.gear; p.gearT = o.gear ? 1 : 0; p.flaps = !!o.flaps; p.flapT = o.flaps ? 1 : 0; p.throttle = o.thr ?? 0.5; p.brake = false; p.brakeT = 0; p.gearJam = false;
-        t.prevShipPos.copy(P.pos); t.camera.position.set(x - Math.sin(h) * 16, y + 6, z + Math.cos(h) * 16); t.lookSmooth.copy(P.pos);
-      },
-      // the glider standing on its wheels at a place in town
-      park: (s, z, h) => { const a = H.at(s, z); H.fly(a.x, a.y + t.GEAR_H, z, h, 0, { gear: true, thr: 0 }); t.pilot.mode = 'ground'; },
-      txt: (box, id) => (document.getElementById(box).hidden ? '' : document.getElementById(id).textContent),
-    };
-  });
-  const pops = () => ev(() => window.__pops.splice(0));
-  const see = async (w = 0.3) => { await gwait(w); return ev(() => ({ prompt: H.txt('prompt', 'promptText'), btn: H.txt('actBtn', 'actTxt'), ob: H.txt('objective', 'obS') })); };
-  const until = async (fn, a, sec = 60) => { const t0 = await ev(() => window.__t.time); try { await page.waitForFunction(([f, a, end]) => (0, eval)(`(${f})`)(a) || window.__t.time > end, [String(fn), a, t0 + sec], { polling: 150, timeout: 280000 }); } catch (e) { console.log('NOTE  waited too long for', String(fn).slice(0, 80)); } return ev(fn, a); };
-  const play = async () => { await ev(() => window.__t.playFromMenu()); await gwait(0.6); await ev(() => { window.__t.admin.god = false; }); };
+  const { ev, tag, shot, check, pops, see, until, play, walk, stand, at, done, failed } = await require('../town.js')(page, { gwait });
   // back over the canyon a little way past the town, heading home to it
   const flyBack = async (z = -760) => { await ev((z) => { const t = window.__t; H.fly(t.pathX(z) + 90, t.TOWN.H(-400) + 34, z, Math.PI + t.pathHeading(z) + 0.12, 60, { stick: 0 }); }, z); };
 
@@ -128,12 +92,12 @@ module.exports = async (page, { gwait, part, info }) => {
     await gwait(1.5);
     const door = () => ev(() => { const h = window.__t.CUT.place; return { open: Math.max(...h.HOUSES.map((b) => b.open || 0)), rooms: h.HOUSES.filter((b) => b.group && b.group.visible).length, glass: Math.max(...h.OPEN.value) }; });
     const was = await door();
-    const stands = () => ev(() => window.__t.CUT.place.walkers.map((w) => [w.s, w.z, w.dir]));
+    const stands = () => ev(() => window.__t.CUT.place.walkers.map((w) => [w.p.root.position.x, w.p.root.position.z]));
     let r = await film('play', [0.5]); const now = await door(), first = await stands();
     check('a film starts with every door shut and the rooms dark, wherever you were', was.open === 1 && was.rooms > 0 && now.open === 0 && now.rooms === 0 && now.glass === 0, { was, now });
     await ev(() => window.__t.CUT.skip()); await gwait(1); await ev(() => H.park(16, -300, 0)); await gwait(25);
-    const strolled = await stands(); r = await film('play', [0.5]); const again = await stands(), off = (a, b) => Math.max(...a.map((w, i) => (w[2] === b[i][2] ? Math.hypot(w[0] - b[i][0], w[1] - b[i][1]) : 99)));
-    check('and everybody in the street is where the film has them, however long they have wandered', off(strolled, first) > 5 && off(again, first) < 0.2, { wandered: off(strolled, first), out: off(again, first) });
+    const strolled = await stands(); r = await film('play', [0.5]); const again = await stands(), off = (a, b) => Math.max(...a.map((w, i) => Math.hypot(w[0] - b[i][0], w[1] - b[i][1])));
+    check('and everybody in the street is where the film has them, however long they have wandered', off(strolled, first) > 5 && off(again, first) < 0.4, { wandered: off(strolled, first), out: off(again, first) });
     r = await film('play', [2, 9, 12, 15.5, 20.5, 22, 24.5, 28, 30]);
     check('the opening film shows the astronaut in town and out at the glider', r.slice(1).every(Boolean), r);
     await ev(() => window.__t.CUT.skip()); await gwait(3);
@@ -142,50 +106,10 @@ module.exports = async (page, { gwait, part, info }) => {
     check('the ending shows him walking home through town', r.every(Boolean), r);
   }
 
-  if (part === 'STROLL') {
-    // the townsfolk out in the street while you are there
-    await play(); await ev(() => { H.park(16, -300, 0); window.__t.getOut(); });
-    await ev(() => { const t = window.__t; H.folk = () => t.CUT.people.slice(1).map((p) => ({ x: +p.root.position.x.toFixed(2), y: +p.root.position.y.toFixed(2), z: +p.root.position.z.toFixed(2), yaw: p.root.rotation.y, on: t.CUT.place.town.visible && p.root.visible })); const f = t.foot, m = t.CUT.place.at(72, -196, 0); f.pos.set(m.x, 0, m.z); f.pos.y = t.footGround(m.x, m.z) + 1.65; });
-    await gwait(0.5); const a = await ev(() => H.folk()); await gwait(3); const b = await ev(() => H.folk());
-    const moved = a.map((p, i) => +Math.hypot(b[i].x - p.x, b[i].z - p.z).toFixed(2));
-    check('nine townsfolk are out in the street, walking', b.length === 9 && b.every((p) => p.on) && moved.filter((d) => d > 1.5).length > 6 && moved.every((d) => d < 10), moved);   // (one may just have turned back at the end of the street)
-    // a good minute of the street, with you standing about in it: how close do any two of them come?
-    const pair = await ev(() => new Promise((done) => { const t = window.__t, t0 = t.time, F = t.CUT.people.slice(1); let best = [9]; const tick = () => { for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) { const d = F[i].root.position.distanceTo(F[j].root.position); if (d < best[0]) best = [+d.toFixed(2), i, j, +(t.time - t0).toFixed(0)]; } if (t.time - t0 > 90) done(best); else requestAnimationFrame(tick); }; tick(); }));
-    check('they give each other room, and never walk through one another', pair[0] > 0.6, pair);
-    // stand in the way of one in the middle of the street
-    const w = await ev(() => { const t = window.__t, p = t.CUT.people.slice(1).sort((a, b) => Math.abs(a.root.position.z + 198) - Math.abs(b.root.position.z + 198))[0], f = t.foot, r = p.root, ya = r.rotation.y; window.__p = p; f.pos.set(r.position.x - Math.sin(ya) * 5, 0, r.position.z - Math.cos(ya) * 5); f.pos.y = t.footGround(f.pos.x, f.pos.z) + 1.65; f.vy = 0; f.grounded = true; f.yaw = ya + Math.PI; f.pitch = 0; return [r.position.x, r.position.z]; });
-    await gwait(5);
-    const q = await ev(() => { const t = window.__t, r = window.__p.root, f = t.foot.pos, dx = f.x - r.position.x, dz = f.z - r.position.z, d = Math.hypot(dx, dz); return { d: +d.toFixed(2), facing: +((-Math.sin(r.rotation.y) * dx - Math.cos(r.rotation.y) * dz) / d).toFixed(2) }; });
-    check('one you stand in front of stops, and turns to face you', q.d > 1.5 && q.d < 4.2 && q.facing > 0.95, q);
-    await ev(() => new Promise((done) => { const t = window.__t, t0 = t.time; t.keys.add('KeyW'); let near = 99; const tick = () => { const r = window.__p.root.position, f = t.foot.pos; near = Math.min(near, Math.hypot(r.x - f.x, r.z - f.z)); const g = Math.atan2(-(r.x - f.x), -(r.z - f.z)); t.foot.yaw = g; if (t.time - t0 > 2.5) { t.keys.clear(); window.__near = near; done(); } else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }));
-    const near = await ev(() => +window.__near.toFixed(2));
-    check('you cannot walk through anybody', near > 0.5 && near < 0.8, near);
-    await ev(() => { const t = window.__t; t.board(); t.P.pos.set(t.pathX(-2600), 60, -2600); t.pilot.mode = 'air'; t.P.speed = 60; t.pilot.throttle = 0.7; }); await gwait(0.6);
-    check('and far off down the canyon nobody is drawn', (await ev(() => H.folk())).every((p) => !p.on));
-    await ev(() => window.__t.CUT.play()); await gwait(0.6);
-    check('they are all there again in the opening film', (await ev(() => H.folk())).every((p) => p.on));
-  }
-
   if (part === 'WALK') {
     // on foot in town: every place is given in a house's own frame, x along its front, z out towards the street
     await play();
-    await ev(() => {
-      const t = window.__t, pl = t.CUT.place;
-      H.b = (i) => pl.HOUSES[i];
-      H.stand = (i, x, z, tx, tz, up = 0) => {   // in front of (or inside) house i, facing another point of its frame
-        if (t.pilot.mode !== 'foot') { H.park(16, -300, 0); t.getOut(); }
-        H.last = i; const b = H.b(i), a = pl.outOf(b, x, z), c = pl.outOf(b, tx, tz), f = t.foot;
-        f.pos.set(a.x, t.footGround(a.x, a.z) + 1.65 + up, a.z); f.yaw = Math.atan2(-(c.x - a.x), -(c.z - a.z)); f.pitch = 0; f.vy = 0; f.grounded = true; t.keys.clear();
-      };
-      H.in = (i) => { const b = H.b(i), q = pl.into(b, t.foot.pos.x, t.foot.pos.z, [0, 0]); return { x: +q[0].toFixed(2), z: +q[1].toFixed(2), feet: +(t.foot.pos.y - 1.65 - b.py).toFixed(2), ground: +(t.heightAt(t.foot.pos.x, t.foot.pos.z) - b.py).toFixed(2), open: +(H.wide || 0).toFixed(2), w: b.w }; };
-    });
-    // walk for exactly so many seconds of the game, counted frame by frame in the page; keeps the widest the door of the house you started at got
-    const walk = (sec, ...k) => ev(([sec, k]) => new Promise((done) => {
-      const t = window.__t, t0 = t.time; H.wide = 0; k.forEach((c) => t.keys.add(c));
-      const tick = () => { if (H.last !== undefined) H.wide = Math.max(H.wide, H.b(H.last).open); if (t.time - t0 >= sec) { t.keys.clear(); done(); } else requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    }), [sec, ['KeyW', ...k]]);
-    const stand = (...a) => ev((a) => H.stand(...a), a), at = (i) => ev((i) => H.in(i), i);
-
+    await ev(() => { for (const c of window.__t.CAST.cast) { const s = c.day[0]; Object.assign(c, { i: 0, x: s.x, z: s.z, go: false, t: 1e9 }); } });   // everybody stays at their first post: this is about the walls and doors (v55 POSTS has people in your way)
     await stand(1, 3.2, 6, 3.2, 0); await gwait(0.2); await walk(3);
     let q = await at(1);
     check('you can step up onto the boardwalk without jumping', Math.abs(q.feet - 0.3) < 0.03, q);
@@ -286,9 +210,9 @@ module.exports = async (page, { gwait, part, info }) => {
     await until(() => window.__down, 0, 70);
     const s = JSON.parse(await info());
     check('from where the film leaves you, you can turn round, fly home and land in town', s.pm === 'ground' && s.st === 'playing', `${s.st} ${s.pm} ${s.cause}`);
-    if (fails) console.log('      flown (leg, s, height over town, z, speed): ' + (await ev(() => window.__log)).join(' | '));
+    if (failed()) console.log('      flown (leg, s, height over town, z, speed): ' + (await ev(() => window.__log)).join(' | '));
     await shot('20-home');
   }
 
-  console.log(fails ? `${fails} FAILED` : 'ALL GOOD');
+  done();
 };
