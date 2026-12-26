@@ -286,7 +286,7 @@
   .adm-txt small { display: block; font: 500 12px/1.35 var(--f-body); color: var(--dim); }
   #admStats { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
     padding: 5px 8px; background: rgba(10, 8, 14, 0.6); font: 500 10px/1.3 var(--f-mono); letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
-  body.photo #hud, body.photo #nav, body.photo #reticle, body.photo #centerMark, body.photo #popups, body.photo #spaceHint, body.photo #sndBtn,
+  body.photo #objective, body.photo #recommend, body.photo #failMark, body.photo #hud, body.photo #nav, body.photo #reticle, body.photo #centerMark, body.photo #popups, body.photo #spaceHint, body.photo #sndBtn,
   body.photo #touchBoost, body.photo #touchAim, body.photo #stick, body.photo #banner, body.photo #admStats, body.photo #navBtn { visibility: hidden !important; }
   body.photo #adminBtn { opacity: 0.25; }
   @media (prefers-reduced-motion: reduce) { #admin { animation: none; } .adm-track, .adm-track::after { transition: none; } }
@@ -355,8 +355,10 @@
   /* ---------- in-flight failures: a marker on the station or strip, the hypoxia vignette, and the wiring panel ---------- */
   #failMark { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; display: grid; justify-items: center; gap: 5px; will-change: transform; }
   #failMark .fm-dot { width: 16px; height: 16px; border: 2px solid var(--fm, var(--gold)); border-radius: 50%; box-shadow: 0 0 12px var(--fm, var(--gold)); }
-  #failMark.off .fm-dot { width: 0; height: 0; border: 0; border-radius: 0; box-shadow: none; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 16px solid var(--fm, var(--gold)); transform: rotate(var(--rot, 0deg)); }
+  #failMark.off .fm-dot { width: 16px; height: 21px; border: 0; border-radius: 0; box-shadow: none; background: var(--fm, var(--gold)); clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); transform: rotate(var(--rot, 0deg)); }   /* a dart: it can only point one way */
   #failMark b { font: 700 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--night); background: var(--fm, var(--gold)); padding: 4px 6px; white-space: nowrap; }
+  /* over the town it is a flag that stands above the place and points down at it */
+  #failMark.pin:not(.off) .fm-dot { order: 2; width: 0; height: 0; margin-top: -5px; border: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid var(--fm); border-radius: 0; box-shadow: none; }
   #hypoxia { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(4,0,6,0) 22%, rgba(4,0,6,0.94) 76%); }
   #wires { position: fixed; left: 50%; top: 50%; z-index: 20; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px 16px;
     background: rgba(20, 9, 16, 0.92); border: 1px solid var(--faint); border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.6); touch-action: none; pointer-events: auto; }
@@ -7860,13 +7862,14 @@ const FAIL = (() => {
     const hx = $('hypoxia'); hx.hidden = op <= 0.01; if (!hx.hidden) hx.style.opacity = op.toFixed(3);
     marker();
   }
-  // an on-screen tag over the station or strip; when it is off screen the tag rides the edge and points the way
+  // an on-screen tag over the station or strip, or over Sunfall Town as you fly home to it; when it is off screen the tag rides the edge and points the way
   function marker() {
     const el = $('failMark');
-    let tgt = null, label = '', col = '';
+    let tgt = null, label = '', col = '', way = '';
     if (state === 'playing' && !S.doom && pilot.mode === 'air') {
       if (stationKind() && STN.on && !STN.leaving) { tgt = _mk.copy(STN.g.position); label = S.kind === 'fuel' ? 'Fuel' : 'O₂'; col = INFO[S.kind].col; }
       else if (stripKind() && EMG) { tgt = _mk.set(pathX(EMG.z) + EMG.side * EMG.off, EMG.padY + 2, EMG.z); label = 'Strip'; col = '#ffb447'; }
+      else if (!S.kind && (way = LIFE.sign(_mk))) { tgt = _mk; label = 'Sunfall Town'; col = 'var(--teal)'; }   // nothing wrong, and you are flying home
     }
     if (!tgt) { if (!el.hidden) el.hidden = true; return; }
     const d = tgt.distanceTo(P.pos);
@@ -7876,19 +7879,18 @@ const FAIL = (() => {
     const behind = tgt.z > 1;
     if (behind) { nx = -nx; ny = -ny; }
     let x = cx + nx * r.width / 2, y = cy - ny * r.height / 2;
-    const m = 56, hw = r.width / 2 - m, hh = r.height / 2 - m;
-    const off = behind || Math.abs(x - cx) > hw || Math.abs(y - cy) > hh;
+    // the edge is an oval: clear of the corners, where the score, the speeds and the buttons are, and of the line at the top; and all of the tag fits
+    // inside it. For what is behind you it only says which way to turn
+    const dx = x - cx || 1, dy = behind ? 0 : y - cy, hw = r.width / 2 - (label.length + 10) * 4.2 - (r.height < 480 ? 112 : 14), hh = Math.max(24, r.height / 2 - (dy > 0 ? 222 : r.width < 700 ? 200 : 122)), k = Math.hypot(dx / hw, dy / hh);
+    const off = behind || k > 1;
     if (off) {
-      let dx = x - cx, dy = y - cy;
-      if (behind && Math.abs(dx) < 1 && Math.abs(dy) < 1) dy = 1;
-      const k = Math.min(hw / Math.max(Math.abs(dx), 1e-3), hh / Math.max(Math.abs(dy), 1e-3));
-      x = cx + dx * k; y = cy + dy * k;
+      x = cx + dx / k; y = cy + dy / k;
       el.style.setProperty('--rot', `${(Math.atan2(dy, dx) * 180) / Math.PI + 90}deg`);
     }
-    el.classList.toggle('off', off);
+    el.classList.toggle('off', off); el.classList.toggle('pin', !!way);
     el.style.setProperty('--fm', col);
-    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
-    const t = `${label} · ${km(d)}`;
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${way && !off ? -100 : -50}%)`;
+    const t = `${label} · ${way || km(d)}`;
     if ($('fmTxt').textContent !== t) $('fmTxt').textContent = t;
     if (el.hidden) el.hidden = false;
   }
@@ -19976,8 +19978,22 @@ const LIFE = (() => {
   const strip = (x, z, th) => (flat(x, z, th > 0.5 ? 0.97 : th) ? { padY: TOWN.H(z), emg: false, town: true } : null);
   // you, or the glider while you are in it, on the town's ground
   const here = () => { if (!earth()) return false; const p = pilot.mode === 'foot' ? foot.pos : P.pos; return !foot.inCave && TOWN.mask(p.x - pathX(p.z), p.z) > 0.3 && p.y < TOWN.H(p.z) + (pilot.mode === 'air' ? 26 : 60); };
-  // flying back towards it from down the canyon
-  const homeward = () => earth() && pilot.mode === 'air' && -Math.cos(P.h) > 0.25 && P.pos.z < -300 && P.pos.z > -2900;
+  // flying back towards it: from down the canyon, or from any distance when there is nowhere you are being sent.
+  // The landing strip of the mission you are on comes first for as long as it lies between you and the town
+  const due = () => !!(SITE && !missionDone(SITE.m.id)), sent = () => !spaceOK() || dustFull() || due();
+  const homeward = () => earth() && pilot.mode === 'air' && -Math.cos(P.h) > 0.25 && P.pos.z < 550 && (P.pos.z > -2900 || !sent()) && !(due() && SITE.z > P.pos.z - SITE.len / 2);
+  const howFar = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+  // which way to turn for the runway (plus: right), and whether you are still down in the canyon, below the town
+  const turn = () => { const e = Math.atan2(pathX(-350) + TOWN.D0 + RUN.s - P.pos.x, P.pos.z + 350) - P.h; return Math.atan2(Math.sin(e), Math.cos(e)); };
+  const low = () => P.pos.y < TOWN.H(-351) - 4;
+  // the town stands up on the rim, out of sight from down in the canyon: a tag on the screen points at its airfield. You see it flying home, and
+  // when you have come round near the town some other way. Puts v on the place and gives how far it is; '' for no tag, as when it would only cover the runway
+  const sign = (v) => {
+    if (!earth() || pilot.mode !== 'air') return '';
+    const d = runD(); if (d < 220 && !low()) return '';
+    if (!(homeward() && (d < 2600 || !sent())) && !(d < 1200 && run.elapsed > 20 && Math.abs(turn()) < 1.7)) return '';
+    v.set(pathX(-351) + TOWN.D0 + RUN.s, TOWN.H(-351) + 12, -351); return howFar(d);
+  };
 
   // ---- what the glider can hit. A house is solid right through to it; everything else is as it looks
   const every = () => (HOUSES.length ? [...HOUSES, ...LOTS] : []);
@@ -20166,8 +20182,10 @@ const LIFE = (() => {
   function objective() {
     if (pilot.mode === 'air') {
       if (!homeward()) return null;
-      const d = runD(); if (d > 2600) return null;
-      return d > 700 ? `Sunfall Town is ${fmtDist(d)} ahead, up on the canyon rim` : isTouch ? 'Gear down, flaps, throttle back and land on the town’s runway' : 'Gear down (G), flaps (V), throttle back (Z) and land on the town’s runway';
+      const d = runD(); if (d > 2600 && sent()) return null;
+      const e = turn(), where = Math.abs(e) < 0.7 ? 'ahead' : Math.abs(e) > 2.3 ? 'behind you' : e > 0 ? 'to your right' : 'to your left';
+      if (low()) return `Climb out of the canyon · Sunfall Town is ${howFar(d)} ${where}, up on the rim`;
+      return d > 700 ? `Sunfall Town is ${howFar(d)} ${where}, up on the canyon rim` : where !== 'ahead' ? 'Come round and land on the town’s runway' : isTouch ? 'Gear down, flaps, throttle back and land on the town’s runway' : 'Gear down (G), flaps (V), throttle back (Z) and land on the town’s runway';
     }
     if (!here()) return null;
     if (needsRepair()) return pilot.mode === 'foot' ? 'Weld the damage, or ask Gus at the hangar to fix it' : null;
@@ -20194,22 +20212,25 @@ const LIFE = (() => {
 
   // ---- every frame
   const ready = (k) => { for (const c of chunks) if (c.k === k) return c.mesh.visible; return false; };
-  let raised = 0, wait = 0, told = false, filmed = false;
+  let raised = 0, wait = 0, told = false, filmed = false, tell = 5.2;   // tell: how much longer you fly before a word about the town
   function frame(dt) {
     if (CUT.playing) { inside = null; filmed = CUT.film === 'open'; if (lights) lights.visible = CUT.film === 'end'; if (flash && lights.visible) beacon(); return; }
     // it stands on the first two pieces of the canyon, so it shows when they do
     const on = earth() && CUT.built && ready(0) && ready(1);
     if (town.visible !== on) town.visible = on;
-    if (filmed) {   // the opening has just handed you the glider
-      filmed = false;
-      if (!store.get('sunfall-town-told', false)) { store.set('sunfall-town-told', true); setTimeout(() => { if (state === 'playing' && pilot.mode === 'air' && earth()) showBanner('Look behind you', 'Sunfall Town', 'It’s still there. Turn round any time and land on its runway'); }, 5200); }
+    // once, a few seconds into your first flight from here: the town is still there. It waits until that is of some use, with you in the air and the town behind you
+    if (filmed || state === 'title') { filmed = false; tell = 5.2; }
+    else if (tell > 0 && state === 'playing' && pilot.mode === 'air' && earth() && (tell -= dt) <= 0 && !store.get('sunfall-town-told', false)) {
+      if (Math.cos(P.h) < 0.25 || P.pos.z > -700) tell = 1;
+      else { const d = runD(); store.set('sunfall-town-told', true); showBanner('Look behind you', 'Sunfall Town', `${d < 1500 ? 'It’s still there' : `It’s ${howFar(d)} back, up on the canyon rim`}. Turn round any time and land on its runway`); }
     }
     if (!on) { CAST.quiet(); CAST.gone(!earth()); return; }
     ALL ||= every();
     if (!lights) light();
     lights.visible = true; beacon();
     CUT.lampsAt(duskNow);
-    const me = walking(); inside = me ? houseAt(foot.pos) : null; boards = me && (floorAt(foot.pos.x, foot.pos.z, foot.pos.y - 1.65) ?? -1e9) > heightAt(foot.pos.x, foot.pos.z) + 0.05;
+    const me = walking(); if (me && tell > 0) { tell = 0; if (!store.get('sunfall-town-told', false)) store.set('sunfall-town-told', true); }   // (whoever has walked about in it knows)
+    inside = me ? houseAt(foot.pos) : null; boards = me && (floorAt(foot.pos.x, foot.pos.z, foot.pos.y - 1.65) ?? -1e9) > heightAt(foot.pos.x, foot.pos.z) + 0.05;
     doors(dt);
     // the townsfolk, while you are near enough to see them
     if (Math.hypot(camera.position.x - (pathX(-200) + TOWN.D0 + 60), camera.position.z + 200) < 520) CAST.frame(dt, me ? foot.pos : null);
@@ -20236,7 +20257,7 @@ const LIFE = (() => {
     }
     return false;
   }
-  return { frame, struck, bump, rub, strip, flat, here, homeward, objective, sOf, called, floorAt, slide, bonk, clear, knock, shaded, callers, get inside() { return inside; }, get boards() { return boards; }, get bumped() { return bumped ? called(bumped) : 'something'; } };
+  return { frame, struck, bump, rub, strip, flat, here, homeward, sign, objective, sOf, called, floorAt, slide, bonk, clear, knock, shaded, callers, get inside() { return inside; }, get boards() { return boards; }, get bumped() { return bumped ? called(bumped) : 'something'; } };
 })();
 
 // ============================================================ the townspeople's voices

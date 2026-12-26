@@ -1,5 +1,6 @@
 // V54: Sunfall Town is a real place you can fly back to
 //   STAY   the town is there behind you, with or without the opening film
+//   SIGN   a tag on the screen shows where the town is while you fly home to it
 //   RETURN flying home by hand from where the opening film leaves you
 //   CAST   the astronaut is in both films, and nowhere between them
 //   FAULT  a glider that breaks on the way can put down here
@@ -12,18 +13,35 @@ module.exports = async (page, { gwait, part, info }) => {
   const flyBack = async (z = -760) => { await ev((z) => { const t = window.__t; H.fly(t.pathX(z) + 90, t.TOWN.H(-400) + 34, z, Math.PI + t.pathHeading(z) + 0.12, 60, { stick: 0 }); }, z); };
 
   if (part === 'STAY') {
-    await play();
+    // every card the game shows is noted down; forget: as if you had never been told about the town
+    const forget = () => ev(() => { localStorage.removeItem('sunfall-town-told'); window.__bn = []; if (window.__bo) return; const b = document.getElementById('banner'); window.__bo = new MutationObserver(() => { if (!b.hidden) window.__bn.push(b.querySelector('.b-title').textContent + ' · ' + b.querySelector('.b-sub').textContent); }); window.__bo.observe(b, { attributes: true, attributeFilter: ['hidden'] }); });
+    const word = async (sec = 8) => { await until(() => window.__bn.some((t) => /^Sunfall Town/.test(t)), 0, sec); return ev(() => window.__bn.find((t) => /^Sunfall Town/.test(t)) || ''); };
+    await forget(); await play();
     check('at the start there is nothing else going on', await ev(() => window.__t.state === 'playing' && window.__t.pilot.mode === 'air'));
+    // (nobody is steering for these few, so nothing can wreck the glider; without the film you start beside the town, and it has to be behind you first)
+    await ev(() => { window.__t.admin.god = true; });
+    let w = await word(25); check('no film to show it: your first flight still tells you the town is behind you', /still there|back/.test(w), w);
+    await ev(() => { const t = window.__t; window.__bn = []; H.fly(t.pathX(-5200), 60, -5200, 0, 60); t.state = 'title'; }); await gwait(0.3); await ev(() => { window.__t.state = 'playing'; }); check('and says it only once', await word(7) === '');
+    await forget(); await ev(() => { window.__t.state = 'title'; }); await gwait(0.3); await ev(() => { window.__t.state = 'playing'; }); w = await word();
+    check('from farther down the canyon it says how far back it is', /[\d.]+ km back/.test(w), w);
+    // far off, the line at the top points the way home as soon as you turn round, once there is no landing beacon to follow
+    await ev(() => { const M = window.__t.MS; if (!M.done.includes('earth')) M.done.push('earth'); const t = window.__t; H.fly(t.pathX(-6200), 90, -6200, Math.PI + t.pathHeading(-6200), 60, { stick: 0 }); }); await gwait(0.4); w = (await see(0)).ob;
+    check('six kilometres off, turning round brings up the way to the town', /Sunfall Town is [\d.]+ km ahead/.test(w), w);
+    await ev(() => { const t = window.__t; H.fly(t.pathX(-6200), 90, -6200, t.pathHeading(-6200), 60, { stick: 0 }); }); await gwait(0.4); w = (await see(0)).ob; check('and flying on down the canyon does not', !/Sunfall Town/.test(w), w);
+    await ev(() => { const M = window.__t.MS; M.done.splice(M.done.indexOf('earth'), 1); window.__t.admin.god = false; });
     await flyBack(); await gwait(2.5); await shot('01-fly-back');
     check('no film watched, flying back: all ten buildings of the town are there', await ev(() => H.houses()) === 10, await ev(() => H.houses()));
     check('and the hangar at the airfield', await ev(() => H.top(44, -292)) > 5, await ev(() => H.top(44, -292)));
     // now the opening film, skipped to the moment it hands you the glider
-    await ev(() => { localStorage.removeItem('sunfall-town-told'); const b = document.getElementById('banner'); window.__bn = []; new MutationObserver(() => { if (!b.hidden) window.__bn.push(b.querySelector('.b-title').textContent); }).observe(b, { attributes: true, attributeFilter: ['hidden'] }); });
+    await forget();
     await ev(() => window.__t.CUT.play()); await gwait(1.2); await ev(() => window.__t.CUT.skip()); await gwait(0.6);
     const z = await ev(() => Math.round(window.__t.P.pos.z));
     check('after the film you have the glider, down the canyon from town', await ev(() => window.__t.state === 'playing') && z < -820, z);
-    await until(() => window.__bn.includes('Sunfall Town'), 0, 7);
-    check('and a word that the town is still there behind you', await ev(() => window.__bn.includes('Sunfall Town')), await ev(() => window.__bn));
+    w = await word(); check('and a word that the town is still there behind you', /still there/.test(w), await ev(() => window.__bn));
+    // paused just when it was due: it comes when you fly on
+    await forget(); await ev(() => window.__t.CUT.play()); await gwait(1.2); await ev(() => window.__t.CUT.skip()); await gwait(0.6);
+    await ev(() => window.__t.togglePause()); await page.waitForTimeout(7000); w = await ev(() => window.__bn.join()); await ev(() => window.__t.togglePause());
+    check('pausing just then does not lose it', !/Sunfall Town/.test(w) && /still there/.test(await word()), await ev(() => window.__bn));
     await flyBack(); await gwait(2.5); await shot('02-fly-back-after-film');
     check('after the opening film, flying back: all ten buildings are there', await ev(() => H.houses()) === 10, await ev(() => H.houses()));
     check('the film\'s own actor is not standing about in the street', await ev(() => { const a = window.__t.CUT.astro; if (!a) return true; let o = a.root; while (o) { if (!o.visible) return true; o = o.parent; } return false; }));
@@ -179,6 +197,52 @@ module.exports = async (page, { gwait, part, info }) => {
     }
     k = await roll(1.1, 34);
     check('driving straight into the rocks is still a crash', k.st !== 'playing' && /canyon wall/i.test(k.why), k);
+  }
+
+  if (part === 'SIGN') {
+    // the town stands up on the rim, out of sight from down in the canyon: a tag over its airfield shows you where, until you are nearly there
+    await play(); await ev(() => { window.__t.admin.god = true; });
+    const go = (z, y, back = true) => ev(([z, y, back]) => { const t = window.__t; H.fly(t.pathX(z), y, z, (back ? Math.PI : 0) + t.pathHeading(z), 60, { stick: 0 }); }, [z, y, back]);
+    // what the tag says, whether it rides the edge of the screen, and how far it is from the airfield there: to the side, and above it
+    const sign = async (w = 0.3) => { await gwait(w); return ev(() => {
+      const t = window.__t, e = document.getElementById('failMark'), b = e.getBoundingClientRect(), c = t.renderer.domElement.getBoundingClientRect(), seen = (el) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
+      const v = H.at(16, -351); t.camera.updateMatrixWorld(true); v.project(t.camera);
+      // what of the rest of the screen the tag lies over
+      const over = [...document.querySelectorAll('#hud *, #cockpit *, #objective, #sndBtn, #menuBtn, #stick')].filter((el) => { const a = el.getBoundingClientRect(); return (el.id === 'objective' || !el.children.length) && a.width && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }).map((el) => el.id || el.className || el.tagName);
+      return { over: over.join(), tag: seen(e) ? document.getElementById('fmTxt').textContent : '', edge: e.classList.contains('off'), arrow: Math.round(parseFloat(e.style.getPropertyValue('--rot')) || 0), whole: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, side: Math.round(b.left + b.width / 2 - c.left - (v.x + 1) / 2 * c.width), above: Math.round(c.top + (1 - v.y) / 2 * c.height - b.bottom), line: seen(document.getElementById('objective')) ? H.txt('objective', 'obS') : '' };
+    }); };
+    let v = await sign(); check('setting off down the canyon there is none, though the town is right there on the rim', v.tag === '', v);
+    await ev(() => { window.__t.run.elapsed = 60; });
+    await go(-900, 38); v = await sign();
+    check('turned round down in the canyon, a tag says where the town is and how far', /^Sunfall Town · \d+ m$/.test(v.tag), v);
+    check('and the line at the top says to climb out first, not to put the wheels down', /climb/i.test(v.line) && /Sunfall Town/.test(v.line) && !/gear/i.test(v.line), v.line);
+    await go(-1900, 60); v = await sign(); const far = /([\d.]+ km)/.exec(v.tag);
+    if (process.argv[4] > 700) check('it stands just above the airfield', !v.edge && Math.abs(v.side) < 8 && v.above >= 0 && v.above < 40, v);
+    check('it and the line at the top give the same distance', !!far && v.line.includes(far[1]), v);
+    await ev(() => { const t = window.__t; H.fly(t.pathX(-900), t.TOWN.H(-430) + 40, -900, Math.PI + 0.9, 60, { stick: 0 }); }); v = await sign();
+    check('with the town off to one side it rides the edge of the screen, all of it in view', v.edge && v.whole && /Sunfall Town/.test(v.tag), v);
+    check('and you are told to come round before you are told to land', /come round/i.test(v.line) && !/gear/i.test(v.line), v.line);
+    // flying back along the bottom of the canyon takes you right past the town: it must not go quiet there
+    await go(-351, 40); v = await sign(); check('beside the town, down in the canyon: up there, to your left', /^Sunfall Town/.test(v.tag) && v.whole && v.arrow > -85 && v.arrow < -5 && /climb/i.test(v.line) && /to your left/.test(v.line), v);
+    // all the way round, the tag never lies over the score, the speeds, the buttons or the line at the top
+    const hid = []; for (const y of [30, 100, 215]) for (const z of [-1200, -700, -480, -351, -240, 60]) for (const off of [-0.8, -0.4, 0, 0.4, 0.8]) {
+      await ev(([z, y, off]) => { const t = window.__t; H.fly(t.pathX(z), y, z, Math.PI + t.pathHeading(z) + off, 60, { stick: 0 }); }, [z, y, off]); const q = await sign(0.1); if (q.tag && (q.over || !q.whole)) hid.push(`${z} ${y} ${off}: ${q.over || 'cut off'}`);
+    }
+    if (process.argv[5] > 380) check('the tag never covers anything else on the screen, and is never cut off', !hid.length, hid);
+    await go(60, 40); v = await sign(); check('gone past it: it is behind you, and the tag says which way to turn', /Sunfall Town is \d+ m behind you/.test(v.line) && v.edge && v.arrow === 270 && /^Sunfall Town/.test(v.tag), v);
+    await go(200, 40, false); v = await sign(); check('and coming back down the canyon from there, the tag shows it again', /^Sunfall Town/.test(v.tag) && v.whole, v);
+    await ev(() => { const a = H.at(60, -200, 45); H.fly(a.x, a.y, a.z, Math.PI, 55, { stick: 0 }); }); v = await sign(0.1); check('over the main street: come round and land', /come round/i.test(v.line), v);
+    await go(-900, 38, false); v = await sign(); check('flying on down the canyon there is none', v.tag === '', v);
+    for (const [z, up] of [[-540, 20], [-460, 7]]) {
+      await ev(([z, up]) => { const a = H.at(16, z, up), b = H.at(16, -272); H.fly(a.x, a.y, a.z, Math.atan2(b.x - a.x, -(b.z - a.z)), 50, { stick: 0, gear: true, flaps: true }); }, [z, up]); v = await sign(0.1);
+      check(`coming in to land, ${up} m up, it is out of the way`, v.tag === '' && /land on the town/.test(v.line), v);
+    }
+    // what matters more comes first: the landing strip of the mission you are on, when that lies between you and the town, and an emergency
+    await ev(() => { const t = window.__t, z = t.SITE.z - 380; H.fly(t.pathX(z), 60, z, Math.PI + t.pathHeading(z), 60, { stick: 0 }); }); v = await sign();
+    check('past the landing strip you are looking for, turning round is about the strip, not the town', /beacon/i.test(v.line) && v.tag === '', v);
+    await go(-900, 60); await ev(() => window.__t.FAIL.force('fuel')); v = await sign(); check('in an emergency it shows the way to the station instead', /^Fuel/.test(v.tag), v); await ev(() => window.__t.FAIL.reset(true));
+    await go(-900, 60); await ev(() => document.body.classList.add('photo')); v = await sign(); check('photo mode hides it, and the line at the top', v.tag === '' && v.line === '', v); await ev(() => document.body.classList.remove('photo'));
+    await ev(() => { H.park(16, -300, 0); window.__t.getOut(); }); v = await sign(); check('and on foot there is none', v.tag === '', v);
   }
 
   if (part === 'RETURN') {
