@@ -3,20 +3,22 @@
 //   node tools/pack_voices.js [page]      the page is sunfall-canyon.html unless you name another
 //
 // They go in one block, <script id="voiceData">: the text is the clips one after another, each its own piece of base64,
-// and data-h says where each one starts, how many characters it takes, how long it lasts (ms), and what is said:
-//   { "nell": { "a1": [start, length, ms, "Coffee's hot..."], ... }, ... }
+// and data-h says where each one starts, how many characters it takes, how long it lasts (ms), what is said, the shapes the
+// mouth makes (voices/<person>/lips.json), and the look on the face:
+//   { "nell": { "a1": [start, length, ms, "Coffee's hot...", "_3k4o9...", "smirk"], ... }, ... }
 // The game decodes a clip when it is first wanted. Make the clips with tools/make_voices.py.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), VOICES = path.join(ROOT, 'voices');
 
 function block() {
   const people = JSON.parse(fs.readFileSync(path.join(VOICES, 'lines.json'), 'utf8')).people, H = {}, files = [];
-  for (const [who, p] of Object.entries(people)) for (const key of Object.keys(p.lines)) files.push([who, key, path.join(VOICES, who, key + '.mp3'), p.lines[key]]);
+  for (const [who, p] of Object.entries(people)) for (const key of Object.keys(p.lines)) files.push([who, key, path.join(VOICES, who, key + '.mp3'), p.lines[key], (p.moods || {})[key] || '']);
+  const lips = Object.fromEntries(Object.keys(people).map((who) => [who, JSON.parse(fs.readFileSync(path.join(VOICES, who, 'lips.json'), 'utf8'))]));
   const missing = files.filter((f) => !fs.existsSync(f[2])); if (missing.length) throw new Error('not recorded yet: ' + missing.map((f) => f[0] + '/' + f[1]).join(', '));
   // how long each one lasts
   const ms = files.map((f) => Math.round(1000 * +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f[2]]).toString()));
   let text = '';
-  files.forEach(([who, key, file, say], i) => { const b = fs.readFileSync(file).toString('base64'); (H[who] ||= {})[key] = [text.length, b.length, ms[i], say]; text += b; });
+  files.forEach(([who, key, file, say, mood], i) => { const b = fs.readFileSync(file).toString('base64'); (H[who] ||= {})[key] = [text.length, b.length, ms[i], say, lips[who][key], mood]; text += b; });
   return { html: `<script type="application/octet-stream" id="voiceData" data-h='${JSON.stringify(H).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;')}'>${text}</script>`, clips: files.length, size: text.length, secs: ms.reduce((a, b) => a + b, 0) / 1000 };
 }
 

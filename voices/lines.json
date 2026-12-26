@@ -1,5 +1,5 @@
 {
-  "_about": "What the people of Sunfall Town say. a: while you are broke. b: once you have been to space. c: after the ending. hail: called out as you walk up. wave, coin, do: what they say when you wave, give a coin or use their own button (0 before the ending, H after it). shout: their part in the cheering. Run tools/make_voices.py after changing a line.",
+  "_about": "What the people of Sunfall Town say. a: while you are broke. b: once you have been to space. c: after the ending. hail: called out as you walk up. wave, coin, do: what they say when you wave, give a coin or use their own button (0 before the ending, H after it). shout: their part in the cheering. moods: the look on their face with each line (LIVE.MOOD in the game). Run tools/make_voices.py after changing a line.",
   "people": {
     "boone": { "voice": "am_fenrir", "pitch": 0.9, "lines": {
       "hail0": "Keep it moving, stranger.",
@@ -20,6 +20,9 @@
       "doH": "Draw! Whoa. You got me, fair and square.",
       "shout1": "That's our pilot!",
       "shout2": "Three cheers! Come on now!"
+    }, "moods": {
+      "hail0": "squint", "hailH": "grin", "a1": "no", "a2": "focus", "a3": "scorn", "b1": "ask", "b2": "smirk", "c1": "grin", "c2": "warm",
+      "c3": "sly", "wave0": "calm", "waveH": "joy", "coin0": "sly", "coinH": "warm", "do0": "smirk", "doH": "laugh", "shout1": "joy", "shout2": "joy"
     } },
     "nell": { "voice": "af_bella", "pitch": 1, "lines": {
       "hail0": "Wipe those boots, please.",
@@ -40,6 +43,9 @@
       "doH": "One peach pie. The whole thing! You've earned it.",
       "shout1": "Welcome home!",
       "shout2": "Woo hoo! You did it!"
+    }, "moods": {
+      "hail0": "warm", "hailH": "joy", "a1": "smirk", "a2": "soft", "a3": "soft", "b1": "smile", "b2": "dunno", "c1": "smile", "c2": "smile",
+      "c3": "soft", "wave0": "smile", "waveH": "joy", "coin0": "sorry", "coinH": "smirk", "do0": "smile", "doH": "joy", "shout1": "joy", "shout2": "joy"
     } },
     "amos": { "voice": "am_santa", "pitch": 0.96, "lines": {
       "hail0": "Pull up a board, and sit a while.",
@@ -61,6 +67,10 @@
       "doH": "Sit, sit. Now you tell me a story. Start with the one about the black pearls.",
       "shout1": "Hip hip, hooray!",
       "shout2": "Ho ho! What a landing!"
+    }, "moods": {
+      "hail0": "warm", "hailH": "laugh", "a1": "smile", "a2": "sly", "a3": "smirk", "b1": "ask", "b2": "dunno", "c1": "soft", "c2": "grin",
+      "c3": "soft", "wave0": "warm", "waveH": "joy", "coin0": "soft", "coinH": "warm", "do0": "sly", "do1": "sly", "doH": "grin", "shout1": "joy",
+      "shout2": "laugh"
     } },
     "wade": { "voice": "am_puck", "pitch": 1.05, "lines": {
       "hail0": "Mind the sacks, partner.",
@@ -81,6 +91,9 @@
       "doH": "This one's for you, partner!",
       "shout1": "Yee haw!",
       "shout2": "Hooray! Hooray!"
+    }, "moods": {
+      "hail0": "warm", "hailH": "joy", "a1": "smirk", "a2": "sorry", "a3": "smile", "b1": "ask", "b2": "sly", "c1": "grin", "c2": "smile",
+      "c3": "soft", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "no", "do0": "focus", "doH": "grin", "shout1": "joy", "shout2": "joy"
     } },
     "rosa": { "voice": "af_heart", "pitch": 0.9, "lines": {
       "hail0": "Welcome to the Sunfall Hotel.",
@@ -101,6 +114,9 @@
       "doH": "Room one, right through that door. Sleep well, and wake up somewhere new.",
       "shout1": "You're home! You're home!",
       "shout2": "Bravo! Bravo!"
+    }, "moods": {
+      "hail0": "smile", "hailH": "smile", "a1": "sly", "a2": "sly", "a3": "warm", "b1": "ask", "b2": "soft", "c1": "smile", "c2": "soft",
+      "c3": "soft", "wave0": "smile", "waveH": "joy", "coin0": "warm", "coinH": "soft", "do0": "sorry", "doH": "soft", "shout1": "joy", "shout2": "joy"
     } },
     "gus": { "voice": "am_michael", "pitch": 1, "lines": {
       "hail0": "Easy on the wheels, will you?",
@@ -122,6 +138,10 @@
       "doH": "Already done. She shines like a new dime.",
       "shout1": "What a pilot! What a pilot!",
       "shout2": "All right! Yes!"
+    }, "moods": {
+      "hail0": "ask", "hailH": "joy", "a1": "warm", "a2": "focus", "a3": "tired", "b1": "wow", "b2": "grin", "c1": "think", "c2": "grin",
+      "c3": "warm", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "soft", "do0": "focus", "do1": "smirk", "doH": "grin", "shout1": "joy",
+      "shout2": "joy"
     } },
     "whitlock": { "voice": "bm_george", "pitch": 1, "lines": {
       "hail0": "The bank is closed. To you.",
@@ -143,6 +163,10 @@
       "do2": "Again? Well. You are rather persistent. And rather rich.",
       "shout1": "Bravo! Marvelous!",
       "shout2": "Splendid! Simply splendid!"
+    }, "moods": {
+      "hail0": "scorn", "hailH": "joy", "a1": "scorn", "a2": "scorn", "a3": "cross", "b1": "sly", "b2": "sly", "c1": "sorry", "c2": "smile",
+      "c3": "soft", "wave0": "no", "waveH": "joy", "coin0": "dunno", "coinH": "sorry", "do0": "scorn", "doH": "smile", "do2": "smirk", "shout1": "joy",
+      "shout2": "joy"
     } },
     "ida": { "voice": "bf_emma", "pitch": 1, "lines": {
       "hail0": "Oh! You startled me.",
@@ -162,7 +186,10 @@
       "do0": "Nothing for you today, dear. I do look, you know.",
       "doH": "Mail? Sacks of it! From every world you landed on. One of them glows.",
       "shout1": "Oh, well done, dear!",
-      "shout2": "Hooray! He's back!"
+      "shout2": "Hooray! You're back!"
+    }, "moods": {
+      "hail0": "shock", "hailH": "joy", "a1": "sorry", "a2": "sly", "a3": "sad", "b1": "ask", "b2": "sly", "c1": "grin", "c2": "soft",
+      "c3": "smirk", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "smile", "do0": "sorry", "doH": "wow", "shout1": "joy", "shout2": "joy"
     } },
     "cole": { "voice": "am_onyx", "pitch": 1, "lines": {
       "hail0": "Nice suit. Bit much for the desert.",
@@ -183,6 +210,9 @@
       "doH": "One dance, for the hero. Hit it!",
       "shout1": "Not bad! Not bad at all!",
       "shout2": "Hey! Hey! Hey!"
+    }, "moods": {
+      "hail0": "smirk", "hailH": "smirk", "a1": "smirk", "a2": "focus", "a3": "scorn", "b1": "smirk", "b2": "smirk", "c1": "sorry", "c2": "sly",
+      "c3": "smirk", "wave0": "calm", "waveH": "warm", "coin0": "dunno", "coinH": "sly", "do0": "sly", "doH": "grin", "shout1": "smile", "shout2": "joy"
     } }
   }
 }

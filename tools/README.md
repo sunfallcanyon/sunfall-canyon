@@ -4,8 +4,11 @@ The game holds small, packed copies of the models in data blocks near the end of
 
 ## Townspeople
 
+The models came with a face painted on, mitten hands and 24 joints. `pack.py` cuts their faces open where the eyes and the mouth are painted, puts eyeballs, lids, lips, teeth and a tongue in, gives them hands with fifteen finger joints each, hangs the long skirts on joints of their own, and works out nineteen ways for each face to move. Needs `pip install numpy scipy pillow opencv-python-headless triangle`.
+
 ```
-node tools/townspeople/convert.mjs models/townspeople build/townspeople 512 80
+node tools/townspeople/unpack.mjs
+python tools/townspeople/pack.py build/townspeople
 ```
 
 | Result | Goes in |
@@ -13,6 +16,16 @@ node tools/townspeople/convert.mjs models/townspeople build/townspeople 512 80
 | `folk-head.json` | the `data-h` of `folkData` |
 | `folk-data.b64` | `folkData` |
 | `folk-tex.json` | `folkTex` |
+
+| File | What it does |
+|---|---|
+| `unpack.mjs` | the models as plain arrays, in `build/townspeople/src` |
+| `find.py`, `faces/` | where the features of each face are (only again after a face has changed; needs `pip install mediapipe` and its model file) |
+| `outlines.py` | the edges of the painted eyes and mouths, marked by hand |
+| `region.py`, `face.py`, `paint.py` | the part of the face that is rebuilt, its new shape, and its picture |
+| `shapes.py` | jaw, lids, brows, lips and tongue: how each of them moves |
+| `hands.py`, `skin.py`, `hand/` | the new hands, in each person's own size and skin. The shape is the generic hand of the [WebXR input profiles](https://github.com/immersive-web/webxr-input-profiles) (MIT licence, in `hand/LICENSE.md`) |
+| `whole.py`, `picture.py`, `pack.py` | all of it together, and into the page |
 
 ## Astronaut's head
 

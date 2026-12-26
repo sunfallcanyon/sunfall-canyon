@@ -2,7 +2,7 @@
 
 A 3D game in one file. Fly a glider through canyons, visit Sunfall Town and talk to the people who live there, land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home. After that the whole town is out to cheer, and you can stay for as long as you like. When you're ready to finish, there's a bed at the hotel.
 
-**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 57.
+**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 58.
 
 ## What's in here
 
@@ -13,10 +13,10 @@ A 3D game in one file. Fly a glider through canyons, visit Sunfall Town and talk
 | `models/astronaut` | The astronaut. The texture was made for another version of the model and doesn't fit this one, so the game colours the suit itself |
 | `models/astronaut-head` | The head under the helmet: full quality, and the smaller one the game uses |
 | `voices` | What the townspeople say, and the recordings |
-| `tools` | Scripts that shrink the models, make the voices, and pack both for the game. See `tools/README.md` |
+| `tools` | Scripts that shrink the models, give the townspeople their joints and faces, make the voices, and pack it all for the game. See `tools/README.md` |
 | `tests` | Scripts that play the game in a hidden browser and check that it works |
 
-The people, the astronaut and the head were made with Meshy. The voices were made with Kokoro.
+The people, the astronaut and the head were made with Meshy. The people's hands are shaped after the generic hand of the WebXR input profiles (MIT licence, in `tools/townspeople/hand`). The voices were made with Kokoro.
 
 ## Running a test
 
