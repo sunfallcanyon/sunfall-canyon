@@ -42,11 +42,12 @@ module.exports = async (page, { gwait, part }) => {
   }
 
   if (part === 'SEATS') {
-    // every seat in every room and on every porch: found by looking at it, comfortable, out of the walls, and left again
+    // every seat in every room and on every porch: found by looking at it, comfortable, out of the walls, and left again (the one up on the water tower: v61 CRATE)
     await stand(4, 0, 3.4, 0, 0); await until(() => window.__t.CUT.place.HOUSES.every((b) => b.group), null, 30);
     const n = await ev(() => { const t = window.__t; return t.USE ? t.USE.seats.length : 0; }); check('there are plenty of seats', n >= 40, n);
     const bad = []; let ok = 0; const kinds = {};
     for (let i = 0; i < n; i++) {
+      if (await ev((i) => !!window.__t.USE.seats[i].low, i)) continue;
       const at = await ev((i) => {
         const t = window.__t, pl = t.CUT.place, s = t.USE.seats[i], hs = pl.HOUSES.indexOf(s.b), id = hs >= 0 ? hs : -1 - pl.LOTS.indexOf(s.b), fx = Math.sin(s.ry), fz = Math.cos(s.ry);
         for (const d of [0.85, 1.05, 1.25]) for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) { const x = s.x + Math.sin(s.ry + a) * d, z = s.z + Math.cos(s.ry + a) * d; if (id >= 0 && (s.z < 0) !== (z < -0.35)) continue; if (H.free(id, x, z)) { const t = s.b.name === 'POST OFFICE' && s.z > 0 ? 0.6 : 0; H.look(id, x, z, s.x + t, s.z, s.h); return { id, name: s.b.name || 'hangar', kind: s.kind, x: s.x, z: s.z, h: s.h, fx, fz, a }; } }
@@ -84,8 +85,8 @@ module.exports = async (page, { gwait, part }) => {
     // nobody gets sat on
     await ev(() => { const t = window.__t; t.USE && t.USE.leave(); }); await gwait(0.8); await ev(() => { const t = window.__t, pl = t.CUT.place, a = pl.into(H.b(3), H.root('amos').position.x, H.root('amos').position.z, [0, 0]); H.look(3, a[0], 2.2, a[0], 0.55, 0.2); }); await gwait(0.3); s = await see(); check('where he sits you cannot', s.prompt !== say('Sit down') || (await (async () => { await use(); await gwait(1.2); const c = await ev(() => { const r = H.root('amos').position, c = window.__t.camera.position; return Math.hypot(r.x - c.x, r.z - c.z); }); return c > 0.55; })()), s);
   }
-  if (part === 'WORK') {   // every one of them offers itself, your hand goes to it, and then you are free again
-    await ready(); const l = await things(); check('there are things to use all over town', new Set(l.map((t) => t.id)).size >= 9, l.map((t) => t.id).join(' '));
+  if (part === 'WORK') {   // every one of them offers itself, your hand goes to it, and then you are free again (the water tower's ladder and telescope: v61 TOWER, SCOPE)
+    await ready(); const l = (await things()).filter((t) => t.id !== 'ladder' && t.id !== 'telescope'); check('there are things to use all over town', new Set(l.map((t) => t.id)).size >= 9, l.map((t) => t.id).join(' '));
     const goal = (await see()).ob; check('and you are told to try them', /try things/i.test(goal), goal);
     const bad = []; let ok = 0;
     for (const t of l) {
