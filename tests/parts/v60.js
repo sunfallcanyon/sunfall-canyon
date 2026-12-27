@@ -85,8 +85,8 @@ module.exports = async (page, { gwait, part }) => {
     // nobody gets sat on
     await ev(() => { const t = window.__t; t.USE && t.USE.leave(); }); await gwait(0.8); await ev(() => { const t = window.__t, pl = t.CUT.place, a = pl.into(H.b(3), H.root('amos').position.x, H.root('amos').position.z, [0, 0]); H.look(3, a[0], 2.2, a[0], 0.55, 0.2); }); await gwait(0.3); s = await see(); check('where he sits you cannot', s.prompt !== say('Sit down') || (await (async () => { await use(); await gwait(1.2); const c = await ev(() => { const r = H.root('amos').position, c = window.__t.camera.position; return Math.hypot(r.x - c.x, r.z - c.z); }); return c > 0.55; })()), s);
   }
-  if (part === 'WORK') {   // every one of them offers itself, your hand goes to it, and then you are free again (the water tower's ladder and telescope: v61 TOWER, SCOPE)
-    await ready(); const l = (await things()).filter((t) => t.id !== 'ladder' && t.id !== 'telescope'); check('there are things to use all over town', new Set(l.map((t) => t.id)).size >= 9, l.map((t) => t.id).join(' '));
+  if (part === 'WORK') {   // every one of them offers itself, your hand goes to it, and then you are free again (the water tower's ladder and telescope: v61 TOWER, SCOPE; what people have asked you for: v63)
+    await ready(); const l = (await things()).filter((t) => !['ladder', 'telescope', 'notice', 'ribbon', 'flower', 'luck', 'flour', 'pie'].includes(t.id)); check('there are things to use all over town', new Set(l.map((t) => t.id)).size >= 9, l.map((t) => t.id).join(' '));
     const goal = (await see()).ob; check('and you are told to try them', /try things/i.test(goal), goal);
     const bad = []; let ok = 0;
     for (const t of l) {

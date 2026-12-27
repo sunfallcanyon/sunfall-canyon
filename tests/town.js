@@ -55,7 +55,8 @@ module.exports = async (page, { gwait }) => {
   }), [sec, ['KeyW', ...k]]);
   const stand = (...a) => ev((a) => H.stand(...a), a), at = (i) => ev((i) => H.in(i), i);
   // the nine townspeople: who and where they are, talking to them, and watching what they do
-  const folk = async () => {
+  const folk = async (o = {}) => {
+  if (!o.favors) await ev(() => { const f = window.__t.FAVOR; if (f) { f.asks = () => false; f.due = () => false; f.gift = () => ''; } });   // (the tests from before the favors: nobody asks for one)
   const LINES = JSON.parse(fs.readFileSync(path.join(__dirname, '../voices/lines.json'), 'utf8')).people;
   const touch = !!process.env.TOUCH;
   // who is where: the building (hangar: none of the ten), in it or outside, and what the prompt calls them

@@ -53,14 +53,21 @@
       "bell": "That bell's for fires! Is there a fire?",
       "burst": "I ought to ask if you've got a permit. But that one was pretty.",
       "lamp": "Get that light out of my eyes, before I arrest it.",
-      "stare": "What? Is there something on my mustache?"
+      "stare": "What? Is there something on my mustache?",
+      "f0": "Do me a favor. Give this ticket to Cole. Every time I walk over there myself, he quits leaning.",
+      "f0-1": "Leaning without a permit. That's his third this week.",
+      "f0-2": "Good. Don't let him talk you out of it. He's got a whole routine.",
+      "m3": "Cole framed it? That ticket was evidence! All right. It's a nice frame, though.",
+      "p0": "Step outside a minute, would you? The whole town wants a word with you.",
+      "p1": "By the power vested in me, I declare this a party!"
     }, "moods": {
       "hail0": "squint", "hailH": "grin", "a1": "no", "a1-1": "smirk", "a1-2": "sly", "a2": "focus", "a2-1": "focus", "a2-2": "soft", "a3": "scorn",
       "a3-1": "squint", "a3-2": "grin", "b1": "ask", "b1-1": "sad", "b1-2": "shock", "b2": "smirk", "b2-1": "dunno", "b2-2": "smile", "c1": "grin",
       "c1-1": "dunno", "c1-2": "grin", "c1-3": "ask", "c1-3-1": "laugh", "c1-3-2": "shock", "c2": "warm", "c2-1": "sly", "c2-2": "soft", "c2-3": "laugh",
       "c3": "sly", "c3-1": "soft", "c3-2": "smile", "c3-3": "grin", "wave0": "calm", "waveH": "joy", "coin0": "sly", "coinH": "warm", "do0": "smirk",
       "doH": "laugh", "shout1": "joy", "shout2": "joy", "m1": "warm", "m2": "squint", "cell1": "laugh", "cell2": "smirk", "cell3": "cross", "chair": "squint",
-      "high1": "shock", "high2": "ask", "spy": "sly", "bell": "shock", "burst": "smile", "lamp": "squint", "stare": "ask"
+      "high1": "shock", "high2": "ask", "spy": "sly", "bell": "shock", "burst": "smile", "lamp": "squint", "stare": "ask", "f0": "ask", "f0-1": "squint",
+      "f0-2": "smirk", "m3": "dunno", "p0": "soft", "p1": "grin"
     },
     "replies": {
       "a1": ["I'm only sitting down.", "Where can I beg, then?"],
@@ -71,8 +78,9 @@
       "c1": ["How fast was I going?", "I'll pay it.", "It was an emergency."],
       "c1-3": ["I was late for pie.", "A star was about to blow."],
       "c2": ["You could join in.", "Sorry about the noise.", "Arrest them all!"],
-      "c3": ["That means a lot.", "I thought it too.", "What did you bet?"]
-    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c3-1", "c"] } },
+      "c3": ["That means a lot.", "I thought it too.", "What did you bet?"],
+      "f0": ["What did he do?", ["I'll take it to him.", "!take ticket"]]
+    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c3-1", "c"], "m3": ["ticket", "abc"] } },
     "nell": { "voice": "af_bella", "pitch": 1, "lines": {
       "hail0": "Wipe those boots, please.",
       "hailH": "There's my favorite customer!",
@@ -122,14 +130,23 @@
       "back": "That's my side of the counter, hon. Grab an apron, or scoot.",
       "table": "Boots off my table! People eat there. I eat there!",
       "lamp": "Hon, this is a diner, not a cave. Turn that thing off.",
-      "stare": "Can I get you something, hon? Or are you a statue?"
+      "stare": "Can I get you something, hon? Or are you a statue?",
+      "f0": "I'd bake you an apple pie, hon, but I'm out of flour, and out of apples. Right now, it's just a warm plate.",
+      "f0-1": "Ida keeps a barrel of them out in front of the store. Bring me the one that looks back at you.",
+      "f0-2": "Wade's got a sack with my name on it. He's been bringing it over since Tuesday.",
+      "f1": "Now, that's an apple. Look at it. It knows it's good.",
+      "f2": "You carried that all by yourself? Set it down, hon, before it sets you down.",
+      "f3": "That's everything! Don't go anywhere. And don't peek in the oven. It gets shy.",
+      "f4": "There. One apple pie, for anybody who's hungry. The first slice is yours, hon.",
+      "p1": "Everybody eat something! I brought nine pies!"
     }, "moods": {
       "hail0": "warm", "hailH": "joy", "a1": "smirk", "a1-1": "smirk", "a1-2": "soft", "a2": "soft", "a2-1": "grin", "a2-2": "smile", "a3": "soft",
       "a3-1": "soft", "a3-2": "sad", "b1": "smile", "b1-1": "shock", "b1-2": "smile", "b2": "dunno", "b2-1": "laugh", "b2-2": "joy", "c1": "smile",
       "c1-1": "joy", "c1-2": "sly", "c1-3": "sad", "c2": "smile", "c2-1": "grin", "c2-2": "laugh", "c2-3": "ask", "c2-3-2": "sly", "c3": "soft",
       "c3-1": "soft", "c3-2": "soft", "c3-3": "smile", "wave0": "smile", "waveH": "joy", "coin0": "sorry", "coinH": "smirk", "do0": "smile", "doH": "joy",
       "shout1": "joy", "shout2": "joy", "m1": "joy", "m2": "grin", "cup1": "smile", "cup2": "smirk", "cup3": "laugh", "drunk": "sly", "seat": "smile",
-      "back": "smirk", "table": "cross", "lamp": "squint", "stare": "ask"
+      "back": "smirk", "table": "cross", "lamp": "squint", "stare": "ask", "f0": "sorry", "f0-1": "sly", "f0-2": "tired", "f1": "wow", "f2": "shock",
+      "f3": "joy", "f4": "smile", "p1": "joy"
     },
     "replies": {
       "a1": ["Can I pay you later?", "Just the smell, please."],
@@ -140,7 +157,8 @@
       "c1": ["It's the best there is.", "Is there any left?", "I came back for all of you."],
       "c2": ["One of everything, please.", "Let me pay, this time.", "What's good today?"],
       "c2-3": [["Peach, please.", "!own"], "What's in Tuesday?"],
-      "c3": ["I cried too.", "There were no onions.", "Don't cry, Nell."]
+      "c3": ["I cried too.", "There were no onions.", "Don't cry, Nell."],
+      "f0": ["Where do I find an apple?", "Who has flour?"]
     }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-1", "c"] } },
     "amos": { "voice": "am_santa", "pitch": 0.96, "lines": {
       "hail0": "Pull up a board, and sit a while.",
@@ -196,14 +214,21 @@
       "spy": "I saw you up there with the telescope. I wasn't asleep. I was thinking, with my eyes shut.",
       "high": "Ho ho! How's the air up there?",
       "lamp": "Is it morning? No? Then put that out, and let a man rest.",
-      "stare": "You can sit down, you know. The bench won't bite."
+      "stare": "You can sit down, you know. The bench won't bite.",
+      "f0": "You know what's wrong with this bench? Nothing. But a cup of coffee on it would be even better.",
+      "f0-1": "She does. It's forty one steps from here. I counted them, sitting down.",
+      "f0-2": "I wasn't going to ask. I was only going to sigh, until somebody offered.",
+      "f1": "For me? And it's still hot. Well, I'll be. That's the best cup I've had since the last one.",
+      "m3": "I kept the cup. It's good company. It never interrupts.",
+      "p1": "I walked all the way over here! On purpose!"
     }, "moods": {
       "hail0": "warm", "hailH": "laugh", "a1": "smile", "a1-1": "soft", "a1-2": "think", "a2": "sly", "a2-1": "grin", "a2-2": "think", "a3": "smirk",
       "a3-1": "sly", "a3-2": "soft", "b1": "ask", "b1-1": "soft", "b1-2": "laugh", "b2": "dunno", "b2-1": "joy", "b2-2": "smile", "c1": "soft",
       "c1-1": "think", "c1-2": "laugh", "c1-3": "soft", "c2": "grin", "c2-1": "grin", "c2-2": "dunno", "c2-3": "sly", "c2-3-1": "joy", "c2-3-2": "laugh",
       "c2-3-3": "grin", "c3": "soft", "c3-1": "soft", "c3-2": "laugh", "c3-3": "warm", "wave0": "warm", "waveH": "joy", "coin0": "soft", "coinH": "warm",
       "do0": "sly", "do1": "sly", "doH": "grin", "shout1": "joy", "shout2": "laugh", "m1": "warm", "m2": "sly", "m2-1": "joy", "m2-2": "laugh",
-      "nap": "shock", "bell": "ask", "burst": "wow", "sit1": "warm", "sit2": "soft", "spy": "sly", "high": "laugh", "lamp": "tired", "stare": "smile"
+      "nap": "shock", "bell": "ask", "burst": "wow", "sit1": "warm", "sit2": "soft", "spy": "sly", "high": "laugh", "lamp": "tired", "stare": "smile",
+      "f0": "think", "f0-1": "soft", "f0-2": "grin", "f1": "warm", "m3": "smile", "p1": "laugh"
     },
     "replies": {
       "a1": ["May I sit with you?", "Don't you get bored?"],
@@ -215,8 +240,9 @@
       "c2": ["You did tell them.", "What else did you tell them?", "Tell me a riddle."],
       "c2-3": ["A hole.", "A debt.", "My appetite."],
       "c3": ["I missed this view.", "Every star, and no benches.", "Is there room for me?"],
-      "m2": ["A river.", "Rosa."]
-    }, "recalls": { "m1": ["a3-2", "bc"], "m2": ["c2-3", "c"] } },
+      "m2": ["A river.", "Rosa."],
+      "f0": ["Nell has coffee.", "I could bring you some."]
+    }, "recalls": { "m1": ["a3-2", "bc"], "m2": ["c2-3", "c"], "m3": ["coffee", "abc"] } },
     "wade": { "voice": "am_puck", "pitch": 1.05, "lines": {
       "hail0": "Mind the sacks, partner.",
       "hailH": "Yee haw! Look who it is!",
@@ -262,13 +288,19 @@
       "cans2": "Now that's an arm! You ever thrown a sack of feed?",
       "cans3": "You got all of them! I won't tell anybody how long it took.",
       "lamp": "Whoa! Easy on the eyes, partner.",
-      "stare": "You just going to watch, partner, or are you going to lift?"
+      "stare": "You just going to watch, partner, or are you going to lift?",
+      "f0": "Nell's been waiting on a sack of flour since Tuesday. My back says Thursday.",
+      "f0-1": "You will? It's the white one, at the end of the porch. Bend your knees, and hug it like your grandma.",
+      "f0-2": "Fifty pounds. Fifty one, if the mouse is home.",
+      "m3": "You carried that flour the whole way? In those boots? I told my horse. She didn't believe me either.",
+      "p1": "My horse wanted to come! She's dancing at home!"
     }, "moods": {
       "hail0": "warm", "hailH": "joy", "a1": "smirk", "a1-1": "laugh", "a1-2": "smile", "a2": "sorry", "a2-1": "shock", "a2-2": "sorry", "a3": "smile",
       "a3-1": "grin", "a3-2": "soft", "b1": "ask", "b1-1": "grin", "b1-2": "ask", "b2": "sly", "b2-1": "laugh", "b2-2": "dunno", "c1": "grin",
       "c1-1": "smile", "c1-2": "grin", "c1-3": "laugh", "c2": "smile", "c2-1": "grin", "c2-2": "smile", "c3": "soft", "c3-1": "soft", "c3-2": "laugh",
       "c3-3": "smile", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "no", "do0": "focus", "doH": "grin", "shout1": "joy", "shout2": "joy",
-      "m1": "soft", "m2": "grin", "bell": "ask", "burst": "laugh", "cans1": "wow", "cans2": "grin", "cans3": "smirk", "lamp": "squint", "stare": "smirk"
+      "m1": "soft", "m2": "grin", "bell": "ask", "burst": "laugh", "cans1": "wow", "cans2": "grin", "cans3": "smirk", "lamp": "squint", "stare": "smirk",
+      "f0": "tired", "f0-1": "wow", "f0-2": "think", "m3": "grin", "p1": "laugh"
     },
     "replies": {
       "a1": ["Flying is mostly falling.", "Want a hand?"],
@@ -278,8 +310,9 @@
       "b2": ["I'll wink back.", "Horses can't wink."],
       "c1": ["What did you name her?", "Does she fly?", "I'm honored."],
       "c2": ["You roped the sheriff?", "Stars are hot, you know.", ["Rope me, then!", "!own"]],
-      "c3": ["So did you, Wade.", "I couldn't do it alone.", "What will you do now?"]
-    }, "recalls": { "m1": ["a1-2", "bc"], "m2": ["c1", "c"] } },
+      "c3": ["So did you, Wade.", "I couldn't do it alone.", "What will you do now?"],
+      "f0": ["I'll carry it over.", "How heavy is it?"]
+    }, "recalls": { "m1": ["a1-2", "bc"], "m2": ["c1", "c"], "m3": ["sack", "abc"] } },
     "rosa": { "voice": "af_heart", "pitch": 0.9, "lines": {
       "hail0": "Welcome to the Sunfall Hotel.",
       "hailH": "Welcome home! Your room is ready.",
@@ -332,14 +365,24 @@
       "back": "That side of the desk is for staff. And for one of the ghosts.",
       "table": "That's furniture, not a launch pad.",
       "lamp": "Are you looking for the ghosts? They don't care for bright lights.",
-      "stare": "You stand very still. The ghosts do that too."
+      "stare": "You stand very still. The ghosts do that too.",
+      "f0": "There's a red flower that grows by the water tower. My mother always kept one on this desk.",
+      "f0-1": "Would you? Only one. The rest are for the ghosts.",
+      "f0-2": "And leave the desk? Somebody might come. Somebody came once.",
+      "f1": "Oh! That's the very red I remember. Look. The whole room just woke up.",
+      "f2": "A letter? From Mr. Whitlock? Dear Madam. Your windows are exceptionally clean. Oh, my. That's practically a poem.",
+      "f2-1": "Tell him that they open, too. He'll know what to do. In a year or so.",
+      "f2-2": "Eleven? And he kept the one about the windows. I'd love to read the others.",
+      "m3": "Mr. Whitlock walked past twice today. He waved at the windows. And then, at me.",
+      "p1": "The ghosts are dancing, too! Mind your step!"
     }, "moods": {
       "hail0": "smile", "hailH": "smile", "a1": "sly", "a1-1": "sly", "a1-2": "sly", "a2": "sly", "a2-1": "smile", "a2-2": "smirk", "a3": "warm",
       "a3-1": "soft", "a3-2": "smile", "b1": "ask", "b1-1": "shock", "b1-2": "smile", "b2": "soft", "b2-1": "soft", "b2-2": "sly", "c1": "smile",
       "c1-1": "sly", "c1-2": "soft", "c1-3": "smile", "c2": "soft", "c2-1": "smile", "c2-2": "soft", "c2-3": "sly", "c3": "soft", "c3-1": "joy",
       "c3-2": "dunno", "c3-3": "soft", "wave0": "smile", "waveH": "joy", "coin0": "warm", "coinH": "soft", "do0": "sorry", "doH": "soft", "shout1": "joy",
       "shout2": "joy", "m1": "soft", "m2": "grin", "bell0": "smile", "bell1": "smile", "bell2": "sly", "bell3": "sly", "bell4": "grin", "tune0": "joy",
-      "tune1": "joy", "tune2": "soft", "tune3": "laugh", "back": "sly", "table": "smirk", "lamp": "smile", "stare": "sly"
+      "tune1": "joy", "tune2": "soft", "tune3": "laugh", "back": "sly", "table": "smirk", "lamp": "smile", "stare": "sly", "f0": "soft", "f0-1": "smile",
+      "f0-2": "sly", "f1": "wow", "f2": "ask", "f2-1": "sly", "f2-2": "laugh", "m3": "soft", "p1": "joy"
     },
     "replies": {
       "a1": ["How much is it?", "What's wrong with it?"],
@@ -349,8 +392,10 @@
       "b2": ["How will I know?", "Don't give it away!"],
       "c1": ["Is it haunted?", "What can you see from it?", "You're too kind."],
       "c2": ["I'm not tired yet.", "What happens if I sleep?", "Will you wake me?"],
-      "c3": ["I saw it.", "Every single night?", "You can turn it off now."]
-    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-1", "c"] } },
+      "c3": ["I saw it.", "Every single night?", "You can turn it off now."],
+      "f0": ["I'll pick you one.", "Why don't you go?"],
+      "f2": ["What shall I tell him?", "He wrote it eleven times."]
+    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-1", "c"], "m3": ["letter", "abc"] } },
     "gus": { "voice": "am_michael", "pitch": 1, "lines": {
       "hail0": "Easy on the wheels, will you?",
       "hailH": "That's my glider! I mean, your glider!",
@@ -398,14 +443,20 @@
       "burst": "Whoo! Look at her go!",
       "sky": "I found one of your rockets on my roof. It's still warm.",
       "lamp": "Hold it right there! I've been looking for that screw all week.",
-      "stare": "You looking at me, or at the wing?"
+      "stare": "You looking at me, or at the wing?",
+      "f0": "You haven't seen my good wrench, have you? I've looked everywhere. Twice. Once with a lamp.",
+      "f0-1": "I was holding it. Then I wasn't. That's how it always goes.",
+      "f0-2": "Try the places I'd never think of. That's where I keep everything.",
+      "f1": "My back pocket? Don't be silly. I'd have felt it there. Well, I'll be a monkey's uncle!",
+      "m3": "I check my back pocket every morning now. Found a sandwich in there yesterday.",
+      "p1": "I brought my wrench! I don't know why!"
     }, "moods": {
       "hail0": "ask", "hailH": "joy", "a1": "warm", "a1-1": "grin", "a1-2": "laugh", "a2": "focus", "a2-1": "joy", "a2-2": "focus", "a3": "tired",
       "a3-1": "soft", "a3-2": "shock", "b1": "wow", "b1-1": "smile", "b1-2": "soft", "b2": "grin", "b2-1": "soft", "b2-2": "wow", "c1": "think",
       "c1-1": "sad", "c1-2": "think", "c1-3": "laugh", "c2": "grin", "c2-1": "grin", "c2-2": "smile", "c2-3": "joy", "c3": "warm", "c3-1": "grin",
       "c3-2": "soft", "c3-3": "smile", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "soft", "do0": "focus", "do1": "smirk", "doH": "grin",
       "shout1": "joy", "shout2": "joy", "m1": "joy", "m2": "soft", "paint": "grin", "fuse1": "shock", "fuse2": "grin", "burst": "joy", "sky": "sly",
-      "lamp": "focus", "stare": "ask"
+      "lamp": "focus", "stare": "ask", "f0": "dunno", "f0-1": "think", "f0-2": "focus", "f1": "shock", "m3": "grin", "p1": "joy"
     },
     "replies": {
       "a1": ["What's that rattle?", "How old is she?"],
@@ -417,8 +468,9 @@
       "c2": ["Who made the other one?", "I'll do better next time.", "Could you paint her?"],
       "c2-3": [["Red.", "!paint red"], ["Blue.", "!paint blue"], ["Gold.", "!paint gold"], ["The way she was.", "!paint first"]],
       "c3": ["You're the best, Gus.", "Want to come up with me?", "Is she full?"],
-      "paint": [["Red.", "!paint red"], ["Blue.", "!paint blue"], ["Gold.", "!paint gold"], ["The way she was.", "!paint first"]]
-    }, "recalls": { "m1": ["a2-1", "bc"], "m2": ["c1-1", "c"] } },
+      "paint": [["Red.", "!paint red"], ["Blue.", "!paint blue"], ["Gold.", "!paint gold"], ["The way she was.", "!paint first"]],
+      "f0": ["When did you last have it?", "I'll look around.", ["It's in your back pocket.", "!tell wrench"]]
+    }, "recalls": { "m1": ["a2-1", "bc"], "m2": ["c1-1", "c"], "m3": ["wrench", "abc"] } },
     "whitlock": { "voice": "bm_george", "pitch": 1, "lines": {
       "hail0": "The bank is closed. To you.",
       "hailH": "My dear friend! My very dear friend!",
@@ -464,13 +516,19 @@
       "spy": "Someone has been looking at my bank through a telescope. I should like to buy some curtains.",
       "burst": "Splendid! And what does one of those cost, exactly?",
       "lamp": "Is this a robbery? Put that light out at once!",
-      "stare": "You are standing in my light. I was counting in it."
+      "stare": "You are standing in my light. I was counting in it.",
+      "f0": "I have written a letter to Miss Rosa. Eleven times. It has yet to leave my pocket.",
+      "f0-1": "Would you? You must not say who it is from. I have signed it twice.",
+      "f0-2": "It praises her windows. I fear I got carried away.",
+      "m3": "She said that they open? The windows? Good heavens. What does one wear?",
+      "p1": "I appear to be tapping my foot. Somebody stop me!"
     }, "moods": {
       "hail0": "scorn", "hailH": "joy", "a1": "scorn", "a1-1": "cross", "a1-2": "scorn", "a2": "scorn", "a2-1": "smirk", "a2-2": "sly", "a3": "cross",
       "a3-1": "scorn", "a3-2": "scorn", "b1": "sly", "b1-1": "shock", "b1-2": "sly", "b2": "sly", "b2-1": "sorry", "b2-2": "soft", "c1": "sorry",
       "c1-1": "wow", "c1-3": "sad", "c2": "smile", "c2-1": "smile", "c2-2": "warm", "c3": "soft", "c3-1": "wow", "c3-2": "dunno", "c3-3": "shock",
       "wave0": "no", "waveH": "joy", "coin0": "dunno", "coinH": "sorry", "do0": "scorn", "doH": "smile", "do2": "smirk", "shout1": "joy", "shout2": "joy",
-      "m1": "sorry", "m2": "soft", "vault1": "shock", "vault2": "cross", "vault3": "sorry", "spy": "cross", "burst": "wow", "lamp": "shock", "stare": "scorn"
+      "m1": "sorry", "m2": "soft", "vault1": "shock", "vault2": "cross", "vault3": "sorry", "spy": "cross", "burst": "wow", "lamp": "shock", "stare": "scorn",
+      "f0": "sad", "f0-1": "wow", "f0-2": "sorry", "m3": "shock", "p1": "shock"
     },
     "replies": {
       "a1": ["How many have you got?", "Just one?"],
@@ -480,8 +538,9 @@
       "b2": ["You called me a beggar.", "It's never too late."],
       "c1": ["I forgive you.", ["You can still give me one.", "!own"], "It hurt, you know."],
       "c2": ["What does it say?", "May I still sit there?", ["I'd rather have a coin.", "!own"]],
-      "c3": ["How many are there?", "Coins aren't everything.", "Come flying with me."]
-    }, "recalls": { "m1": ["a2-2", "bc"], "m2": ["c1-1", "c"] } },
+      "c3": ["How many are there?", "Coins aren't everything.", "Come flying with me."],
+      "f0": [["I could take it to her.", "!take letter"], "What does it say?"]
+    }, "recalls": { "m1": ["a2-2", "bc"], "m2": ["c1-1", "c"], "m3": ["letter", "abc"] } },
     "ida": { "voice": "bf_emma", "pitch": 1, "lines": {
       "hail0": "Oh! You startled me.",
       "hailH": "Oh, my stars! It's you!",
@@ -533,14 +592,23 @@
       "back": "Nobody's allowed back here, dear. I made that rule myself.",
       "table": "Get down from there, dear! You'll dent the parcels.",
       "lamp": "Oh! For a moment I thought you were the sunrise, dear.",
-      "stare": "Lost for words, dear? That's all right. I've got plenty."
+      "stare": "Lost for words, dear? That's all right. I've got plenty.",
+      "f0": "There is one thing, dear. My blue ribbon blew away, and I've looked everywhere I can reach.",
+      "f0-1": "Up, dear. I haven't looked up. My knees don't do up.",
+      "f0-2": "Do, dear. It was my mother's. It's the exact blue of a very good envelope.",
+      "f1": "My ribbon! Oh, don't look at me, dear. No, do look. How does it look?",
+      "f1-1": "Twenty years younger, I'd say. I'd say thirty, but people would talk.",
+      "f1-2": "That's just what my mother used to say.",
+      "m3": "Three people told me I look nice today. I went round twice, to be sure.",
+      "p1": "I've told everyone all about it, dear! And for once, it's all true!"
     }, "moods": {
       "hail0": "shock", "hailH": "joy", "a1": "sorry", "a1-1": "soft", "a1-2": "shock", "a2": "sly", "a2-1": "sly", "a2-2": "smirk", "a3": "sad",
       "a3-1": "soft", "a3-2": "sad", "b1": "ask", "b1-1": "joy", "b1-2": "smile", "b2": "sly", "b2-1": "sly", "b2-2": "dunno", "c1": "grin",
       "c1-1": "grin", "c1-2": "dunno", "c1-3": "sly", "c2": "soft", "c2-1": "smile", "c2-2": "sorry", "c2-3": "soft", "c3": "smirk", "c3-1": "smirk",
       "c3-2": "warm", "c3-3": "laugh", "wave0": "smile", "waveH": "joy", "coin0": "smile", "coinH": "smile", "do0": "sorry", "doH": "wow", "shout1": "joy",
       "shout2": "joy", "m1": "joy", "m2": "dunno", "bell": "wow", "wire1": "sly", "wire2": "smile", "wire3": "grin", "wire4": "shock", "apple": "sly",
-      "sweet": "sly", "jail": "smile", "back": "no", "table": "shock", "lamp": "shock", "stare": "smile"
+      "sweet": "sly", "jail": "smile", "back": "no", "table": "shock", "lamp": "shock", "stare": "smile", "f0": "sad", "f0-1": "sorry", "f0-2": "soft",
+      "f1": "joy", "f1-1": "laugh", "f1-2": "soft", "m3": "smile", "p1": "joy"
     },
     "replies": {
       "a1": ["Who would write to me?", "Can I have someone else's?"],
@@ -550,8 +618,10 @@
       "b2": ["What did you tell them?", "Please don't."],
       "c1": ["Did they like it?", "There are children in town?", "Did you get it right?"],
       "c2": ["I'd love a sandwich.", "I'm full of pie.", "The sky was heavy."],
-      "c3": ["When was that?", "What was it?", "You're sweet, Ida."]
-    }, "recalls": { "m1": ["a1-1", "c"], "m2": ["c1-3", "c"] } },
+      "c3": ["When was that?", "What was it?", "You're sweet, Ida."],
+      "f0": ["Where haven't you looked?", "I'll keep my eyes open."],
+      "f1": ["Beautiful.", "Very blue."]
+    }, "recalls": { "m1": ["a1-1", "c"], "m2": ["c1-3", "c"], "m3": ["ribbon", "abc"] } },
     "cole": { "voice": "am_onyx", "pitch": 1, "lines": {
       "hail0": "Nice suit. Bit much for the desert.",
       "hailH": "Well, well. The legend.",
@@ -601,14 +671,22 @@
       "spin2": "If you get sick in there, I was never here.",
       "cans": "Heard about you and those cans. They had it coming.",
       "lamp": "A little to the left. That's my good side.",
-      "stare": "You going to say something, or just stand there being shiny?"
+      "stare": "You going to say something, or just stand there being shiny?",
+      "f0": "I lost my lucky coin. I was washing my face at the trough, and that's when my luck ran out.",
+      "f0-1": "Put my hand in there? Horses drink out of that. I've met those horses.",
+      "f0-2": "Says the pilot with the glider held together by string.",
+      "f1": "That's her! Look. Heads. And on the other side, heads. Why do you think she's lucky?",
+      "f2": "A ticket? Leaning without a permit? Ha! Tell Boone I'm framing it.",
+      "m3": "I haven't lost a toss since you found that coin. Don't tell Amos.",
+      "p1": "All right, this is my song! Try and keep up, everybody!"
     }, "moods": {
       "hail0": "smirk", "hailH": "smirk", "a1": "smirk", "a1-1": "smirk", "a1-2": "think", "a2": "focus", "a2-1": "focus", "a2-2": "scorn", "a3": "scorn",
       "a3-1": "smirk", "a3-2": "shock", "b1": "smirk", "b1-1": "laugh", "b1-2": "grin", "b2": "smirk", "b2-1": "shock", "b2-2": "smirk", "c1": "sorry",
       "c1-1": "dunno", "c1-2": "smirk", "c1-3": "soft", "c2": "sly", "c2-1": "cross", "c2-2": "sly", "c3": "smirk", "c3-1": "think", "c3-2": "focus",
       "c3-3": "smirk", "wave0": "calm", "waveH": "warm", "coin0": "dunno", "coinH": "sly", "do0": "sly", "doH": "grin", "shout1": "smile", "shout2": "joy",
       "m1": "soft", "m2": "sly", "won": "shock", "lost": "grin", "bell": "scorn", "burst": "smile", "anvil1": "grin", "anvil2": "smirk", "spin1": "laugh",
-      "spin2": "no", "cans": "smirk", "lamp": "smirk", "stare": "smirk"
+      "spin2": "no", "cans": "smirk", "lamp": "smirk", "stare": "smirk", "f0": "sad", "f0-1": "no", "f0-2": "smirk", "f1": "joy", "f2": "laugh",
+      "m3": "sly", "p1": "grin"
     },
     "replies": {
       "a1": ["How fast were you?", "Why did you stop?"],
@@ -621,7 +699,8 @@
       "c2-2": [["Heads.", "!flip heads"], ["Tails.", "!flip tails"]],
       "c3": ["Sing it for me.", "What rhymes with pilot?", "Am I in the chorus?"],
       "won": [["Again. Heads.", "!flip heads"], ["Again. Tails.", "!flip tails"]],
-      "lost": [["Again. Heads.", "!flip heads"], ["Again. Tails.", "!flip tails"]]
-    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-3", "c"] } }
+      "lost": [["Again. Heads.", "!flip heads"], ["Again. Tails.", "!flip tails"]],
+      "f0": ["Did you look in the trough?", "Luck isn't real."]
+    }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-3", "c"], "m3": ["coin", "abc"] } }
   }
 }

@@ -170,6 +170,8 @@ module.exports = async (page, { gwait, part, info }) => {
     const s1 = await own('amos'); await gwait(1); await choose(4); check('Amos has more than one story', s1 === 'do0' && await key() === 'do1', [s1, await key()]); await leave();
     const kw = await own('wade'); await gwait(1.6); const rope = await ev(() => window.__t.CAST.rope()); await shot('rope');
     check('Wade spins his rope over his head', kw === 'do0' && rope && rope.up > 1.7 && rope.wide > 0.6, [kw, rope]); await leave();
+    // (at her desk and staying there: caught on her way to the keys she has the room behind her back)
+    await ev(() => { const c = window.__t.CAST.cast.find((c) => c.who === 'rosa'), d = c.day[0]; Object.assign(c, { i: 0, x: d.x, z: d.z, yaw: d.yaw, go: false, way: null, v: 0, w: 0, t: 60, deed: null }); });
     const kr = await own('rosa'); await gwait(1.3); const aim = await ev(() => { const t = window.__t, p = H.man('rosa'), V = t.THREE.Vector3, b = t.CUT.place.HOUSES.find((h) => h.name === 'HOTEL'), d = t.CUT.place.outOf(b, 1.63, -3, 0), best = p.arms.map((a) => { const s = a.sh.getWorldPosition(new V()), h = a.hand.getWorldPosition(new V()).sub(s).setY(0), to = new V(d.x - s.x, 0, d.z - s.z); return h.length() * h.normalize().dot(to.normalize()); }); return +Math.max(...best).toFixed(2); }); await shot('room');
     check('Rosa points you to the room', kr === 'do0' && aim > 0.3, [kr, aim]); await leave();
     let kg = await own('gus'); check('Gus has nothing to mend on a sound glider', kg === 'do1', kg); await leave();
