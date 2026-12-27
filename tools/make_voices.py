@@ -9,7 +9,7 @@ Only lines that are new or changed are spoken again. Then run tools/pack_voices.
 The shapes go into voices/<person>/lips.json, a string for each line: a letter for the shape (see SHAPE) and one figure in
 base 36 for how long it is held, in fiftieths of a second, over and over from the start of the MP3 to its end.
 """
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
@@ -24,18 +24,49 @@ DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz'
 
 
 def load(folder):
-    # the model works out how long every sound lasts on its way to the voice: a copy of it says so as well
-    timed = os.path.join(folder, 'kokoro-v1.0-timed.onnx')
+    # the model works out how long every sound lasts, and how high, on its way to the voice: a copy of it says how long as well,
+    # takes a speed for each sound, and a lift for the pitch (1: as it is)
+    timed = os.path.join(folder, 'kokoro-v1.0-told.onnx')
     if not os.path.exists(timed):
         import onnx
         m = onnx.load(os.path.join(folder, 'kokoro-v1.0.onnx')); nodes = {n.input[0]: n for n in m.graph.node if n.input and n.op_type in ('Clip', 'Cast')}
         frames = nodes[nodes[next(n for n in m.graph.node if n.op_type == 'Round').output[0]].output[0]].output[0]
         m.graph.node.append(onnx.helper.make_node('Identity', [frames], ['duration']))
-        m.graph.output.append(onnx.helper.make_tensor_value_info('duration', onnx.TensorProto.INT64, None)); onnx.save(m, timed)
+        m.graph.output.append(onnx.helper.make_tensor_value_info('duration', onnx.TensorProto.INT64, None))
+        next(i for i in m.graph.input if i.name == 'speed').type.tensor_type.shape.dim[0].dim_param = 'sounds'
+        i, n = next((i, n) for i, n in enumerate(m.graph.node) if n.name.endswith('F0_proj/Conv')); high = n.output[0]; n.output[0] = high + '_told'
+        m.graph.node.insert(i + 1, onnx.helper.make_node('Mul', [n.output[0], 'lift'], [high]))
+        m.graph.input.append(onnx.helper.make_tensor_value_info('lift', onnx.TensorProto.FLOAT, ['steps']))
+        m.graph.initializer.append(onnx.helper.make_tensor('lift', onnx.TensorProto.FLOAT, [1], [1.0])); onnx.save(m, timed)
     so = ort.SessionOptions(); so.intra_op_num_threads = int(os.environ.get('THREADS', '0'))
     k = Kokoro.from_session(ort.InferenceSession(timed, so, providers=['CPUExecutionProvider']), os.path.join(folder, 'voices-v1.0.bin'))
     assert k.has_timings
     return k
+
+
+def sounds(k, voice, told, speed):
+    """Sounds written out one by one: how, is in _about in lines.json."""
+    ph, long, high, up = '', [], [], 1
+    for c, n in re.findall(r'(\D)(\d+(?:\.\d+)?)?', told):
+        if c in '{}': up = float(n or 1.3) if c == '{' else 1
+        else: ph += c; long.append(float(n or 1)); high.append(up)
+    ids = k.tokenizer.tokenize(ph); assert len(ids) == len(ph), 'a sound it does not know: ' + ph
+    ask = {k._tokens_input: np.array([[0, *ids, 0]], np.int64), 'style': np.asarray(k._style_for(k.get_voice_style(voice), len(ids)), np.float32).reshape(1, 256),
+           'speed': np.array([speed, *(speed / n for n in long), speed], np.float32)}
+    frames = k.sess.run(None, ask)[1].ravel(); ease = np.hanning(15)[1:-1]; ease /= ease.sum()   # the pitch goes up and comes down again over a few hundredths of a second
+    ask['lift'] = np.convolve(np.pad(np.repeat([1, *high, 1], frames * 2), 6, mode='edge'), ease, 'valid').astype(np.float32)
+    x, frames = (v.ravel() for v in k.sess.run(None, ask)); at = np.concatenate([[0], np.cumsum(frames)]) / frames.sum() * len(x) / RATE
+    on = np.flatnonzero(np.abs(x) > 0.012); cut = max(0, on[0] - 240); x = x[cut:on[-1] + 1200].copy(); n = min(240, len(x) // 2); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n)
+    return x, [(p, at[i + 1] - cut / RATE, min(at[i + 2] - cut / RATE, len(x) / RATE)) for i, p in enumerate(ph)]
+
+
+def told(k, voice, parts, speed):
+    xs, said, at = [], [], 0.0
+    for p in parts:
+        if isinstance(p, str): x, s = sounds(k, voice, p, speed); said += [(c, a + at, b + at) for c, a, b in s]
+        else: x = np.zeros(round(p * RATE)); said.append((' ', at, at + p))
+        xs.append(x); at += len(x) / RATE
+    return np.concatenate(xs).astype(np.float32), said
 
 
 def speak(k, voice, text, speed):
@@ -101,10 +132,11 @@ def main():
         shapes = os.path.join(d, 'lips.json'); lip = json.load(open(shapes)) if os.path.exists(shapes) else {}
         for key, text in p['lines'].items():
             speed = p.get('speed', 1.0) * (1.06 if key.startswith('shout') else 1)
-            h = hashlib.sha1(json.dumps([text, p['voice'], p['pitch'], speed]).encode()).hexdigest()[:12]
+            just = p.get('said', {}).get(key)
+            h = hashlib.sha1(json.dumps([text, p['voice'], p['pitch'], speed] + ([just] if just else [])).encode()).hexdigest()[:12]
             out = os.path.join(d, key + '.mp3'); there = made.get(key) == h and os.path.exists(out)
             if there and key in lip: continue
-            x, said = speak(k, p['voice'], text, speed)
+            x, said = told(k, p['voice'], just, speed) if just else speak(k, p['voice'], text, speed)
             if not there: save(x, p['pitch'], out)
             late, sec, sure = lag(x, out); lip[key] = lips(said, late, sec); off.append((round(late, 3), round(sure, 2), who, key))
             made[key] = h

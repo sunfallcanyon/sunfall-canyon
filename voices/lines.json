@@ -1,5 +1,5 @@
 {
-  "_about": "What the people of Sunfall Town say. a: while you are broke. b: once you have been to space. c: after the ending. hail: called out as you walk up. wave, coin, do: what they say when you wave, give a coin or use their own button (0 before the ending, H after it). shout: their part in the cheering. moods: the look on their face with each line (LIVE.MOOD in the game). bell, cup, lamp and the like: what they call out when you do something near them (heard in the game). replies: what you can say to a line; the answer to the first of them to a1 is a1-1, and so on, unless it says which line comes next, or (!) what happens. recalls: lines about something you said in an earlier talk, and the chapters they fit. Run tools/make_voices.py after changing a line.",
+  "_about": "What the people of Sunfall Town say. a: while you are broke. b: once you have been to space. c: after the ending. hail: called out as you walk up. wave, coin, do: what they say when you wave, give a coin or use their own button (0 before the ending, H after it). shout: their part in the cheering. moods: the look on their face with each line (LIVE.MOOD in the game). bell, cup, lamp and the like: what they call out when you do something near them (heard in the game). replies: what you can say to a line; the answer to the first of them to a1 is a1-1, and so on, unless it says which line comes next, or (!) what happens. recalls: lines about something you said in an earlier talk, and the chapters they fit. said: a line that has to be said just so, in stretches of silence (seconds) and of sounds written out: a figure after a sound holds it that many times as long, and what is between { and } is said higher, by the figure after the {. Run tools/make_voices.py after changing a line.",
   "people": {
     "boone": { "voice": "am_fenrir", "pitch": 0.9, "lines": {
       "hail0": "Keep it moving, stranger.",
@@ -243,7 +243,7 @@
       "m2": ["A river.", "Rosa."],
       "f0": ["Nell has coffee.", "I could bring you some."]
     }, "recalls": { "m1": ["a3-2", "bc"], "m2": ["c2-3", "c"], "m3": ["coffee", "abc"] } },
-    "wade": { "voice": "am_puck", "pitch": 1.05, "lines": {
+    "wade": { "voice": "am_puck", "pitch": 1.05, "said": {"do0": [0.75, "{1.12lˈuː1.7p1.4} də lˈuː2.4p1.3...", 0.55, "ænd1.3 {1.4ðˈɛ3ː4.5ɹ1.6} ʃiː ɡˈoː1.6ʊz!"]}, "lines": {
       "hail0": "Mind the sacks, partner.",
       "hailH": "Yee haw! Look who it is!",
       "a1": "Fifty pounds a sack, forty sacks a day. And you call flying work.",
@@ -276,7 +276,7 @@
       "waveH": "Hey! Hey, everybody, look!",
       "coin0": "That's for the horse. She says thanks.",
       "coinH": "No way. I ought to be paying you.",
-      "do0": "Watch this. Round, and round, and, there she goes!",
+      "do0": "Loop de loop... and THERE she goes!",
       "doH": "This one's for you, partner!",
       "shout1": "Yee haw!",
       "shout2": "Hooray! Hooray!",
