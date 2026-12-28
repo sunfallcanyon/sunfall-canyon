@@ -59,9 +59,9 @@ python3 tools/astronaut/pack.py build/astronaut
 
 ## Voices
 
-What the townspeople say is in `voices/lines.json`, with what you can answer (`replies`) and what they bring up again another day (`recalls`). After changing a line, speak it again, then put the clips in the game. Needs ffmpeg, `pip install kokoro-onnx soundfile`, and Kokoro's two model files (the script says where they are).
+What the townspeople say is in `voices/lines.json`, with the feeling each line is said with (`how`), what you can answer (`replies`) and what they bring up again another day (`recalls`). In `voices/<person>/voice` are samples of their voice, plain and in five moods; new lines are made from those. After changing a line or its `how`, speak it again, then put the clips in the game. Needs ffmpeg, `pip install voxcpm phonemizer espeakng-loader pyloudnorm`, about 6 GB for the models it fetches, and better a graphics card.
 
 ```
-python tools/make_voices.py <folder with the model files>
+python tools/make_voices.py
 node tools/pack_voices.js sunfall-canyon.html
 ```
