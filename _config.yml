@@ -1,0 +1,2 @@
+# What GitHub Pages leaves off the public site. The site is only index.html, which asks for the code, and the locked game
+exclude: [README.md, sunfall-canyon.html, package.json, package-lock.json, models, voices, tests, tools]

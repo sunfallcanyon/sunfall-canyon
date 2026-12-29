@@ -2,17 +2,123 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunfall Canyon</title>
-<meta name="description" content="Fly a glider through canyons, land on other worlds and visit Sunfall Town. A 3D game that runs in your browser.">
+<meta name="description" content="Fly a glider through canyons, land on other worlds and visit Sunfall Town. You need the code to get in.">
 <meta property="og:title" content="Sunfall Canyon">
-<meta property="og:description" content="Fly a glider through canyons, land on other worlds and visit Sunfall Town. A 3D game that runs in your browser.">
-<!-- the front page of the public site: it sends you straight on to the game -->
-<script>location.replace('sunfall-canyon.html' + location.search + location.hash);</script>
+<meta property="og:description" content="Fly a glider through canyons, land on other worlds and visit Sunfall Town. You need the code to get in.">
+<!-- The door of the public site. The game (game-….bin) is encrypted, and the code opens it: see tools/lock_site.js -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #170c12; font: 500 18px system-ui, sans-serif; }
-  a { color: #ffb447; }
+  :root { --ink: #fff3e6; --dim: rgba(255, 228, 204, 0.8); --gold: #ffb447; --ember: #ff9a76; --night: #170c12; --display: 'Unbounded', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif; --body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; color-scheme: dark; }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--ink); font: 500 17px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+  .view, .shade { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .shade { background: linear-gradient(78deg, rgba(23, 12, 18, 0.9) 8%, rgba(23, 12, 18, 0.62) 42%, rgba(23, 12, 18, 0.05) 78%); }
+  main { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 3vh, 28px); padding: max(20px, env(safe-area-inset-top)) max(clamp(20px, 6vw, 88px), env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(clamp(20px, 6vw, 88px), env(safe-area-inset-left)); }
+  .eyebrow { margin: 0; font: 500 11px/1.3 var(--mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin: 0; font: 800 clamp(36px, min(10.5vw, 17vh), 104px)/0.9 var(--display); letter-spacing: -0.035em; text-transform: uppercase; }
+  h1 span { display: block; }
+  h1 .a { background: linear-gradient(176deg, #fff1c9 8%, #ffbf5e 46%, #ff6a3d 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  form { min-height: 118px; }
+  label { display: block; margin-bottom: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* one box that looks like six: every figure sits on a plate of its own */
+  #code { --w: 1.42ch; width: calc(6 * var(--w)); height: 58px; padding: 0 0 0 0.21ch; border: 0; border-radius: 0; outline-offset: 4px; color: var(--ink); caret-color: var(--gold); font: 700 34px/58px var(--mono); letter-spacing: 0.42ch; background: repeating-linear-gradient(90deg, var(--gold) 0 calc(var(--w) - 6px), transparent calc(var(--w) - 6px) var(--w)) bottom / 100% 2px no-repeat, repeating-linear-gradient(90deg, rgba(92, 58, 66, 0.82) 0 calc(var(--w) - 6px), transparent calc(var(--w) - 6px) var(--w)); overflow: hidden; }
+  #code:focus-visible { outline: 2px solid var(--gold); }
+  #code:read-only { opacity: 0.6; }
+  button { border: 0; border-radius: 0; background: var(--gold); color: var(--night); height: 58px; padding: 0 28px; font: 700 15px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+  button:hover { background: #ffc469; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  #say { margin: 12px 0 0; min-height: 1.45em; color: var(--dim); }
+  .bad #say { color: var(--ember); font-weight: 700; }
+  .bad .row { animation: no 0.36s ease; }
+  @keyframes no { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+  progress { display: block; appearance: none; -webkit-appearance: none; width: min(340px, 100%); height: 4px; border: 0; background: rgba(255, 220, 190, 0.22); }
+  progress::-webkit-progress-bar { background: rgba(255, 220, 190, 0.22); }
+  progress::-webkit-progress-value { background: var(--gold); }
+  progress::-moz-progress-bar { background: var(--gold); }
+  @media (max-width: 640px) { .shade { background: rgba(23, 12, 18, 0.56); } }
+  @media (prefers-reduced-motion: reduce) { .bad .row { animation: none; } }
 </style>
 </head>
-<body><a href="sunfall-canyon.html">Play Sunfall Canyon</a></body>
+<body>
+<svg class="view" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3b2c4e"/><stop offset=".3" stop-color="#7c4d63"/><stop offset=".52" stop-color="#d97c57"/><stop offset=".68" stop-color="#ffc27a"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff1c4"/><stop offset=".18" stop-color="#ffdf9a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb45e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="river" x2="0" y2="1"><stop stop-color="#ffe0a0"/><stop offset=".35" stop-color="#c9775a"/><stop offset="1" stop-color="#4a2634"/></linearGradient>
+    <linearGradient id="wallL"><stop stop-color="#54201d"/><stop offset="1" stop-color="#a9503a"/></linearGradient>
+    <linearGradient id="wallR"><stop stop-color="#94432f"/><stop offset="1" stop-color="#451a1b"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+  <circle cx="930" cy="470" r="460" fill="url(#glow)"/><circle cx="930" cy="470" r="62" fill="#fff6dc"/>
+  <path fill="#b9684f" d="M520 600v-78h60v-24h110v18h44v36h70v-14h40v62h170v-58h34v-22h92v-30h120v44h60v66z"/>
+  <path fill="url(#river)" d="M846 596h180l330 304H470z"/>
+  <path fill="url(#wallL)" d="M0 120h190v40h120v66h84v84h96v98h110v86h92v62h100v52L420 900H0z"/>
+  <path fill="url(#wallR)" d="M1600 70h-150v58h-86v92h-104v88h-70v104h-84v82h-60v72l320 334h234z"/>
+  <path fill="none" stroke="#ffc48a" stroke-opacity=".16" stroke-width="5" d="M0 210h300M0 262h390M0 340h480M0 420h590M0 505h690M0 566h800M1600 170h-230M1600 250h-330M1600 330h-400M1600 430h-480M1600 520h-560M1600 580h-600"/>
+  <path fill="#2b1217" d="M0 520h120v52h96v70h80v88h84v78l40 92H0zM1600 470h-96v70h-84v86h-70v96h-72v86l-60 92h382z"/>
+  <path fill="#fff3e6" d="M1090 300l94-14 12-20 12 20 94 14-92 6-8 22h-12l-8-22z"/>
+</svg>
+<div class="shade"></div>
+<main>
+  <p class="eyebrow">A river canyon at golden hour</p>
+  <h1><span class="a">Sunfall</span> <span class="b">Canyon</span></h1>
+  <form id="door" novalidate>
+    <div id="ask" hidden>
+      <label for="code">Enter the 6-digit code to play</label>
+      <div class="row"><input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="say"><button type="submit">Enter</button></div>
+    </div>
+    <progress id="bar" max="1" value="0" aria-label="How much of the game has loaded" hidden></progress>
+    <p id="say" role="status"></p>
+    <button id="again" type="button" hidden>Try again</button>
+  </form>
+  <noscript>The game needs JavaScript. Switch it on in your browser’s settings, then open this page again.</noscript>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), door = $('door'), box = $('code'), bar = $('bar'), KEEP = 'door-key';
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), ready = new Promise((go) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go, { once: true }) : go()));
+  // this device remembers what the code comes to (not the code), for as long as the code stays the same
+  const kept = () => { try { return JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }, keep = (v) => { try { localStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) { /* then you type it again next time */ } };
+  let lock = null, busy = false;
+
+  const show = (what, text = '', bad = false) => { $('ask').hidden = what !== 'ask'; bar.hidden = what !== 'load'; $('again').hidden = what !== 'stuck'; $('say').textContent = text; door.classList.toggle('bad', bad); };
+  const ask = (text, bad) => { busy = false; box.readOnly = false; box.value = ''; show('ask', text, bad); box.focus(); };
+  const stuck = (text = 'The game didn’t load. Check your internet and try again.') => { busy = false; show('stuck', text, true); };
+
+  const look = async () => { const r = await fetch('lock.json', { cache: 'no-cache' }); if (!r.ok) throw Error('no lock'); lock = await r.json(); };   // (asked for anew each time, so that a new code counts at once)
+  const work = async (code) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: lock.rounds }, await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), 256));
+  const undo = async (key, b) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['decrypt']), b.subarray(12)));
+
+  // bits: what the code comes to. False if it does not fit the lock
+  async function enter(bits) {
+    let own; try { own = await undo(bits, bytes(lock.key)); } catch (e) { return false; }
+    keep({ salt: lock.salt, bits: btoa(String.fromCharCode(...bits)) }); bar.value = 0; show('load', 'Opening the game…');
+    try {
+      const r = await fetch(lock.file); if (!r.ok) throw Error(r.status); const from = r.body.getReader(), b = new Uint8Array(lock.size); let n = 0;
+      for (;;) { const { done, value } = await from.read(); if (done) break; b.set(value, n); n += value.length; bar.value = n / lock.size; }
+      const html = await new Response(new Blob([await undo(own, b)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      await ready; document.open(); document.write(html); document.close();   // the game takes the place of this page
+    } catch (e) { stuck(); }
+    return true;
+  }
+  async function start() {
+    show('', 'One moment…'); if (!window.DecompressionStream || !(window.crypto && crypto.subtle)) { stuck('This browser is too old for the game. Update it, or try another one.'); return; }
+    try { await look(); } catch (e) { stuck(); return; }
+    const k = kept(); if (!(k && k.salt === lock.salt && (await enter(bytes(k.bits))))) ask(k ? 'The code has changed. Enter the new one.' : '');
+  }
+  async function go() {
+    if (busy) return; const code = box.value; if (code.length < 6) { show('ask', 'The code has 6 digits.', true); box.focus(); return; }
+    busy = true; box.readOnly = true; show('ask', 'Checking…');
+    try { await look(); } catch (e) { stuck(); return; }
+    if (!(await enter(await work(code)))) ask('That’s not the code. Try again.', true);
+  }
+  box.addEventListener('input', () => { box.value = box.value.replace(/\D/g, '').slice(0, 6); if (box.value.length === 6) go(); });
+  door.addEventListener('submit', (e) => { e.preventDefault(); go(); }); $('again').addEventListener('click', start); start();
+})();
+</script>
+</body>
 </html>
