@@ -2,7 +2,7 @@
 
 A 3D game in one file. Fly a glider through canyons, visit Sunfall Town, talk with the people who live there (you pick what you say, they remember it, and they notice what you get up to) and try out what's in it (the bells, the piano, the telegraph, fireworks, a water tower with a telescope on top), do each of them a favor (there's a notice board in the post office, and a party when all nine are done), land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home. After that the whole town is out to cheer, and you can stay for as long as you like. When you're ready to finish, there's a bed at the hotel.
 
-**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 64.
+**To play:** download `sunfall-canyon.html` and open it in a browser. It needs the internet, because it loads three.js and its fonts from the web. This is version 65.
 
 ## What's in here
 
@@ -12,11 +12,11 @@ A 3D game in one file. Fly a glider through canyons, visit Sunfall Town, talk wi
 | `models/townspeople` | The 9 people in the town, full quality. `rigged.glb` has a skeleton for animation, `textured.glb` doesn't. `prompts.json` has the text each one was made from |
 | `models/astronaut` | The astronaut. The texture was made for another version of the model and doesn't fit this one, so the game colours the suit itself |
 | `models/astronaut-head` | The head under the helmet: full quality, and the smaller one the game uses |
-| `voices` | What the townspeople say, what you can say back, and the recordings |
+| `voices` | What the townspeople say and with what feeling, what you can say back, samples of their voices, and the recordings |
 | `tools` | Scripts that shrink the models, give the townspeople their joints and faces, make the voices, and pack it all for the game. See `tools/README.md` |
 | `tests` | Scripts that play the game in a hidden browser and check that it works |
 
-The people, the astronaut and the head were made with Meshy. The people's hands are shaped after the generic hand of the WebXR input profiles (MIT licence, in `tools/townspeople/hand`). The voices were made with Kokoro.
+The people, the astronaut and the head were made with Meshy. The people's hands are shaped after the generic hand of the WebXR input profiles (MIT licence, in `tools/townspeople/hand`). The voices were made with VoxCPM2 (Apache 2.0).
 
 ## Running a test
 

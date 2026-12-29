@@ -68,7 +68,7 @@
       "a1-2": "sly, hinting, trying to get rid of somebody",
       "a2": "low and serious, a warning",
       "a2-1": "serious advice with a dry joke at the end",
-      "a2-2": "quiet, sincere, fatherly",
+      "a2-2": "quiet, kind, like a father to a child",
       "a3": "threatening, grumpy",
       "a3-1": "slow and menacing, then sheepish",
       "a3-2": "teasing, amused, chuckling",
@@ -221,8 +221,8 @@
       "c1-2": "whispering a secret, giggling",
       "c1-3": "choked up, close to tears, then a small laugh",
       "c2": "generous, joyful",
-      "c2-1": "impressed, laughing",
-      "c2-2": "laughing heartily, affectionate",
+      "c2-1": "impressed, chuckling warmly",
+      "c2-2": "chuckling warmly, affectionate",
       "c2-3": "mysterious, teasing",
       "c2-3-2": "a guilty little laugh, hushed",
       "c3": "tearful, trying to hide it",
@@ -277,7 +277,7 @@
       "c3": ["I cried too.", "There were no onions.", "Don't cry, Nell."],
       "f0": ["Where do I find an apple?", "Who has flour?"]
     }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-1", "c"] } },
-    "amos": { "voice": "A gentle old storyteller", "lines": {
+    "amos": { "voice": "A gentle old man, a storyteller", "lines": {
       "hail0": "Pull up a board, and sit a while.",
       "hailH": "Ho ho! There's the star walker!",
       "a1": "I've sat on this bench forty years. Best seat in the canyon.",
@@ -374,7 +374,7 @@
       "wave0": "gentle, sleepy",
       "waveH": "overjoyed, laughing, calling out",
       "coin0": "grateful, moved, humble",
-      "coinH": "warm, insisting, chuckling",
+      "coinH": "kind, warm, smiling",
       "do0": "spinning a tall tale, dramatic, relishing it, chuckling",
       "do1": "a spooky whisper, then a chuckle",
       "doH": "excited, eager, impatient",
@@ -382,7 +382,7 @@
       "shout2": "roaring with laughter, amazed",
       "m1": "tender, loyal, touched",
       "m2": "sly, eager, mysterious",
-      "m2-1": "delighted, mock outrage, laughing",
+      "m2-1": "delighted, teasing, chuckling",
       "m2-2": "laughing hard",
       "nap": "startled awake, confused, flustered",
       "bell": "sleepy, confused",
@@ -542,7 +542,7 @@
       "c3": ["So did you, Wade.", "I couldn't do it alone.", "What will you do now?"],
       "f0": ["I'll carry it over.", "How heavy is it?"]
     }, "recalls": { "m1": ["a1-2", "bc"], "m2": ["c1", "c"], "m3": ["sack", "abc"] } },
-    "rosa": { "voice": "An elegant woman with a low velvety voice and a light Mexican accent", "lines": {
+    "rosa": { "voice": "A charming, lively Mexican woman with a warm, musical voice", "lines": {
       "hail0": "Welcome to the Sunfall Hotel.",
       "hailH": "Welcome home! Your room is ready.",
       "a1": "We have one room left. We always have one room left.",
@@ -613,20 +613,20 @@
       "a2": "purring, playful, spooky",
       "a2-1": "light, reassuring, amused",
       "a2-2": "teasing, laughing softly",
-      "a3": "tender, encouraging",
+      "a3": "tender, kind, soft",
       "a3-1": "gentle, deeply kind",
       "a3-2": "amused, dry, warm",
       "b1": "fascinated, curious",
       "b1-1": "scandalized, outraged",
       "b1-2": "dreamy, then amused",
       "b2": "intimate, sincere, quiet",
-      "b2-1": "hypnotic, soothing, hushed",
+      "b2-1": "soft, soothing, sleepy",
       "b2-2": "gossiping, amused, laughing",
       "c1": "generous, happy, heartfelt",
       "c1-1": "a playful whisper",
       "c1-2": "wistful, emotional, remembering a long wait",
       "c1-3": "playful, mock stern",
-      "c2": "soothing, soft, motherly",
+      "c2": "soft, sleepy, motherly",
       "c2-1": "cheerful, encouraging",
       "c2-2": "mysterious, hushed, gentle",
       "c2-3": "sly, teasing",
@@ -650,7 +650,7 @@
       "bell3": "a playful, spooky warning",
       "bell4": "laughing, teasing",
       "tune0": "surprised, enchanted, joyful",
-      "tune1": "delighted, applauding",
+      "tune1": "delighted, happy, applauding",
       "tune2": "tearful, tender, hushed",
       "tune3": "laughing wildly, joyful",
       "back": "a polite warning, spooky",
@@ -687,7 +687,7 @@
       "f0": ["I'll pick you one.", "Why don't you go?"],
       "f2": ["What shall I tell him?", "He wrote it eleven times."]
     }, "recalls": { "m1": ["a3-1", "bc"], "m2": ["c1-1", "c"], "m3": ["letter", "abc"] } },
-    "gus": { "voice": "A nervous, lively airplane mechanic", "lines": {
+    "gus": { "voice": "A nervous, lively man, an airplane mechanic", "lines": {
       "hail0": "Easy on the wheels, will you?",
       "hailH": "That's my glider! I mean, your glider!",
       "a1": "She's old, but she's honest. Treat her right, and she'll fly.",
@@ -816,7 +816,7 @@
       "paint": [["Red.", "!paint red"], ["Blue.", "!paint blue"], ["Gold.", "!paint gold"], ["The way she was.", "!paint first"]],
       "f0": ["When did you last have it?", "I'll look around.", ["It's in your back pocket.", "!tell wrench"]]
     }, "recalls": { "m1": ["a2-1", "bc"], "m2": ["c1-1", "c"], "m3": ["wrench", "abc"] } },
-    "whitlock": { "voice": "A pompous old English banker", "lines": {
+    "whitlock": { "voice": "A pompous old English gentleman, a banker", "lines": {
       "hail0": "The bank is closed. To you.",
       "hailH": "My dear friend! My very dear friend!",
       "a1": "Spare a coin? I count coins. I do not spare them.",
@@ -1170,7 +1170,7 @@
       "coinH": "excited, playful, daring",
       "do0": "cocky, challenging, excited",
       "doH": "excited, a showman, shouting",
-      "shout1": "impressed, shouting, laughing",
+      "shout1": "impressed, cheering, laughing",
       "shout2": "chanting, hyped up, shouting",
       "m1": "quiet, moved, vulnerable",
       "m2": "smug, mischievous",

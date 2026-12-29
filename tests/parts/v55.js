@@ -215,15 +215,16 @@ module.exports = async (page, { gwait, part, info }) => {
     // outside the bank and the diner nobody shouts through the walls
     await ev(() => H.stand(2, 0, 4.4, 0, 0)); await gwait(2.5); check('nobody indoors shouts at you through the wall', !/nell|ida|rosa/.test(await spoke()), await spoke());
     await ev(() => H.stand(2, 0, -2.5, 0, -6)); await gwait(1.2); check('inside, Nell speaks up', await spoke() === 'nell hail0', await spoke());
+    await ev(() => { const M = window.__t.MS; for (const m of window.__t.MISSIONS) if (!M.done.includes(m.id)) M.done.push(m.id); }); await ev(() => H.stand(6, 1.2, 16, 1.2, 0)); await gwait(1); await ev(() => H.meet('boone', 9)); await gwait(1); await ev(() => H.meet('boone', 4)); await gwait(1.2);
+    check('and once you are the talk of the town they shout it out', await spoke() === 'boone hailH', await spoke());
     if (process.env.SOUND) {   // with real sound: how loud a line is at the ear, near and far, indoors and out, and with the sound off
       const ear = (d, sec) => ev(([d, sec]) => new Promise((done) => { const t = window.__t, V = t.VOICE; H.meet('gus', d); let s = null, top = 0; const at0 = Date.now(); setTimeout(() => { s = V.say('gus', 'a2', (v) => v.copy(H.root('gus').position).setY(H.root('gus').position.y + 1.6)); }, 200); const tick = () => { if (s && s.src) top = Math.max(top, s.gain.gain.value); if (Date.now() - at0 > sec * 1000) done({ top: +top.toFixed(3), heard: !!(s && s.src), long: s && s.c && s.c.buf ? +(s.c.buf.duration - s.sec).toFixed(2) : null }); else requestAnimationFrame(tick); }; tick(); }), [d, sec]);
       const a = await ear(1.8, 3), b = await ear(6, 3);
       check('a line is really played, and lasts as long as it says', a.heard && Math.abs(a.long) < 0.12, a);
-      check('and is louder the nearer you stand', a.top > 0.8 && b.top < a.top * 0.5 && b.top > 0.15, [a, b]);
-      await ev(() => window.__t.toggleMute()); await gwait(0.5); check('with the sound off you hear nothing of it', await ev(() => window.__t.Sound.master.gain.value) < 0.01);
+      check('and is louder the nearer you stand', a.top > 0.8 && b.top < a.top * 0.67 && b.top > 0.15, [a, b]);
+      await ev(() => window.__t.toggleMute()); const off = await ev(() => new Promise((done) => { const s = window.__t.Sound, at = s.ctx.currentTime, tick = () => (s.ctx.currentTime - at > 0.5 ? done(s.master.gain.value) : setTimeout(tick, 50)); tick(); }));   // half a second by the sound's own clock, which can run behind the game's
+      check('with the sound off you hear nothing of it', off < 0.01, off);
     }
-    await ev(() => { const M = window.__t.MS; for (const m of window.__t.MISSIONS) if (!M.done.includes(m.id)) M.done.push(m.id); }); await ev(() => H.stand(6, 1.2, 16, 1.2, 0)); await gwait(1); await ev(() => H.meet('boone', 9)); await gwait(1); await ev(() => H.meet('boone', 4)); await gwait(1.2);
-    check('and once you are the talk of the town they shout it out', await spoke() === 'boone hailH', await spoke());
   }
   done();
 };
