@@ -15,7 +15,7 @@ const all = () => call('admin/all', { token: OWNER }), act = (what, more) => cal
   // ---- what is lying about
   if (!LOCAL) {
     const get = async (f) => { const r = await fetch(`${SITE}${f}?${Date.now()}`); return { ok: r.ok, body: Buffer.from(await r.arrayBuffer()) }; };
-    for (const f of ['index.html', 'online.js', 'admin.html', 'admin.js', 'lock.json', lock.file]) { const r = await get(f); check(`online, as it is here: ${f}`, r.ok && r.body.equals(file(f)), [r.ok, r.body.length]); }
+    for (const f of ['index.html', 'online.js', 'admin.html', 'admin.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-512.png', 'lock.json', lock.file]) { const r = await get(f); check(`online, as it is here: ${f}`, r.ok && r.body.equals(file(f)), [r.ok, r.body.length]); }
     for (const f of ['sunfall-canyon.html', 'server/worker.js', 'tests/live.js', 'README.md']) check(`not on the site: ${f}`, !(await get(f)).ok, 'it is there');
   }
   check('only the site itself may read the answers', (await call('admin/door', {})).cors === new URL(SITE).origin && !(await fetch(`${SERVER}/admin/door`, { method: 'POST', headers: { origin: 'https://example.com' }, body: '{}' })).headers.get('access-control-allow-origin'), 1);

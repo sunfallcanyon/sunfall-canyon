@@ -30,6 +30,7 @@
   const $ = (id) => document.getElementById(id), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   // the game listens to the whole window: what happens on these parts stays here
   const own = (e) => { for (const ev of ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu']) e.addEventListener(ev, (x) => x.stopPropagation(), { passive: true }); return e; };
+  document.head.append(...[{ rel: 'icon', href: 'favicon.ico', sizes: '32x32' }, { rel: 'icon', href: 'icon.svg', type: 'image/svg+xml' }, { rel: 'apple-touch-icon', href: 'apple-touch-icon.png' }].map((l) => make('link', l)));   // (as on the front page, which is gone now)
   document.head.append(make('style', { textContent: `
     .on-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
     .on-beta { padding: 5px 7px 4px 8px; background: var(--teal); color: var(--night); font: 700 10px/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; }

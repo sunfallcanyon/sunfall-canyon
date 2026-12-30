@@ -14,6 +14,7 @@ A 3D game in one file. Fly a glider through canyons, visit Sunfall Town, talk wi
 | `admin.html`, `admin.js` | The owner's panel: who may play, roles, messages, suggestions, the code. It opens only with the owner's password |
 | `server` | The small server behind the site, with a README of its own |
 | `game-….bin`, `lock.json` | The game as the site has it: encrypted. The server has the key |
+| `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-512.png` | The icon for the browser tab, a home screen and links in a chat. `tools/make_icon.py` draws it |
 | `_config.yml`, `404.html` | What GitHub Pages leaves off the site (all the rest), and the way back to the front page from an old link |
 | `models/townspeople` | The 9 people in the town, full quality. `rigged.glb` has a skeleton for animation, `textured.glb` doesn't. `prompts.json` has the text each one was made from |
 | `models/astronaut` | The astronaut. The texture was made for another version of the model and doesn't fit this one, so the game colours the suit itself |

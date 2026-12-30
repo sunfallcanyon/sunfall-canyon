@@ -65,3 +65,12 @@ What the townspeople say is in `voices/lines.json`, with the feeling each line i
 python tools/make_voices.py
 node tools/pack_voices.js sunfall-canyon.html
 ```
+
+## Icon
+
+```
+pip install shapely
+python tools/make_icon.py
+```
+
+Draws the canyon and writes `icon.svg`, `favicon.ico`, `apple-touch-icon.png` and `icon-512.png` for the site. The colours, the sun and the bends of the river are at the bottom of the script.

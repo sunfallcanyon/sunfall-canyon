@@ -17,7 +17,7 @@ async function open(real) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-')), src = path.join(dir, 'src.html'), SUB = '/sunfall-canyon/'; fs.writeFileSync(src, real ? text('sunfall-canyon.html') : TOY);
   const said = execFileSync('node', [path.join(ROOT, 'tools/lock_site.js')], { env: { ...process.env, OUT: dir, SRC: src }, encoding: 'utf8' }), [, file, key] = said.match(/VALUES \('([^']+)', '([^']+)'\)/) || [];
   const hidden = (text('_config.yml').match(/^exclude:\s*\[(.*)\]/m) || ['', ''])[1].split(',').map((s) => s.trim()).filter(Boolean), files = execFileSync('git', ['-C', ROOT, 'ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' }).trim().split('\n').filter((f) => !/^[._]/.test(f) && !hidden.some((h) => f === h || f.startsWith(h + '/')));
-  let S = null; const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', js: 'text/javascript; charset=utf-8' };
+  let S = null; const TYPE = { html: 'text/html; charset=utf-8', json: 'application/json', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' };
   const web = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith(SUB) ? u.slice(SUB.length) || 'index.html' : '', own = /^(lock\.json|game-\w+\.bin)$/.test(f), p = own ? path.join(dir, f) : files.includes(f) ? path.join(ROOT, f) : '', there = p && fs.existsSync(p), send = there ? p : path.join(ROOT, '404.html');
     let body = fs.existsSync(send) ? fs.readFileSync(send) : ''; if (f === 'online.js') body = String(body).replace(/const SERVER = '[^']*'/, `const SERVER = '${S.url}'`); if (f === 'admin.html') body = String(body).replace(/connect-src [^;"]*/, `connect-src 'self' ${S.url}`);
@@ -53,6 +53,10 @@ const PARTS = {
     for (const f of ['', 'online.js', 'admin.html', 'admin.js', 'lock.json']) check(`on the site: ${f || 'the front page'}`, (await get(f)).ok, 1);
     const L = await get('lock.json'), info = L.ok ? JSON.parse(L.body) : {}, G = info.file ? await get(info.file) : { ok: false, body: Buffer.alloc(0) }; check('the locked game is there, and cannot be read', G.ok && G.body.length === info.size && !/Sunfall|function|doctype/i.test(G.body.toString('latin1')), info);
     const at = (text('online.js').match(/const SERVER = '([^']*)'/) || [])[1]; check('the panel may talk to the server that online.js names', text('admin.html').includes(`connect-src 'self' ${at}`.trim() + ';'), at);
+    // the icon: every page names it, and what they name is there. Apple wants 180 x 180 and nothing see-through; a link in a chat shows the big one
+    const size = (b) => (b.toString('latin1', 1, 4) === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20), b[25]].join(' ') : ''), head = (f) => text(f).split('</head>')[0], names = (f) => [...head(f).matchAll(/<link rel="(icon|apple-touch-icon)" href="([^"]+)"/g)].map((m) => m[2]);
+    for (const f of ['index.html', 'admin.html']) { const n = names(f); check(`the icon in the head of ${f}`, n.length === 3 && (await Promise.all(n.map(get))).every((r) => r.ok && r.body.length > 500), n); }
+    check('the icon for a home screen', size((await get('apple-touch-icon.png')).body) === '180 180 2', 1); check('the picture for a link in a chat', size((await get('icon-512.png')).body) === '512 512 2' && /og:image" content="https:\/\/sunfallcanyon\.github\.io\/sunfall-canyon\/icon-512\.png"/.test(head('index.html')), 1);
     check('its key is not lying about', !!O.key && !O.files.some((f) => /\.(html|js|json|md|yml)$/.test(f) && f !== 'sunfall-canyon.html' && text(f).includes(O.key)) && !L.body.toString().includes(O.key), O.key?.length);
     const now = (() => { try { return JSON.parse(text('lock.json')).file; } catch (e) { return 'none'; } })(); check('the site has the game as it is in this repo (if not: lock it again)', now === O.file, now); await O.stop();
   },
@@ -84,6 +88,8 @@ const PARTS = {
   async GAME() {
     const { O, boss, act, r, v, p, now } = await inGame(); check('its menu says Early Beta, and who you are', (await v.sees('early beta')) && (await v.sees('Jake')) && (await v.sees('Player')), await v.say());
     check('a player has no Free and no Developer mode', (await v.gone('.m-free, .m-dev', 5000)) && (await v.shown('.m-normal', 5000)), 1); check('and no way to the panel', !(await p.evaluate(() => !!document.querySelector('a[href*="admin.html"]'))), 1); await nap(1200); await v.shot('game-menu');
+    const icons = await p.evaluate(() => [...document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map((e) => e.href));   // (fetched from here: the test's browser keeps favicon.ico to itself)
+    check('the tab keeps its icon in the game', icons.length === 3 && (await Promise.all(icons.map((u) => fetch(u)))).every((r) => r.ok), icons);
     // the suggestion box in the menu
     await p.click('#onBoxBtn'); check('the menu has a suggestion box', await v.shown('#onBox textarea'), 1); await p.click('#onBox textarea'); await p.keyboard.type('Please add a map. M P space\nand more'); await v.shot('game-box');
     check('what you type goes into the box, not into the game', (await p.inputValue('#onBox textarea')) === 'Please add a map. M P space\nand more' && (await v.shown('#onBox', 5000)), await p.inputValue('#onBox textarea')); await p.click('#onSend'); check('it is sent, with a thank you', await v.sees('thank you'), await v.say());
