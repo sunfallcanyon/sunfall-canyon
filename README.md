@@ -32,6 +32,7 @@ The game on the site is encrypted, and the server gives its key only to players 
 node tools/lock_site.js    # writes game-….bin and lock.json, and prints a line for the server's database
 node tests/server.js       # checks the server, in a few seconds
 node tests/online.js       # plays through the front page, the online parts of the game and the owner's panel
+node tests/live.js         # goes through the real site with the real server (the top of the file says how)
 ```
 
 Put the printed line into the database first (see `server/README.md`), then commit and push `lock.json` and `game-….bin`. Neither the code nor the key is written down in here.

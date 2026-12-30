@@ -3,7 +3,7 @@
 // game is unlocked, the front page adds this file to it with data-game, and the second part starts: the Early Beta label, the
 // suggestion box, messages from the owner, and being sent out.
 (() => {
-  const SERVER = '';   // the address of the server: see server/README.md
+  const SERVER = 'https://game.sunfallcanyon.workers.dev';   // the address of the server: see server/README.md
   const here = document.currentScript.dataset;
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, keep = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* no storage: it lasts until the page is closed */ } };
 

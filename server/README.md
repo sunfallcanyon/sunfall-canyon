@@ -19,6 +19,10 @@ A small program that runs as a [Cloudflare Worker](https://developers.cloudflare
 
 The address of the server goes into `online.js` (`SERVER`) and into the first lines of `admin.html` (`connect-src`).
 
+## Where it runs
+
+It is the Worker `game` with the database `sunfall-canyon`, at https://game.sunfallcanyon.workers.dev. The compatibility date is the one in `tests/backend.js`, and only errors are logged, not who calls. To put a new version online, upload `worker.js` again with the same bindings and keep the `SALT` (`"keep_bindings": ["secret_text"]`).
+
 ## In the database
 
 A new server needs three things, after `schema.sql`:
@@ -30,6 +34,12 @@ INSERT OR REPLACE INTO games (file, key) VALUES ('game-….bin', '<key>');      
 ```
 
 If the owner forgets the password, a new `setup` line lets them choose another one. It works once.
+
+`node tests/live.js` goes through the real site and needs a session of the panel. Make one up (`a_` and 64 hex digits), put its SHA-256 into the database, and delete that line after the test:
+
+```sql
+INSERT INTO sessions (token, made, seen) VALUES ('<SHA-256 of it>', unixepoch(), unixepoch());
+```
 
 ## What it knows about players
 

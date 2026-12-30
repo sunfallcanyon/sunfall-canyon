@@ -14,7 +14,7 @@ const letter = (s, max) => (typeof s === 'string' ? [...s.normalize('NFC').repla
 const nick = (s) => { const n = typeof s === 'string' ? line(s, 99) : '', size = [...n].length; if (size < 2 || size > 20 || !/[\p{L}\p{N}]/u.test(n) || /^(the )?(owner|admin\w*|mod(erator)?|staff|support|system)$/i.test(n)) throw new No(400, 'name'); return n; };
 const idOf = (v) => { if (!Number.isInteger(v) || v < 1) throw new No(400, 'id'); return v; };
 
-// at most `max` tries at something until `time` has gone by: how long to wait, or 0
+// at most `max` tries at something until `time` has gone by
 async function tries(db, k, max, time) {
   const t = now(), r = await db.prepare('INSERT INTO tries (k, n, till) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN till <= ?3 THEN 1 ELSE n + 1 END, till = CASE WHEN till <= ?3 THEN ?2 ELSE till END RETURNING n, till').bind(k, t + time, t).first();
   if (r.n > max) throw new No(429, 'wait', { seconds: Math.max(1, r.till - t) });
