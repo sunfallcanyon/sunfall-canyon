@@ -36,7 +36,6 @@
     .on-beta { padding: 5px 7px 4px 8px; background: var(--teal); color: var(--night); font: 700 10px/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; }
     a.ghost-b { box-sizing: border-box; text-decoration: none; }
     .on-who b { color: var(--on-role, var(--ink)); font-weight: 700; }
-    ${here.cheats === '1' ? '' : '#modes .m-free, #modes .m-dev { display: none; }'}
     #onNews { position: fixed; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; box-sizing: border-box; width: min(480px, calc(100vw - 32px)); transform: translateX(-50%); display: flex; align-items: flex-end; gap: 16px; padding: 14px 16px 15px 18px; background: #21121a; border: 1px solid rgba(255, 180, 71, 0.6); box-shadow: 0 18px 60px rgba(8, 2, 6, 0.55); animation: onDrop 0.4s cubic-bezier(.2, .8, .2, 1); }
     #onNews[hidden] { display: none; }
     body.cine #onNews { visibility: hidden; }
@@ -63,12 +62,15 @@
     #onOld time { display: block; font: 500 12px/1.4 var(--f-mono); color: var(--dim); }
     @media (prefers-reduced-motion: reduce) { #onNews { animation: none; } }` }));
 
+  // Free and Developer mode are for some roles only. A new role that has them shows them at once; one that lost them, the next time the game is opened
+  const hidden = make('style', { textContent: '#modes .m-free, #modes .m-dev { display: none; }' }); if (here.cheats !== '1') document.head.append(hidden);
+
   // ---------------------------------------------------------------- the menus
   const button = (id, text, f) => { const b = own(make('button', { type: 'button', className: 'ghost-b', textContent: text })); if (id) b.id = id; b.addEventListener('click', f); return b; };
   const eye = $('menuEye'); if (eye) { const top = make('div', { className: 'on-top' }); eye.before(top); top.append(make('span', { className: 'on-beta', textContent: 'Early Beta' }), eye); }
   $('setBtn')?.after(button('onBoxBtn', 'Suggestion box', openBox)); $('pzSet')?.after(button('onBoxPz', 'Suggestion box', openBox));
   const who = make('p', { className: 'note on-who' }), panel = own(make('a', { className: 'ghost-b', href: 'admin.html', target: '_blank', rel: 'noopener', textContent: 'Admin panel' })); $('walletLine')?.after(who); if (here.owner === '1') $('onBoxBtn')?.after(panel);
-  const iAm = (me) => { who.style.setProperty('--on-role', me.color); who.replaceChildren(me.owner ? '' : `${me.name} · `, make('b', { textContent: me.role })); };
+  const iAm = (me) => { if (me.cheats) hidden.remove(); who.style.setProperty('--on-role', me.color); who.replaceChildren(me.owner ? '' : `${me.name} · `, make('b', { textContent: me.role })); };
 
   // ---------------------------------------------------------------- the suggestion box, with the last messages to read again
   const MODES = { free: 'Free', hardcore: 'Hardcore', dev: 'Developer' }, about = () => `V${here.v}, ${MODES[read('sunfall-mode')] || 'Normal'} mode, ${device}`;

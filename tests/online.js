@@ -90,6 +90,8 @@ const PARTS = {
     check('a player has no Free and no Developer mode', (await v.gone('.m-free, .m-dev', 5000)) && (await v.shown('.m-normal', 5000)), 1); check('and no way to the panel', !(await p.evaluate(() => !!document.querySelector('a[href*="admin.html"]'))), 1); await nap(1200); await v.shot('game-menu');
     const icons = await p.evaluate(() => [...document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')].map((e) => e.href));   // (fetched from here: the test's browser keeps favicon.ico to itself)
     check('the tab keeps its icon in the game', icons.length === 3 && (await Promise.all(icons.map((u) => fetch(u)))).every((r) => r.ok), icons);
+    // a new role while the game is open: nobody should have to open it again for that
+    await act('role', { id: r.id, role: 3 }); await nap(4000); await now(); check('made a tester: Free and Developer mode are there at once', (await v.shown('.m-free', 6000)) && (await v.shown('.m-dev', 2000)) && (await v.sees('Tester', 2000)), await v.say()); await v.shot('game-tester');
     // the suggestion box in the menu
     await p.click('#onBoxBtn'); check('the menu has a suggestion box', await v.shown('#onBox textarea'), 1); await p.click('#onBox textarea'); await p.keyboard.type('Please add a map. M P space\nand more'); await v.shot('game-box');
     check('what you type goes into the box, not into the game', (await p.inputValue('#onBox textarea')) === 'Please add a map. M P space\nand more' && (await v.shown('#onBox', 5000)), await p.inputValue('#onBox textarea')); await p.click('#onSend'); check('it is sent, with a thank you', await v.sees('thank you'), await v.say());
