@@ -67,7 +67,7 @@
   const eye = $('menuEye'); if (eye) { const top = make('div', { className: 'on-top' }); eye.before(top); top.append(make('span', { className: 'on-beta', textContent: 'Early Beta' }), eye); }
   $('setBtn')?.after(button('onBoxBtn', 'Suggestion box', openBox)); $('pzSet')?.after(button('onBoxPz', 'Suggestion box', openBox));
   const who = make('p', { className: 'note on-who' }), panel = own(make('a', { className: 'ghost-b', href: 'admin.html', target: '_blank', rel: 'noopener', textContent: 'Admin panel' })); $('walletLine')?.after(who); if (here.owner === '1') $('onBoxBtn')?.after(panel);
-  const iAm = (me) => { who.style.setProperty('--on-role', me.color); who.replaceChildren(`${me.name} · `, make('b', { textContent: me.role })); };
+  const iAm = (me) => { who.style.setProperty('--on-role', me.color); who.replaceChildren(me.owner ? '' : `${me.name} · `, make('b', { textContent: me.role })); };
 
   // ---------------------------------------------------------------- the suggestion box, with the last messages to read again
   const MODES = { free: 'Free', hardcore: 'Hardcore', dev: 'Developer' }, about = () => `V${here.v}, ${MODES[read('sunfall-mode')] || 'Normal'} mode, ${device}`;

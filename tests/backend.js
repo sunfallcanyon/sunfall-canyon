@@ -13,5 +13,5 @@ exports.start = async ({ sites = 'https://site.test', code = '123456', setup = '
     const r = await mf.dispatchFetch(`${url}/${what}`, { method: 'POST', headers: { origin, 'content-type': 'text/plain', 'cf-connecting-ip': ip }, body: typeof body === 'string' ? body : JSON.stringify(body || {}) }), text = await r.text();
     let j = {}; try { j = JSON.parse(text); } catch (e) { j = { text }; } return { ...j, status: r.status, cors: r.headers.get('access-control-allow-origin') };
   };
-  return { url, call, sql, sha, stop: () => mf.dispose() };
+  return { url, call, sql, sha, db, stop: () => mf.dispose() };
 };

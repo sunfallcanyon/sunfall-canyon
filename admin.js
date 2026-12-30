@@ -133,5 +133,6 @@
     if (a.error === 'who') { leave(); return; } if (a.error) { say(wrong(a)); return; } $('old').value = $('new').value = ''; say('Your password is changed. Your other devices are signed out.', true);
   });
   $('out').addEventListener('click', async () => { turn++; await ask('admin/out', { token: token() }); leave(); });
+  document.head.append(el('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap' }));   // (from here, so that the page does not wait for the fonts)
   if (token()) poll(); else way();
 })();

@@ -85,9 +85,9 @@ async function everything(db) {
   const s = Object.fromEntries(set.results.map((r) => [r.k, r.v]));
   return { now: t, settings: { code: s.code || '', open: s.door === 'open', closed: !!s.closed, note: s.note || '' }, roles: roles.results, players: [...waiting.results, ...inside.results, ...out.results], messages: messages.results, suggestions: suggestions.results, counts: { waiting: one(nWait), in: one(nIn), out: one(nOut), online: one(online), new: one(fresh) } };
 }
-const move = (state, why = '') => async (db, q) => {
+const move = (state) => async (db, q) => {
   const ids = (Array.isArray(q.ids) ? q.ids : [q.id]).map(idOf); if (!ids.length || ids.length > 100 || ids.includes(OWNER)) throw new No(400, 'id');
-  await db.batch(ids.map((id) => db.prepare('UPDATE players SET state = ?, why = ? WHERE id = ?').bind(state, why || (state === 'banned' ? line(q.why, 200) : ''), id)));
+  await db.prepare('UPDATE players SET state = ?, why = ? WHERE id IN (SELECT value FROM json_each(?))').bind(state, state === 'banned' ? line(q.why, 200) : '', JSON.stringify(ids)).run();   // (one question to the database, however many they are: the free plan allows 50 in a call)
 };
 const ACTS = {   // what the owner can do
   let: move('in'), no: move('no'), kick: move('waiting'), ban: move('banned'),
