@@ -2,7 +2,7 @@
 
 A 3D game in one file. Fly a glider through canyons, visit Sunfall Town, talk with the people who live there (you pick what you say, they remember it, and they notice what you get up to) and try out what's in it (the bells, the piano, the telegraph, fireworks, a water tower with a telescope on top), do each of them a favor (there's a notice board in the post office, and a party when all nine are done), land on other worlds, explore caves on foot, upgrade at space stations, and finish the missions to get home. After that the whole town is out to cheer, and you can stay for as long as you like. When you're ready to finish, there's a bed at the hotel.
 
-**To play:** the game is in early beta. Open https://sunfallcanyon.github.io/sunfall-canyon/, enter the 6-digit code, pick a nickname, and wait until the owner lets you in. The game needs the internet, because it loads three.js and its fonts from the web. This is version 65.
+**To play:** the game is in early beta. Open https://sunfallcanyon.github.io/sunfall-canyon/, enter the 6-digit code, pick a nickname, and wait until the owner lets you in. The game needs the internet, because it loads three.js and its fonts from the web. This is version 66.
 
 ## What's in here
 
