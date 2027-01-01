@@ -36,7 +36,7 @@
     .on-beta { padding: 5px 7px 4px 8px; background: var(--teal); color: var(--night); font: 700 10px/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; }
     a.ghost-b { box-sizing: border-box; text-decoration: none; }
     .on-who b { color: var(--on-role, var(--ink)); font-weight: 700; }
-    #onNews { position: fixed; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 50%; box-sizing: border-box; width: min(480px, calc(100vw - 32px)); transform: translateX(-50%); display: flex; align-items: flex-end; gap: 16px; padding: 14px 16px 15px 18px; background: #21121a; border: 1px solid rgba(255, 180, 71, 0.6); box-shadow: 0 18px 60px rgba(8, 2, 6, 0.55); animation: onDrop 0.4s cubic-bezier(.2, .8, .2, 1); }
+    #onNews { position: fixed; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 14px); left: var(--cx, 50%); box-sizing: border-box; width: min(480px, calc(var(--sw, 100vw) - 32px)); transform: translateX(-50%); display: flex; align-items: flex-end; gap: 16px; padding: 14px 16px 15px 18px; background: #21121a; border: 1px solid rgba(255, 180, 71, 0.6); box-shadow: 0 18px 60px rgba(8, 2, 6, 0.55); animation: onDrop 0.4s cubic-bezier(.2, .8, .2, 1); }
     #onNews[hidden] { display: none; }
     body.cine #onNews { visibility: hidden; }
     @keyframes onDrop { from { opacity: 0; transform: translate(-50%, -18px); } }
@@ -44,7 +44,7 @@
     #onNews .on-text { margin: 7px 0 0; max-height: 40vh; overflow-y: auto; font: 600 16px/1.45 var(--f-body); }
     #onNews button, #onNews a { flex: none; min-height: 40px; }
     .on-text { white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-    dialog.on { box-sizing: border-box; width: min(580px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 26px 28px 28px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--faint); background: #21121a; color: var(--ink); font: 500 16px/1.5 var(--f-body); }
+    dialog.on { box-sizing: border-box; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); width: min(580px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 26px 28px 28px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--faint); background: #21121a; color: var(--ink); font: 500 16px/1.5 var(--f-body); }
     dialog.on::backdrop { background: rgba(12, 5, 10, 0.74); }
     @media (pointer: coarse) { #onBox { margin-top: calc(env(safe-area-inset-top, 0px) + 16px); } }
     dialog.on h2 { margin: 0 44px 0 0; font: 800 26px/1.05 var(--f-display); letter-spacing: -0.02em; }

@@ -61,7 +61,7 @@
 
   /* the panel */
   nav { position: sticky; top: 0; z-index: 2; background: var(--night); border-bottom: 1px solid var(--line); }
-  [role=tablist] { display: flex; gap: 4px; margin-left: -14px; }
+  [role=tablist] { display: flex; gap: 4px; margin-left: calc(-1 * max(0px, 14px - env(safe-area-inset-left, 0px))); }
   [role=tab] { position: relative; min-height: 54px; padding: 0 14px; border: 0; background: none; color: var(--dim); font-size: 16px; }
   [role=tab][aria-selected=true] { color: var(--ink); }
   [role=tab][aria-selected=true]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; background: var(--gold); }
@@ -99,7 +99,7 @@
     .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
     .row { grid-template-columns: minmax(0, 1fr); }
     header { padding-bottom: 50px; background-size: 760px 44px, auto; }
-    [role=tablist] { margin-inline: -7px; justify-content: space-between; gap: 0; }
+    [role=tablist] { margin: 0 calc(-1 * max(0px, 7px - env(safe-area-inset-right, 0px))) 0 calc(-1 * max(0px, 7px - env(safe-area-inset-left, 0px))); justify-content: space-between; gap: 0; }
     [role=tab] { padding: 0 6px; font-size: 14px; gap: 5px; }
     [role=tab][aria-selected=true]::after { left: 6px; right: 6px; }
     .n { min-width: 19px; padding: 2px 5px; font-size: 12px; line-height: 15px; }
@@ -108,11 +108,11 @@
     .acts select { width: 108px; padding-left: 9px; padding-right: 26px; background-position: right 9px center; }
   }
 
-  dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px 26px 26px; overflow-y: auto; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  dialog { left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); width: min(520px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); max-height: calc(100dvh - 32px); padding: 24px 26px 26px; overflow-y: auto; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   dialog::backdrop { background: rgba(12, 5, 10, 0.76); }
   @media (pointer: coarse) { dialog { margin-top: calc(env(safe-area-inset-top, 0px) + 20px); } }   /* (above the keyboard on the screen) */
   dialog textarea { margin: 16px 0 14px; }
-  #toast { position: fixed; z-index: 5; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 13px 18px; background: var(--ink); color: var(--night); font-weight: 700; box-shadow: 0 12px 44px rgba(6, 1, 4, 0.6); }
+  #toast { position: fixed; z-index: 5; left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); padding: 13px 18px; background: var(--ink); color: var(--night); font-weight: 700; box-shadow: 0 12px 44px rgba(6, 1, 4, 0.6); }
   #toast.bad { background: var(--ember); }
 </style>
 </head>

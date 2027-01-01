@@ -24,7 +24,7 @@ const all = () => call('admin/all', { token: OWNER }), act = (what, more) => cal
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   async function visitor(store = {}, w = 960, h = 600) {
     const c = await browser.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(), errors = []; p.setDefaultTimeout(30000);
-    await c.addInitScript((s) => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, { 'sunfall-settings': '{"q":0}', 'sunfall-intro': 'false', ...store });
+    await c.addInitScript((s) => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, { 'sunfall-settings': '{"q":0}', 'sunfall-intro': 'false', 'sunfall-tutorial': 'true', ...store });
     p.on('pageerror', (e) => errors.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|status of 40[0-9]/.test(m.text())) errors.push(m.text().slice(0, 200)); });
     if (LOCAL) await p.route(`${SITE}**`, (r) => { const f = new URL(r.request().url()).pathname.slice(new URL(SITE).pathname.length) || 'index.html', there = fs.existsSync(path.join(ROOT, f)); return r.fulfill({ status: there ? 200 : 404, contentType: TYPE[f.split('.').pop()] || 'application/octet-stream', body: there ? file(f) : '' }); });
     const until = (f, a, ms = 30000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);

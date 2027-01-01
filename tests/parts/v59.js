@@ -123,7 +123,7 @@ module.exports = async (page, { gwait, part }) => {
     }, w);
     const ok = (q) => q.in && !q.veil.length && !q.cut.length && !q.out.length && !q.over.length && !q.small.length && q.face, odd = [], bob = [], all = [], hands = [];
     for (const [W, Hh] of touch ? [[1180, 820], [1024, 768], [844, 390], [932, 430], [390, 844], [360, 740], [768, 1024], [667, 375]] : [[1920, 1080], [1280, 720], [960, 540], [640, 380], [560, 900], [2200, 700], [800, 600]]) {
-      await page.setViewportSize({ width: W, height: Hh }); await gwait(0.4); await visit('whitlock'); await use(); await until1('c1'); await gwait(2.6);
+      await page.setViewportSize({ width: W, height: Hh }); await page.waitForTimeout(150); await ev(() => { if (window.__t.state === "paused") window.__t.togglePause(); }); await gwait(0.4); await visit('whitlock'); await use(); await until1('c1'); await gwait(2.6);
       const a = await look('whitlock'); await shot(`box-${W}x${Hh}`); await reply(1); await gwait(0.25); const b = await look('whitlock'); await gwait(2); const c = await look('whitlock'); await shot(`box-${W}x${Hh}-b`); await choose(2); await gwait(1.5); const d = await look('whitlock');
       if (a.say !== 3 || ![a, b, c, d].every(ok)) odd.push([W, Hh, ...[a, b, c, d].filter((q) => !ok(q) || q === a)]); all.push([W, Hh, a.tall]); if (a.mine || c.mine) hands.push([W, Hh, a.mine, c.mine]); if (Math.abs(c.y - a.y) > 0.05) bob.push([W, Hh, a.y, c.y]); await shut('whitlock');
     }

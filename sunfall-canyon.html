@@ -25,6 +25,9 @@
     --f-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --f-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     color-scheme: dark;
+    /* what the phone keeps of each edge (camera, home bar), and the middle and width of what is left */
+    --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+    --cx: calc(50% + (var(--sl) - var(--sr)) / 2); --sw: calc(100vw - var(--sl) - var(--sr));
   }
   [hidden] { display: none !important; }
   html, body { height: 100%; overflow: hidden; }
@@ -63,7 +66,7 @@
   .boost-fill.low { background: var(--ember); box-shadow: 0 0 14px var(--ember); }
   .boost-lbl { display: flex; gap: 8px; align-items: center; font: 500 10px/1 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
   kbd { font: 700 9px/1 var(--f-mono); letter-spacing: 0.1em; border: 1px solid var(--faint); padding: 3px 5px; color: var(--ink); }
-  #popups { position: fixed; left: 50%; top: 34%; width: 0; height: 0; }
+  #popups { position: fixed; left: var(--cx); top: 34%; width: 0; height: 0; }
   .pop { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); white-space: nowrap; font: 700 clamp(15px, 2.2vw, 22px)/1 var(--f-display); letter-spacing: 0.02em; color: var(--gold); text-shadow: 0 0 18px rgba(255,150,40,0.55), 0 2px 6px rgba(0,0,0,0.4); animation: pop 1.25s ease-out forwards; }
   .pop.teal { color: var(--teal); text-shadow: 0 0 18px rgba(80,230,210,0.5), 0 2px 6px rgba(0,0,0,0.4); }
   .pop.dim { color: var(--dim); font-size: 13px; text-shadow: none; }
@@ -78,7 +81,7 @@
   .mk.edge i { border-radius: 50%; transform: none; }
   .mk.tgt { color: var(--gold); font-size: 11px; opacity: 1; }
   .mk.tgt i { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
-  .space-hint { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: auto; transform: translateX(-50%); margin: 0; width: max-content; max-width: max(200px, calc(100vw - 600px)); text-align: center;
+  .space-hint { position: fixed; left: var(--cx); top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: auto; transform: translateX(-50%); margin: 0; width: max-content; max-width: max(200px, calc(var(--sw) - 600px)); text-align: center;
     font: 500 11px/1.5 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); text-shadow: 0 1px 3px rgba(0,0,0,0.85); pointer-events: none; }
   #touchAim { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 160px); width: 64px; height: 64px; border-radius: 50%;
     border: 1.5px solid var(--gold); background: rgba(255,180,71,0.12); font: 700 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); touch-action: none; }
@@ -169,7 +172,7 @@
   .stats dt { font: 500 10px/1 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
   .stats dd { margin: 0; font: 700 clamp(18px, 2.6vw, 26px)/1 var(--f-mono); font-variant-numeric: tabular-nums; }
   .newbest { color: var(--teal); }
-  #pauseNote { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 18px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 700 12px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; text-align: center; }
+  #pauseNote { position: fixed; left: var(--cx); top: 50%; box-sizing: border-box; max-width: calc(var(--sw) - 24px); transform: translate(-50%, -50%); padding: 14px 18px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: 700 12px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; text-align: center; }
   #sndBtn {
     position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
     background: var(--glass); border: 1px solid var(--faint); padding: 8px 10px; font: 700 10px/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim);
@@ -225,7 +228,7 @@
   .pips i { transition: background 0.4s, box-shadow 0.4s; }
   .wallet b.spent { animation: spent 0.7s ease-out; }
   @keyframes spent { 0% { color: var(--teal); transform: translateY(-3px); } }
-  #banner { position: fixed; left: 50%; top: 20%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; text-align: center; pointer-events: none;
+  #banner { position: fixed; left: var(--cx); top: 20%; transform: translateX(-50%); width: max-content; max-width: calc(var(--sw) - 32px); box-sizing: border-box; text-align: center; pointer-events: none;
     display: flex; flex-direction: column; align-items: center; gap: 10px; animation: bannerLife 3.8s ease both; }
   #banner p { margin: 0; }
   #banner::before { content: ""; position: absolute; inset: -36px -90px; z-index: -1; background: radial-gradient(closest-side, rgba(12,6,14,0.5), rgba(12,6,14,0.22) 60%, transparent); }
@@ -238,15 +241,15 @@
   @keyframes track { from { opacity: 0; letter-spacing: 0.25em; filter: blur(10px); } }
 
   /* ---------- Admin panel (Free and Developer modes) ---------- */
-  #adminBtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
+  #adminBtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: var(--cx); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
     background: var(--glass); border: 1px solid rgba(102,230,214,0.45); color: var(--teal); font: 700 10px/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   #adminBtn:hover { background: rgba(102,230,214,0.14); }
   #adminBtn i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
   #adminBtn kbd { border-color: rgba(102,230,214,0.4); color: var(--teal); }
   @media (hover: none) { #adminBtn kbd { display: none; } }
-  #admin { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 100vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
-    padding: calc(env(safe-area-inset-top, 0px) + 18px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px) 18px;
+  #admin { position: fixed; top: 0; right: 0; bottom: 0; width: min(calc(360px + var(--sr)), 100vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-right, 0px) + 18px) calc(env(safe-area-inset-bottom, 0px) + 28px) max(18px, env(safe-area-inset-left, 0px));
     background: rgba(10, 8, 14, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-left: 1px solid var(--faint);
     display: flex; flex-direction: column; gap: 20px; animation: admIn 0.35s cubic-bezier(.2, .8, .2, 1); }
   @keyframes admIn { from { transform: translateX(36px); opacity: 0; } }
@@ -284,9 +287,9 @@
   .adm-sw input:focus-visible + .adm-track { outline: 2px solid var(--teal); outline-offset: 3px; }
   .adm-txt b { display: block; font: 700 13px/1.25 var(--f-body); color: var(--ink); }
   .adm-txt small { display: block; font: 500 12px/1.35 var(--f-body); color: var(--dim); }
-  #admStats { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+  #admStats { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: var(--cx); transform: translateX(-50%); max-width: calc(var(--sw) - 32px); overflow: hidden; text-overflow: ellipsis;
     padding: 5px 8px; background: rgba(10, 8, 14, 0.6); font: 500 10px/1.3 var(--f-mono); letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
-  body.photo #objective, body.photo #recommend, body.photo #failMark, body.photo #hud, body.photo #nav, body.photo #reticle, body.photo #centerMark, body.photo #popups, body.photo #spaceHint, body.photo #sndBtn,
+  body.photo #tut, body.photo #tutHint, body.photo #objective, body.photo #recommend, body.photo #failMark, body.photo #hud, body.photo #nav, body.photo #reticle, body.photo #centerMark, body.photo #popups, body.photo #spaceHint, body.photo #sndBtn,
   body.photo #touchBoost, body.photo #touchAim, body.photo #stick, body.photo #banner, body.photo #admStats, body.photo #navBtn { visibility: hidden !important; }
   body.photo #adminBtn { opacity: 0.25; }
   @media (prefers-reduced-motion: reduce) { #admin { animation: none; } .adm-track, .adm-track::after { transition: none; } }
@@ -356,10 +359,10 @@
   /* ---------- Missions, cockpit and on foot ---------- */
   #adminBtn { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
   #admStats { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 102px); }
-  #recommend { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; max-width: calc(100vw - 32px);
+  #recommend { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: var(--cx); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; box-sizing: border-box; max-width: calc(var(--sw) - 32px);
     background: rgba(10, 8, 14, 0.62); border: 1px solid rgba(255,180,71,0.55); font: 700 10px/1.2 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); white-space: nowrap; pointer-events: none; animation: chipIn 0.4s both; }
   #recommend b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
-  #objective { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(540px, calc(100vw - 32px)); display: grid; gap: 4px; text-align: center; pointer-events: none; }
+  #objective { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 46px); left: var(--cx); transform: translateX(-50%); width: max-content; max-width: min(540px, calc(var(--sw) - 32px)); display: grid; gap: 4px; text-align: center; pointer-events: none; }
   #objective .ob-t { font: 700 10px/1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--teal); text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   #objective .ob-s { text-wrap: balance; font: 600 14px/1.35 var(--f-body); color: var(--ink); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
   /* ---------- in-flight failures: a marker on the station or strip, the hypoxia vignette, and the wiring panel ---------- */
@@ -370,7 +373,7 @@
   /* over the town it is a flag that stands above the place and points down at it */
   #failMark.pin:not(.off) .fm-dot { order: 2; width: 0; height: 0; margin-top: -5px; border: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid var(--fm); border-radius: 0; box-shadow: none; }
   #hypoxia { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(4,0,6,0) 22%, rgba(4,0,6,0.94) 76%); }
-  #wires { position: fixed; left: 50%; top: 50%; z-index: 20; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px 16px;
+  #wires { position: fixed; left: var(--cx); top: 50%; z-index: 20; transform: translate(-50%, -50%); width: min(440px, calc(var(--sw) - 32px)); box-sizing: border-box; padding: 14px 16px 16px;
     background: rgba(20, 9, 16, 0.92); border: 1px solid var(--faint); border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.6); touch-action: none; pointer-events: auto; }
   #wires .w-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   #wires .w-t { font: 700 11px/1.2 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ember); }
@@ -407,7 +410,7 @@
   .ck-btns kbd { padding: 2px 4px; font-size: 8px; }
   @media (hover: none) { .ck-btns kbd, .thr .lbl kbd { display: none; } .ck-btns button { min-width: 92px; } }
   @media (max-height: 480px) { .thr-track { height: 64px; } #cockpit { bottom: calc(env(safe-area-inset-bottom, 0px) + 54px); } }
-  #prompt { position: fixed; left: 50%; top: calc(50% + 30px); transform: translateX(-50%); display: grid; gap: 6px; min-width: 220px; max-width: calc(100vw - 32px); padding: 10px 16px; text-align: center;
+  #prompt { position: fixed; left: var(--cx); top: calc(50% + 30px); transform: translateX(-50%); display: grid; gap: 6px; box-sizing: border-box; min-width: 220px; max-width: calc(var(--sw) - 32px); padding: 10px 16px; text-align: center;
     background: rgba(10,8,14,0.72); border: 1px solid rgba(102,230,214,0.4); font: 600 14px/1.3 var(--f-body); color: var(--ink); pointer-events: none; }
   #prompt .pr-bar { height: 3px; background: rgba(255,255,255,0.1); display: block; }
   #prompt .pr-bar b { display: block; height: 100%; width: 0; background: var(--teal); }
@@ -430,7 +433,7 @@
   body.on-foot #actBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 170px); right: calc(max(16px, env(safe-area-inset-right, 0px)) + 98px); }
   @media (max-height: 480px) { #sprintBtn, body.on-foot #actBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 122px); width: 70px; height: 70px; } body.on-foot #actBtn { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 82px); } }
   /* talking to somebody in town: who it is, what they say, what you can say to that, and what you can do */
-  :is(#talk, #bedBox) { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(600px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 10px; padding: 15px 16px 14px; z-index: 7;
+  :is(#talk, #bedBox) { position: fixed; left: var(--cx); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); width: min(600px, calc(var(--sw) - 32px)); box-sizing: border-box; display: grid; gap: 10px; padding: 15px 16px 14px; z-index: 7;
     background: linear-gradient(180deg, rgba(30,15,24,0.84), rgba(12,8,14,0.92)); border: 1px solid rgba(255,180,71,0.42); color: var(--ink); animation: tkIn 0.18s ease-out; }
   :is(#talk, #bedBox)[hidden] { display: none; }
   @keyframes tkIn { from { opacity: 0; transform: translate(-50%, 10px); } }
@@ -471,15 +474,15 @@
   #scope .tk-bye { display: none; top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 18px); width: 60px; height: 52px; background: rgba(12,8,14,0.72); color: var(--ink); font-size: 26px; pointer-events: auto; } #scope.touch .tk-bye { display: grid; }
   @media (max-aspect-ratio: 1/1) { .sc-zoom { left: 50%; top: calc(50% + 47vmin + 18px); transform: translateX(-50%); grid-auto-flow: column; align-items: center; } }   /* a tall screen: under the round picture */
   @media (max-height: 480px) { #scTell { padding: 7px 14px 8px; font-size: 14px; } #scName { font-size: 11px; } #scHint { font-size: 13px; } #scope.touch .sc-zoom button { width: 52px; height: 52px; } }
-  #hail { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; padding: 9px 15px; background: rgba(12,8,14,0.72); font: 500 16px/1.35 var(--f-body); color: var(--ink); text-align: center; pointer-events: none; }
+  #hail { position: fixed; left: var(--cx); bottom: calc(env(safe-area-inset-bottom, 0px) + 58px); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(var(--sw) - 32px)); box-sizing: border-box; padding: 9px 15px; background: rgba(12,8,14,0.72); font: 500 16px/1.35 var(--f-body); color: var(--ink); text-align: center; pointer-events: none; }
   #hail[hidden] { display: none; }
   #hlWho { margin-right: 9px; font: 700 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
   /* with thumbs on the screen the box keeps clear of the buttons on the right: between them and the stick, or up out of the way */
-  :is(#talk, #bedBox).touch { width: min(600px, calc(100vw - 420px)); } #hail.touch { max-width: min(560px, calc(100vw - 420px)); } .touch :is(.tk-o, .tk-say) kbd { display: none; } .touch .tk-say { min-height: 44px; }
+  :is(#talk, #bedBox).touch { width: min(600px, calc(var(--sw) - 420px)); } #hail.touch { max-width: min(560px, calc(var(--sw) - 420px)); } .touch :is(.tk-o, .tk-say) kbd { display: none; } .touch .tk-say { min-height: 44px; }
   @media (max-width: 960px) { :is(#talk, #bedBox):not(.touch) { width: max(300px, min(600px, calc(100vw - 240px))); bottom: 58px; } }   /* a small window: over the buttons in the corner, and clear of Sprint */
   @media (max-width: 720px) { .tk-opts, :is(#talk, #bedBox).touch .tk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) and (orientation: portrait) { :is(#talk, #bedBox).touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; width: min(600px, calc(100vw - 32px)); } #hail.touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; max-width: calc(100vw - 32px); } }
-  @media (max-height: 480px) { :is(#talk, #bedBox) { gap: 7px; padding: 11px 12px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); } .tk-line { font-size: 15px; } :is(#talk, #bedBox).touch { width: min(560px, calc(100vw - 360px)); } #hail.touch { max-width: calc(100vw - 360px); } .tk-o { min-height: 42px; padding: 4px; font-size: 13px; } .tk-line { min-height: 1.4em; } }
+  @media (max-width: 860px) and (orientation: portrait) { :is(#talk, #bedBox).touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; width: min(600px, calc(var(--sw) - 32px)); } #hail.touch { top: calc(env(safe-area-inset-top, 0px) + 128px); bottom: auto; max-width: calc(var(--sw) - 32px); } body:has(:is(#hail, #talk, #bedBox).touch:not([hidden])) :is(#inv, #shipChip) { visibility: hidden; } }
+  @media (max-height: 480px) { :is(#talk, #bedBox) { gap: 7px; padding: 11px 12px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); } .tk-line { font-size: 15px; } :is(#talk, #bedBox).touch { width: min(560px, calc(var(--sw) - 360px)); } #hail.touch { max-width: calc(var(--sw) - 360px); } .tk-o { min-height: 42px; padding: 4px; font-size: 13px; } .tk-line { min-height: 1.4em; } }
   @media (max-height: 480px) {
     .tk-says { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .tk-say, .touch .tk-say { min-height: 42px; padding: 4px 9px; gap: 7px; font-size: 13px; line-height: 1.15; }
     #talk .tk-opts, #talk.touch .tk-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #talk .tk-o { font-size: 12px; gap: 5px; }
@@ -493,7 +496,7 @@
   @media (prefers-reduced-motion: reduce) { :is(#talk, #bedBox) { animation: none; } }
   #bedBox .tk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* what you sit down to and play: the piano's keys, or the telegraph's key and its code */
-  #sitBox { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); width: min(760px, calc(100vw - 24px)); box-sizing: border-box; display: grid; gap: 9px; padding: 14px 14px 13px; z-index: 7; background: linear-gradient(180deg, rgba(30,15,24,0.8), rgba(12,8,14,0.92)); border: 1px solid rgba(255,180,71,0.42); color: var(--ink); animation: tkIn 0.18s ease-out; }
+  #sitBox { position: fixed; left: var(--cx); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); width: min(760px, calc(var(--sw) - 24px)); box-sizing: border-box; display: grid; gap: 9px; padding: 14px 14px 13px; z-index: 7; background: linear-gradient(180deg, rgba(30,15,24,0.8), rgba(12,8,14,0.92)); border: 1px solid rgba(255,180,71,0.42); color: var(--ink); animation: tkIn 0.18s ease-out; }
   #sitBox[hidden], #sitBox [hidden] { display: none; }
   .pl-line { margin: -3px 0 0; font: 500 15px/1.3 var(--f-body); color: var(--dim); }
   .pl-tunes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .pl-tunes .tk-o { min-height: 40px; padding: 4px 6px; font-size: 13px; color: var(--ink); border-color: rgba(255,243,230,0.26); } .pl-tunes .tk-o.on { background: rgba(255,180,71,0.24); border-color: var(--gold); }
@@ -512,7 +515,7 @@
   @media (max-height: 480px) { #sitBox { gap: 6px; padding: 9px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); } .pl-line { font-size: 13px; padding-right: 40px; } .pl-tunes .tk-o { min-height: 32px; font-size: 12px; } #plKeys { height: 96px; } #plCard { grid-template-columns: repeat(13, minmax(0, 1fr)); font-size: 11px; gap: 1px 4px; } #plTap { min-height: 60px; } }
   @media (prefers-reduced-motion: reduce) { #sitBox { animation: none; } }
   /* the notice board at the post office: nine notes on pins */
-  #board { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(880px, calc(100vw - 20px)); max-height: calc(100dvh - 16px); overflow: auto; box-sizing: border-box; display: grid; gap: 14px; padding: 14px 20px 22px; z-index: 8; color: #2b1c10; background: linear-gradient(180deg, #8d6540, #76522f); border: 9px solid #4a2f1a; box-shadow: 0 16px 50px rgba(0,0,0,0.5); }
+  #board { position: fixed; left: var(--cx); top: calc(50% + (var(--st) - var(--sb)) / 2); transform: translate(-50%, -50%); width: min(880px, calc(var(--sw) - 20px)); max-height: calc(100dvh - var(--st) - var(--sb) - 16px); overflow: auto; box-sizing: border-box; display: grid; gap: 14px; padding: 14px 20px 22px; z-index: 8; color: #2b1c10; background: linear-gradient(180deg, #8d6540, #76522f); border: 9px solid #4a2f1a; box-shadow: 0 16px 50px rgba(0,0,0,0.5); }
   #board[hidden] { display: none; } #bdName { margin: 0; font: 700 14px/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: #f6e8c8; } #board .tk-bye { color: #f6e8c8; }
   #bdNotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
   .nb { position: relative; display: grid; align-content: start; gap: 5px; padding: 17px 13px 12px; background: #f3e7c6; rotate: -0.7deg; box-shadow: 0 3px 7px rgba(30,14,4,0.4); } .nb:nth-child(2n) { rotate: 0.6deg; background: #efe0b8; } .nb:nth-child(3n) { rotate: -0.2deg; background: #f6eccf; } .nb:nth-child(5n + 1) { rotate: 0.9deg; }
@@ -522,7 +525,7 @@
   @media (max-width: 640px) { #board { padding: 12px 10px 14px; border-width: 6px; gap: 11px; } #bdNotes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 9px; } .nb { padding: 15px 10px 9px; gap: 3px; } .nb strong { font-size: 16px; } .nb p { font-size: 13.5px; line-height: 1.27; } }
   @media (max-height: 480px) { #board { gap: 7px; padding: 8px 12px 9px; border-width: 5px; } #bdName { font-size: 12px; } #bdNotes { gap: 7px 9px; } .nb { padding: 12px 9px 6px; gap: 1px; } .nb b { font-size: 10px; } .nb strong { font-size: 14px; } .nb p { font-size: 12px; line-height: 1.22; } .nb.done::after { font-size: 14px; } #board .tk-bye { height: 30px; } }
   body.talking #detector, body.talking #inv, body.talking #jetGauge, body.talking:not(.at-play):not(.at-glass) #hail, body.talking #footDot { display: none !important; }
-  body:is(.at-play, .at-glass) #hail { z-index: 8; } body.at-play #hail { top: calc(env(safe-area-inset-top, 0px) + 16px); bottom: auto; max-width: min(560px, calc(100vw - 32px)); } body.at-glass #hail { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+  body:is(.at-play, .at-glass) #hail { z-index: 8; } body.at-play #hail { top: calc(env(safe-area-inset-top, 0px) + 16px); bottom: auto; max-width: min(560px, calc(var(--sw) - 32px)); } body.at-glass #hail { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
   @media (min-width: 900px) and (max-width: 1040px) { #hail { max-width: 490px; } }   /* (clear of the detector) */
   #footDot, #detector, #inv { display: none; }
   /* inside the station hangar */
@@ -546,13 +549,13 @@
   #navBtn.on { border-color: var(--teal); color: var(--teal); background: rgba(102,230,214,0.16); }
   #jumpBtn b { font-size: 22px; line-height: 0.8; }
   #jumpBtn.on { background: rgba(102,230,214,0.25); box-shadow: 0 0 18px rgba(102,230,214,0.35); }
-  #jetGauge { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 160px; height: 6px; margin-left: -80px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; pointer-events: none; z-index: 5; }
+  #jetGauge { position: fixed; left: var(--cx); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 160px; height: 6px; margin-left: -80px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; pointer-events: none; z-index: 5; }
   #jetGauge[hidden] { display: none; }
   #jetGauge i { display: block; height: 100%; width: 100%; background: var(--teal); transition: background 0.2s; }
   #jetGauge.burn i { background: var(--gold); }
   #jetGauge::after { content: 'JETPACK'; position: absolute; left: 0; right: 0; top: -15px; text-align: center; font: 600 8.5px/1 var(--f-mono); letter-spacing: 0.2em; color: var(--dim); }
   #jetGauge { overflow: visible; }
-  #habHud { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 4px; max-width: min(330px, calc(100vw - 32px)); padding: 12px 14px;
+  #habHud { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 4px; box-sizing: border-box; max-width: min(360px, calc(var(--sw) - 32px)); padding: 12px 14px;
     background: rgba(8,12,18,0.62); border: 1px solid rgba(102,230,214,0.25); border-radius: 6px; pointer-events: none; z-index: 5; }
   #habHud[hidden] { display: none; }
   #habHud .eyebrow { margin: 0; }
@@ -674,7 +677,7 @@
   #cine .bar { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
   #cine .bar.top { top: 0; } #cine .bar.bot { bottom: 0; }
   #cine.out .bar.top { transform: translateY(-100%); } #cine.out .bar.bot { transform: translateY(100%); }
-  .cine-cap { position: absolute; left: 50%; bottom: calc(11vh + 18px); transform: translateX(-50%); width: min(720px, calc(100vw - 32px)); margin: 0; text-align: center;
+  .cine-cap { position: absolute; left: var(--cx); bottom: calc(11vh + 18px); transform: translateX(-50%); width: min(720px, calc(var(--sw) - 32px)); margin: 0; text-align: center;
     font: 600 clamp(15px, 2.2vw, 21px)/1.45 var(--f-body); color: #fff6ea; text-shadow: 0 2px 14px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9); opacity: 0; transition: opacity 0.5s; text-wrap: balance; }
   .cine-cap.on { opacity: 1; }
   .cine-place { position: absolute; left: max(24px, env(safe-area-inset-left, 0px)); top: calc(11vh + 22px); margin: 0; font: 500 11px/1.4 var(--f-mono); letter-spacing: 0.3em; text-transform: uppercase;
@@ -686,7 +689,7 @@
   #cineSkip:hover { border-color: var(--gold); color: var(--gold); }
   @media (prefers-reduced-motion: reduce) { #cine .bar, .cine-cap, .cine-place { transition: none; } }
   /* the ending starts from the middle of play, so everything of the game's own goes while it runs */
-  body.cine #hud, body.cine #nav, body.cine #spaceHint, body.cine #popups, body.cine #recommend, body.cine #objective, body.cine #failMark,
+  body.cine #tut, body.cine #tutHint, body.cine #hud, body.cine #nav, body.cine #spaceHint, body.cine #popups, body.cine #recommend, body.cine #objective, body.cine #failMark,
   body.cine #hypoxia, body.cine #wires, body.cine #cockpit, body.cine #prompt, body.cine #actBtn, body.cine #sprintBtn, body.cine #jumpBtn, body.cine #helmBtn,
   body.cine #jetGauge, body.cine #footDot, body.cine #detector, body.cine #inv, body.cine #talk, body.cine #bedBox, body.cine #board, body.cine #sitBox, body.cine #scope, body.cine #hail, body.cine #banner, body.cine #centerMark,
   body.cine #reticle, body.cine #stick, body.cine #touchBoost, body.cine #touchAim, body.cine #menuBtn, body.cine #sndBtn, body.cine #habHud,
@@ -704,7 +707,7 @@
   @media (prefers-reduced-motion: reduce) { :is(#endCard, #soon) { transition: none; } }
 
   /* ---------- Developer studio ---------- */
-  #devBtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
+  #devBtn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: var(--cx); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
     background: var(--glass); border: 1px solid rgba(185,164,255,0.55); color: #cbbcff; font: 700 10px/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase;
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   #devBtn i { width: 6px; height: 6px; border-radius: 50%; background: #b9a4ff; box-shadow: 0 0 8px #b9a4ff; }
@@ -957,8 +960,8 @@
   body.boxed { background: #000; }
   #c.px { image-rendering: pixelated; }
   .ghost-b .gear { width: 16px; height: 16px; flex: none; }
-  #settings { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 14px; z-index: 30;
-    padding: calc(env(safe-area-inset-top, 0px) + 18px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 14px) 18px;
+  #settings { position: fixed; top: 0; right: 0; bottom: 0; width: min(calc(440px + var(--sr)), 100vw); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 14px; z-index: 30;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-right, 0px) + 18px) calc(env(safe-area-inset-bottom, 0px) + 14px) max(18px, env(safe-area-inset-left, 0px));
     background: rgba(18, 10, 16, 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-left: 1px solid rgba(255,180,71,0.3); animation: admIn 0.35s cubic-bezier(.2, .8, .2, 1); }
   #settings h2 { font-size: 30px; }
   #setClose { width: 36px; height: 36px; flex: none; border: 1px solid var(--faint); background: transparent; color: var(--ink); font: 500 16px/1 var(--f-body); }
@@ -993,6 +996,83 @@
   .set-note .link-btn { color: var(--teal); }
   body.set-open #title, body.set-open #pauseNote { display: none !important; }
   @media (max-width: 420px) { .set-r { grid-template-columns: repeat(3, minmax(0, 1fr)); } .set-q .set-c b { font-size: 10px; } }
+
+  /* ---------- The first flight: the page that asks, and the tutorial ---------- */
+  #tutAsk .row > button { min-height: 52px; }
+  #tut { position: fixed; z-index: 7; left: var(--cx); top: calc(var(--st) + 14px); transform: translateX(-50%); box-sizing: border-box; width: min(430px, calc(var(--sw) - 24px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 14px; padding: 13px 13px 13px 18px;
+    background: linear-gradient(180deg, rgba(30,15,24,0.84), rgba(12,8,14,0.9)); border: 1px solid rgba(255,180,71,0.5); color: var(--ink); pointer-events: none; animation: tkIn 0.25s ease-out; }
+  #tutTxt { font: 800 clamp(19px, 5.4vw, 25px)/1.12 var(--f-display); letter-spacing: -0.01em; text-wrap: balance; }
+  #tutSub { grid-column: 1; margin-top: -4px; font: 500 16px/1.3 var(--f-body); color: var(--dim); }
+  #tutDots { grid-column: 1; display: flex; gap: 7px; }
+  #tutDots i { width: 26px; height: 5px; border-radius: 3px; background: rgba(255,243,230,0.2); transition: background 0.3s; }
+  #tutDots i.on { background: var(--gold); } #tutDots i.ok { background: var(--teal); }
+  #tutSkip { grid-column: 2; grid-row: 1 / span 3; min-width: 74px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--faint); background: rgba(255,243,230,0.06); color: var(--dim); font: 700 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; pointer-events: auto; touch-action: manipulation; }
+  #tutSkip:hover { color: var(--ink); border-color: var(--teal); }
+  #tut.nice { border-color: var(--teal); }
+  /* a finger that shows the drag */
+  #tutHint { position: fixed; z-index: 6; left: calc(var(--sl) + var(--sw) * 0.3); bottom: calc(var(--sb) + 26%); width: 132px; height: 52px; margin-left: -66px; pointer-events: none; }
+  #tutHint::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,243,230,0.6), transparent); }
+  #tutHint i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(255,180,71,0.28); box-shadow: 0 0 22px rgba(255,180,71,0.45); animation: tutDrag 2.4s ease-in-out infinite; }
+  @keyframes tutDrag { 0%, 100% { transform: translateX(-44px); } 50% { transform: translateX(44px); } }
+  body:not(.flying) :is(#tut, #tutHint) { display: none !important; }
+  /* one thing at a time: what a step does not need is not on the screen yet */
+  body.tut :is(#hud, #objective, #recommend, #spaceHint, #admStats, .thr, #prompt, #actBtn) { visibility: hidden !important; }
+  body.tut :is(#ckAB, #ckHyper) { display: none; }
+  body.tut:not(.tut-3) #cockpit, body.tut:not(.tut-2) #touchBoost { visibility: hidden !important; }
+  body.tut-2 .hud-bc { visibility: visible; }
+  .tu-glow:is(button) { border-color: var(--gold) !important; color: var(--gold) !important; background: rgba(255,180,71,0.24) !important; opacity: 1 !important; animation: tuGlow 1s ease-in-out infinite; }
+  @keyframes tuGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,180,71,0.75), 0 0 18px rgba(255,180,71,0.35); } 50% { box-shadow: 0 0 0 9px rgba(255,180,71,0), 0 0 30px rgba(255,180,71,0.7); } }
+  @media (max-height: 480px) { #tut { top: calc(var(--st) + 8px); gap: 6px 12px; padding: 9px 9px 9px 15px; } #tutTxt { font-size: 19px; } #tutSub { font-size: 14px; } #tutHint { bottom: calc(var(--sb) + 16%); } }
+  @media (prefers-reduced-motion: reduce) { #tut, #tutHint i, .tu-glow:is(button) { animation: none; } .tu-glow:is(button) { box-shadow: 0 0 0 4px rgba(255,180,71,0.5); } }
+
+  /* ---------- Thumbs: nothing smaller than a fingertip ---------- */
+  @media (hover: none) {
+    .ck-btns button { min-height: 40px; } #sndBtn { min-height: 40px; bottom: calc(var(--sb) + 12px); } #menuBtn { width: 44px; height: 40px; bottom: calc(var(--sb) + 12px); }
+    #adminBtn { min-height: 36px; } #adminClose { width: 44px; height: 44px; } .mk::after { content: ''; position: absolute; inset: -12px -10px; }
+    #setClose { width: 44px; height: 44px; } .howto summary { padding: 11px 0; } .tgl { min-height: 36px; } .link-btn { min-height: 34px; } #settings .ghost-b { min-height: 44px; }
+    body.on-foot #detector { bottom: calc(var(--sb) + 62px); } body.det-open :is(#sprintBtn, #jumpBtn, #helmBtn, #actBtn, #jetGauge, #detector, #inv, #prompt) { visibility: hidden; }
+    body.tut .ck-btns button { min-width: 104px; min-height: 52px; font-size: 13px; }
+  }
+  /* lists that fill the screen: the small buttons would lie over what you want to tap */
+  body:has(#admin:not([hidden])) :is(#menuBtn, #sndBtn), body:has(#galaxy:not([hidden])) :is(#hud, #nav, #cockpit, #recommend, #objective, #spaceHint, #banner, #touchBoost, #touchAim) { visibility: hidden; }
+  @media (hover: none) and (max-width: 960px) { body:has(.overlay.dock:not([hidden])) :is(#menuBtn, #sndBtn, #adminBtn) { visibility: hidden; } }
+  @media (hover: none) and (max-height: 480px) { .ck-btns button { min-height: 34px; } #sndBtn { min-height: 34px; bottom: calc(var(--sb) + 10px); } #menuBtn { height: 34px; bottom: calc(var(--sb) + 10px); } body.on-foot #detector { bottom: calc(var(--sb) + 50px); } }
+  /* ---------- A narrow screen held upright (a phone, a folding phone closed, half of an open one): score and speed first, then the goal line on a
+     row of its own, then the rest ---------- */
+  @media (max-width: 480px) and (orientation: portrait) {
+    .hud-tl { position: relative; } #modeChip { position: absolute; left: 76px; top: -5px; white-space: nowrap; }
+    .readout { align-self: start; } body:not(.in-space) .readout :is(#l3, #hdg, #u3, #l4, #dist, #u4) { display: none; }
+    #objective { top: calc(var(--st) + 78px); } #objective .ob-s { font-size: 15px; line-height: 1.3; }
+    #recommend { top: calc(var(--st) + 76px); } #recommend:not([hidden]) + #objective { top: calc(var(--st) + 110px); }
+    body.in-space :is(#recommend, #objective) { top: calc(var(--st) + 118px); } body.in-space #recommend:not([hidden]) + #objective { top: calc(var(--st) + 152px); }
+    .hud-tl .chips { margin-top: 76px; max-width: calc(var(--sw) - 32px); } body.in-space .hud-tl .chips { margin-top: 140px; }
+    .space-hint { top: calc(var(--st) + 300px); max-width: 290px; }
+    body.on-foot #inv, body.on-foot.foot-chip #inv { top: calc(var(--st) + 142px); width: min(214px, calc(var(--sw) * 0.52)); padding: 9px 11px; } body.on-foot.foot-chip #inv { top: calc(var(--st) + 172px); }
+    :is(#talk, #bedBox).touch, #hail.touch { top: calc(var(--st) + 140px); }
+    .hud-bc { justify-self: start; } .boost { width: min(200px, calc(var(--sw) - 190px)); } .boost-lbl { display: none; }
+    #prompt { top: 50%; } body.on-foot #prompt { top: 43.5%; } #banner { top: 30%; } body.talking #sprintBtn { visibility: hidden; }
+    body:not(.on-foot):not(.in-hab) #actBtn { right: max(18px, var(--sr)); bottom: calc(var(--sb) + 160px); }
+    #pauseNote { width: max-content; } .pz-row { gap: 8px; }
+    /* Free mode's Admin button: over the cockpit in flight, in the corner on foot */
+    #adminBtn { left: calc(max(16px, var(--sl)) + 40px); bottom: calc(var(--sb) + 208px); transform: none; } :is(body.on-foot, body.in-hab) #adminBtn { left: max(16px, var(--sl)); bottom: calc(var(--sb) + 12px); }
+  }
+  /* not much height either: the round buttons close up, and stay under the middle of the view */
+  @media (max-width: 480px) and (max-height: 720px) and (orientation: portrait) {
+    #sprintBtn, #jumpBtn, #helmBtn, body.on-foot #actBtn, body.in-hab #actBtn { width: 70px; height: 70px; font-size: 10px; }
+    #sprintBtn, body.on-foot #actBtn, body.in-hab #actBtn { bottom: calc(var(--sb) + 132px); } #jumpBtn, #helmBtn { bottom: calc(var(--sb) + 210px); }
+    body.on-foot #actBtn, body.in-hab #actBtn, #helmBtn { right: calc(max(16px, var(--sr)) + 80px); }
+    body.on-foot #detector { width: 150px; padding: 7px 9px; gap: 5px; } .det-bars { height: 14px; } #detVal { font-size: 14px; }
+  }
+  /* with the browser's bars as well: what you can do here stands beside the round buttons, clear of what you carry */
+  @media (max-width: 480px) and (max-height: 620px) and (orientation: portrait) { body.on-foot #prompt { left: max(16px, var(--sl)); top: 53%; transform: none; min-width: 0; width: calc(var(--sw) - 198px); } }
+  /* ---------- A short screen held sideways: everything along the top edge in one row, and nothing over the cockpit ---------- */
+  @media (max-height: 480px) {
+    #objective { top: calc(var(--st) + 12px); max-width: min(540px, calc(var(--sw) - 300px)); } #objective .ob-s { font-size: 13px; line-height: 1.3; } body.on-foot #objective { max-width: min(540px, calc(var(--sw) - 210px)); }
+    #recommend { top: calc(var(--st) + 8px); max-width: calc(var(--sw) - 300px); } #recommend:not([hidden]) + #objective { top: calc(var(--st) + 42px); }
+    body:not(.on-foot):not(.in-hab) #prompt { top: 34%; } .space-hint { top: calc(var(--st) + 92px); max-width: max(200px, calc(var(--sw) - 380px)); }
+    body.on-foot #inv, body.on-foot.foot-chip #inv { width: min(230px, calc(var(--sw) * 0.36)); } body.on-foot #inv { top: calc(var(--st) + 84px); } body.on-foot.foot-chip #inv { top: calc(var(--st) + 112px); }
+    body:not(.flying) #cockpit, body:has(#hail.touch:not([hidden])) #prompt { visibility: hidden; } #tutAsk.overlay { align-items: flex-end; }
+  }
 </style>
 
 <canvas id="c" tabindex="-1" aria-label="Sunfall Canyon game view"></canvas>
@@ -1108,6 +1188,8 @@
 <div id="stick" hidden><i></i></div>
 <button id="touchBoost" hidden>Boost</button>
 <button id="touchAim" hidden>Aim</button>
+<div id="tutHint" hidden><i></i></div>
+<section id="tut" hidden aria-label="Tutorial"><b id="tutTxt" aria-live="polite"></b><span id="tutSub" hidden></span><div id="tutDots"><i></i><i></i><i></i><i></i></div><button id="tutSkip" type="button">Skip</button></section>
 
 <div id="title" class="overlay menu-ov">
   <div class="card menu">
@@ -1134,6 +1216,7 @@
       <label class="tgl"><input id="introChk" type="checkbox" checked> Play the intro</label>
       <button id="endWatch" class="link-btn" type="button" hidden>Watch the ending</button>
       <details class="howto"><summary>How to play</summary>
+    <button id="tutAgain" class="ghost-b" type="button">Play the tutorial</button>
     <dl class="controls">
       <dt>Steer</dt><dd>Move the mouse, or WASD / arrow keys</dd>
       <dt>Boost</dt><dd>Hold Space, Shift or the mouse button</dd>
@@ -1147,6 +1230,15 @@
     <p id="setWarn" class="hard-line" hidden></p>
     <p id="walletLine" class="note">Points to spend 0</p>
     <p id="devLine" class="note dev-line" hidden><span id="devText"></span> · <button id="devChange" class="link-btn" type="button">Change device</button></p>
+  </div>
+</div>
+
+<div id="tutAsk" class="overlay" role="dialog" aria-labelledby="tutAskQ" hidden>
+  <div class="card">
+    <p class="eyebrow">Your first flight</p>
+    <h2 id="tutAskQ">Want a quick tutorial?</h2>
+    <p class="tag">Four easy steps: steer, rings, boost, land. You can't crash while you learn.</p>
+    <div class="row"><button id="tutYes" class="cta" type="button">Yes, show me</button><button id="tutNo" class="ghost-b" type="button">No, just play</button></div>
   </div>
 </div>
 
@@ -1381,11 +1473,13 @@ import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 
 const $ = (id) => document.getElementById(id);
-const isTouch = matchMedia('(pointer: coarse)').matches;
+const isTouch = matchMedia('(pointer: coarse)').matches, IPHONE = isTouch && /iPhone/.test(navigator.userAgent);
 const DEVICE = (() => {
   // what the setup quiz found out about this device, saved from a previous visit
   let d = null; try { d = JSON.parse(localStorage.getItem('sunfall-device') || 'null'); } catch (e) { d = null; }
-  return d && Number.isInteger(d.tier) && d.tier >= 0 && d.tier <= 4 ? d : null;
+  if (d && Number.isInteger(d.tier) && d.tier >= 0 && d.tier <= 4) return d;
+  // an iPhone Duo only says that it is an iPhone, but no other one has its two screens, so nobody has to look it up: this is what the finder would say
+  return IPHONE && /^(466x678|669x951)$/.test([screen.width, screen.height].sort((a, b) => a - b).join('x')) ? { label: 'iPhone Duo', score: 84, tier: 4 } : null;
 })();
 const AUTO_LOW = DEVICE ? DEVICE.tier <= 1 || (isTouch && DEVICE.tier <= 2) : isTouch;
 // ---- player settings (the Settings panel), shared by every mode: object quality, resolution and aspect ratio
@@ -1439,7 +1533,7 @@ const MODE_INFO = {
   dev: { name: 'Developer', admin: true, lives: Infinity, dev: true },
 };
 let MODE = (() => { let m = null; try { m = JSON.parse(localStorage.getItem('sunfall-mode') || 'null'); } catch (e) { m = null; } return MODE_INFO[m] ? m : 'normal'; })();
-const GLOBAL_KEYS = new Set(['sunfall-device', 'sunfall-mode', 'sunfall-intro', 'sunfall-settings', 'sunfall-settings-try']);
+const GLOBAL_KEYS = new Set(['sunfall-device', 'sunfall-mode', 'sunfall-intro', 'sunfall-settings', 'sunfall-settings-try', 'sunfall-tutorial']);
 const saveKey = (k) => (GLOBAL_KEYS.has(k) || MODE === 'normal' ? k : `sunfall-${MODE}/${k}`);
 
 // ============================================================ utils
@@ -6641,7 +6735,7 @@ function armorSave(part) {
   return false;
 }
 function tearOff(part, outer, point, n, force = false) {
-  if (!force && (admin.god || armorSave(part))) return;
+  if (!force && (TUT.on || admin.god || armorSave(part))) return;
   const tag = part.slice(-1);
   ship.root.updateMatrixWorld(true);
   let pieceName, label;
@@ -7313,7 +7407,7 @@ const tb = $('touchBoost');
 tb.addEventListener('touchstart', (e) => { touchBoostOn = true; tb.classList.add('on'); e.preventDefault(); }, { passive: false });
 tb.addEventListener('touchend', () => { touchBoostOn = false; tb.classList.remove('on'); });
 tb.addEventListener('touchcancel', () => { touchBoostOn = false; tb.classList.remove('on'); });
-if (isTouch) $('boostKey').textContent = 'Hold';
+if (isTouch) { $('boostKey').textContent = 'Hold'; $('spaceHint').textContent = 'Tap a name to pick it · hold Aim to turn to it · fly into a station’s glowing ring to buy upgrades'; document.querySelector('#pauseNote .pz-sub').textContent = 'Tap to resume'; }
 
 function readInput(dt) {
   let kx = 0, ky = 0;
@@ -7377,7 +7471,7 @@ function startRun() {
   trailL.reset(P.pos); trailR.reset(P.pos);
   introT = state === 'title' ? 1.6 : 0.6;
   state = 'playing'; document.body.classList.add('flying');
-  DEV.runStart();
+  DEV.runStart(); TUT.begin();
   tryLock();
   canvas.focus();
 }
@@ -7385,6 +7479,7 @@ function crash(cause, point = P.pos.clone(), normal = UPV.clone(), opts = {}) {
   if (state !== 'playing') return;
   cause = FAIL.causeFor(cause);
   DITCH.reset(); FAIL.onCrash();
+  if (TUT.on) { TUT.bump(point, normal); return; }
   if (admin.god) { godSave(point, normal); return; }
   if (DEV.saveCrash(point, normal)) return;
   if (world.mode === 'space' && BIG.flying()) { BIG.eject(cause, point, normal); return; }
@@ -7446,10 +7541,12 @@ $('again').addEventListener('click', () => againFromOver());
 $('sndBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleMute(); });
 
 // ============================================================ autopilot (title screen)
-function autopilot() {
+// (the tutorial flies with it too, whenever your hands are off: with or without the rings, or for a place of its own, aim)
+function autopilot(rings = true, aim = null) {
   let tx = pathX(P.pos.z - 140), tz = P.pos.z - 140, ty = 30 + 8 * Math.sin(time * 0.4);
   let bestD = 1e9;
-  for (const r of activeRings) {
+  if (aim) ({ tx, tz, ty } = aim);
+  else if (rings) for (const r of activeRings) {
     if (r.state !== 'idle') continue;
     const d = P.pos.z - r.pos.z;
     if (d > 25 && d < 420 && d < bestD) { bestD = d; tx = r.pos.x; ty = r.pos.y; tz = r.pos.z; }
@@ -7466,9 +7563,142 @@ function autopilot() {
     const d = P.pos.z - a.z;
     if (d > -20 && d < 260 && a.m.visible) { tx = a.x; ty = Math.min(ty, archInnerTop(a, a.x, a.z) - 18); }
   }
-  const hd = Math.atan2(tx - P.pos.x, -(tz - P.pos.z));
-  return { x: clamp((hd - P.h) * 2.4, -1, 1), y: clamp((ty - P.pos.y) * 0.05 - P.p * 1.4, -1, 1), boost: false };
+  const hd = Math.atan2(tx - P.pos.x, -(tz - P.pos.z)) - P.h;
+  return { x: clamp(Math.atan2(Math.sin(hd), Math.cos(hd)) * 2.4, -1, 1), y: clamp((ty - P.pos.y) * 0.05 - P.p * 1.4, -1, 1), boost: false, ty };
 }
+
+// ============================================================ the first flight: a page that asks, and a short tutorial
+// Four steps, one thing at a time: steer, a ring, boost, land. Nothing can go wrong while it runs: what you hit bounces you off, nothing on the glider
+// breaks, and whenever your hands are off it the glider flies itself. It is offered once, before the very first flight; How to play has it again.
+const TUT = (() => {
+  const KEY = 'sunfall-tutorial', page = $('tutAsk'), yes = $('tutYes'), no = $('tutNo'), box = $('tut'), txt = $('tutTxt'), sub = $('tutSub'), hint = $('tutHint'), dots = [...$('tutDots').children];
+  const SAY = {
+    steer: isTouch ? ['Drag to steer', 'Slide a finger left and right'] : ['Steer with the mouse', 'The arrow keys work too'],
+    ring: ['Fly through a ring', 'The glowing ones ahead'],
+    boost: isTouch ? ['Hold Boost', 'Go really fast'] : ['Hold Space', 'Boost: go really fast'],
+    land: ["Now let's land", 'Fly to the tall light ahead'],
+    gear: isTouch ? ['Tap Gear', 'Wheels down'] : ['Press G', 'Wheels down'],
+    flaps: isTouch ? ['Tap Flaps', 'They let you fly slowly'] : ['Press V', 'Flaps let you fly slowly'],
+    brake: isTouch ? ['Hold Brake', 'Keep holding: you glide down'] : ['Hold C', 'Keep holding: you glide down'],
+    roll: ['You landed!', 'It rolls to a stop by itself'],
+    ok: ['Nice!'], ok1: ['Got it!'], ok2: ['Whoosh!'],
+  };
+  const GLOW = { boost: 'touchBoost', gear: 'ckGear', flaps: 'ckFlaps', brake: 'ckBrake' }, OOPS = ['Oops! Up we go', 'Careful!', 'Boing!'];
+  const T = { on: false, want: false, asked: false, step: 0, age: 0, t: 0, done: 0, good: 0, hand: 0, idle: 0, rings: 0, tried: false, spent: 0, strip: null, cue: '', oops: 0 };
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), togo = () => P.pos.z - T.strip.z;   // metres to the middle of the strip
+  const set = () => pilot.gear && pilot.flaps && pilot.brake;   // all set for coming down
+
+  // ---- the page that asks
+  // somebody who has flown before, in any mode, has points, missions, a best score or a place to go back to
+  function first() {
+    if (T.asked || MODE_INFO[MODE].dev || store.get(KEY, false)) return false;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/(^|\/)sunfall-(best|points|missions|spot)$/.test(k) && !/^(0|null)?$/.test(localStorage.getItem(k))) return false; } } catch (e) { /* nothing is kept here: every visit is a first one */ }
+    return true;
+  }
+  function ask() { $('title').hidden = true; page.hidden = false; page.scrollTop = 0; yes.focus({ preventScroll: true }); }
+  function back() { page.hidden = true; $('title').hidden = false; $('play').focus({ preventScroll: true }); }
+  yes.addEventListener('click', (e) => { e.stopPropagation(); page.hidden = true; T.want = true; takeOff(); });
+  no.addEventListener('click', (e) => { e.stopPropagation(); page.hidden = true; T.asked = true; store.set(KEY, true); takeOff(); });
+  addEventListener('keydown', (e) => {
+    if (page.hidden) return; e.stopPropagation();
+    if (e.code === 'Escape') { e.preventDefault(); back(); } else if (/^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === yes ? no : yes).focus(); }
+  }, true);
+  function again() { if (state !== 'title') return; page.hidden = true; T.want = true; takeOff(false); }
+  $('tutAgain').addEventListener('click', (e) => { e.stopPropagation(); again(); });
+  $('tutSkip').addEventListener('click', (e) => { e.stopPropagation(); end(); });
+  if (!isTouch) { const k = document.createElement('kbd'); k.textContent = 'Enter'; $('tutSkip').append(k); }
+  addEventListener('keydown', (e) => { if (e.code === 'Enter' && T.on && state === 'playing' && !e.repeat && T.age > 0.8) end(); });
+
+  // ---- the card
+  function say(cue) {
+    if (T.cue === cue) return; T.cue = cue;
+    const [a, b = ''] = SAY[cue] || ['']; txt.textContent = a; sub.textContent = b; sub.hidden = !b;
+    box.classList.toggle('nice', /^ok|roll/.test(cue)); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    for (const k in GLOW) $(GLOW[k]).classList.toggle('tu-glow', k === cue);
+  }
+  function look() { for (let i = 0; i < 4; i++) { document.body.classList.toggle(`tut-${i}`, T.on && i === T.step); dots[i].className = i < T.step || (i === T.step && T.good > 0) ? 'ok' : i === T.step ? 'on' : ''; } document.body.classList.toggle('tut', T.on); box.hidden = !T.on; }
+
+  // ---- its life
+  function begin() {   // every flight starts here
+    T.on = false; T.spent = 0; T.strip = null; say(''); hint.hidden = true;
+    if (T.want) { T.want = false; T.asked = T.on = true; T.age = 0; T.idle = 2; T.hand = T.oops = 0; store.set(KEY, true); go(0); } else look();
+  }
+  function go(n) {
+    Object.assign(T, { step: n, t: 0, done: 0, good: 0, rings: run.rings, tried: false }); look(); say(['steer', 'ring', 'boost', 'land'][n]);
+    hint.hidden = !isTouch || n > 0; if (n === 3) lay();
+  }
+  function end(landed = false) {
+    if (!T.on) return;
+    T.on = false; T.strip = null; say(''); hint.hidden = true; look();
+    if (landed) { showBanner('Tutorial done', 'You can fly!', 'The line at the top says what to do next'); Sound.chime(4); setTimeout(() => Sound.chime(9), 150); }
+  }
+  const well = () => { T.good = 0.9; look(); say(['ok', 'ok1', 'ok2'][T.step]); hint.hidden = true; Sound.chime(3 + T.step * 2); };
+  // the strip to land on: this save's next one, moved near if it is a long way off or already behind, or, with none left, one laid for the lesson
+  function lay() {
+    const z = P.pos.z - 1150, near = (s) => P.pos.z - s.z > 800 && P.pos.z - s.z < 1500;
+    if (SITE && !missionDone(SITE.m.id) && !(SITE.m.deliver && dustFull())) { if (!near(SITE)) moveSiteAhead(z); T.strip = SITE; }
+    else { const old = EMG ? EMG.z : null; EMG = emgFor(z); buildEmg(); regrowNear([old, z]); T.strip = EMG; }
+  }
+  function tick(dt) {
+    if (!T.on || state !== 'playing') return;
+    if (world.mode !== 'atmo' || pilot.mode === 'foot' || UW.on) { end(); return; }
+    T.age += dt; T.t += dt; T.spent = run.elapsed; pilot.ab = false;
+    if (pilot.mode === 'ground') { pilot.throttle = 0; say('roll'); if (P.speed < 0.8) end(true); return; }   // down, wherever it was
+    pilot.throttle = 1;
+    if (T.good > 0) { if ((T.good -= dt) <= 0) go(T.step + 1); return; }
+    if (T.step === 0) { if (T.hand > 0.3) { T.done += dt; hint.hidden = true; } if (T.done > 0.8) well(); }
+    else if (T.step === 1) { if (run.rings > T.rings) well(); }
+    else if (T.step === 2) { P.energy = Math.max(P.energy, 0.5); if (P.boosting) T.done += dt; if (T.done > 1) well(); }
+    else {
+      if (T.strip !== SITE && T.strip !== EMG) lay();
+      const d = togo(), s = T.strip;
+      if (d < -240 || d > 2400) { lay(); if (d < 0) popup('No problem! Here is another one', 'teal'); }
+      // nothing stands in the way of the last stretch
+      for (const all of [activePillars, activeArches]) for (const o of all) if (o.m.visible && o.z < P.pos.z - 240 && o.z > s.z - 500 && o.z < s.z + 560) o.m.visible = false;
+      say(T.t < 1.6 || d > 780 ? 'land' : !pilot.gear ? 'gear' : !pilot.flaps ? 'flaps' : 'brake');
+    }
+  }
+
+  // ---- flying: your hands first, and when they are off the stick it carries on by itself
+  function steer(inp, dt) {
+    if (!T.on) return inp;
+    if (T.step === 3 && set()) { vc.x *= 1 - damp(4, dt); vc.y *= 1 - damp(4, dt); }   // wherever the mouse was left, holding the brake brings you straight in
+    T.hand = Math.hypot(inp.x, inp.y); T.idle = T.hand > 0.12 ? 0 : T.idle + dt;
+    if (pilot.mode !== 'air') return { x: clamp(wrap(pathHeading(P.pos.z) - P.h) * 3, -1, 1), y: 0, boost: false };
+    if (T.step === 1 && T.hand > 0.3) T.tried = true;
+    const k = smoothstep(0.2, 1.1, T.idle), a = T.step === 3 && T.strip ? home() : T.step === 1 ? hunt() : autopilot(false);
+    return { x: clamp(inp.x + a.x * k, -1, 1), y: clamp(inp.y + a.y * k, -1, 1), boost: inp.boost && (T.step === 2 || (T.step === 3 && !pilot.gear && togo() > 900)) };
+  }
+  // a ring: it helps you into one that you are nearly lined up with, or going for, and after a while it shows you how
+  function hunt() {
+    let d = 1e9; for (const r of activeRings) { const k = P.pos.z - r.pos.z; if (r.state === 'idle' && k > 0 && k < 90 && k < d && Math.hypot(r.pos.x - P.pos.x, r.pos.y - P.pos.y) < 16) d = k; }
+    return d < 28 ? { x: 0, y: 0 } : autopilot(d < 90 || T.tried || T.t > 8);
+  }
+  // to the strip: over to its side of the canyon, lower as it comes near, and down onto it once the wheels, the flaps and the brake are all out
+  function home() {
+    const s = T.strip, d = togo(), sp = Math.max(P.speed, 20), tz = P.pos.z - clamp(d * 0.4, 70, 150), lane = smoothstep(980, 420, d), side = (z) => pathX(z) + s.side * s.off * lane;
+    const h = P.pos.y - s.padY - GEAR_H, ground = d > 230 ? Math.max(heightAt(side(P.pos.z - 45), P.pos.z - 45), heightAt(side(P.pos.z - 100), P.pos.z - 100)) - s.padY + 9 : 0;
+    const a = autopilot(false, { tx: side(tz), tz, ty: s.padY + GEAR_H + Math.max(ground, lerp(16, 42, smoothstep(200, 640, d))) });
+    const climb = set() && h > ground ? -clamp((h * sp) / Math.max(d - 70, 90), 1.2, Math.min(0.17 * sp, 1.3 + h * 0.42)) : clamp((a.ty - P.pos.y) * 0.7, -0.14 * sp, 0.2 * sp);
+    const p = Math.asin(clamp((climb + 5 * pilot.brakeT) / sp, -0.6, 0.6));   // the nose it takes, with the spoilers pulling down
+    return { x: a.x, y: clamp(p / 0.55 + (p - P.p) * 1.5, -1, 1) };
+  }
+  // an easy pace, whatever the glider's upgrades
+  function pace() {
+    if (P.boosting) return 110;
+    if (T.step < 3 || !T.strip) return 58;
+    const d = togo(); return pilot.brake ? lerp(34, 56, smoothstep(170, 460, d)) : lerp(46, 58, smoothstep(150, 520, d));
+  }
+  const lid = () => lerp(1.4, -0.12, smoothstep(105, 165, P.pos.y));   // and no way out over the rim
+  function bump(point, normal, why) {
+    godSave(point, normal, why || OOPS[T.oops++ % OOPS.length]);
+    P.h += wrap(pathHeading(P.pos.z) - P.h) * 0.5; P.speed *= 0.8;
+  }
+  return {
+    get on() { return T.on; }, get step() { return T.step; }, get spent() { return T.spent; }, get strip() { return T.on && T.step === 3 ? T.strip : null; },
+    first, ask, again, begin, tick, steer, pace, lid, bump, skip: () => end(), leap: (n) => { if (T.on) go(n); },
+  };
+})();
 
 // ---- ditching: hitting the river too hard no longer blows the glider up. It splashes down, floats and slowly
 // fills with water; boost and pull up inside five seconds to get back in the air, or it sinks
@@ -7910,7 +8140,7 @@ const FAIL = (() => {
     return ok[(Math.random() * ok.length) | 0];
   }
   function start(kind) {
-    if (S.kind) return false;
+    if (S.kind || TUT.on) return false;
     Object.assign(S, { kind, lastSec: -1, engineOut: false, doom: 0, flapSign: 1, landed: false });
     shake = Math.max(shake, 0.8); damage = Math.max(damage, 0.3);
     Sound.beep(880, 0.14, 0.14); setTimeout(() => Sound.beep(660, 0.18, 0.14), 170); setTimeout(() => Sound.beep(880, 0.14, 0.14), 380);
@@ -7961,7 +8191,7 @@ const FAIL = (() => {
     if (S.landed && pilot.mode === 'air') S.landed = false;
     // the dice: once a second of flight
     const rate = RATE[MODE] || 0;
-    if (!S.kind && rate > 0 && flying() && run.elapsed > 12 && introT <= 0) {
+    if (!S.kind && rate > 0 && flying() && run.elapsed > 12 && introT <= 0 && !TUT.on) {
       S.acc += dt;
       while (S.acc >= 1) { S.acc -= 1; if (Math.random() < rate) { start(pickKind()); break; } }
     }
@@ -8046,7 +8276,8 @@ const FAIL = (() => {
     const el = $('failMark');
     let tgt = null, label = '', col = '', way = '';
     if (state === 'playing' && !S.doom && pilot.mode === 'air') {
-      if (stationKind() && STN.on && !STN.leaving) { tgt = _mk.copy(STN.g.position); label = S.kind === 'fuel' ? 'Fuel' : 'O₂'; col = INFO[S.kind].col; }
+      if (TUT.on) { const s = TUT.strip; if (s) { tgt = _mk.set(pathX(s.z) + s.side * s.off, s.padY + 2, s.z); label = 'Land here'; col = 'var(--gold)'; } }
+      else if (stationKind() && STN.on && !STN.leaving) { tgt = _mk.copy(STN.g.position); label = S.kind === 'fuel' ? 'Fuel' : 'O₂'; col = INFO[S.kind].col; }
       else if (stripKind() && EMG) { tgt = _mk.set(pathX(EMG.z) + EMG.side * EMG.off, EMG.padY + 2, EMG.z); label = 'Strip'; col = '#ffb447'; }
       else if (!S.kind && (way = LIFE.sign(_mk))) { tgt = _mk; label = 'Sunfall Town'; col = 'var(--teal)'; }   // nothing wrong, and you are flying home
     }
@@ -8142,7 +8373,7 @@ function flight(dt, inp) {
   const pMax = UW.on ? 0.75 : 0.55 + 0.8 * open;
   P.p += (P.sy * pMax - (A.down ? 0.45 : 0) - P.p) * damp(3.5, dt);
   P.bank += (P.sx * 0.95 + A.down * 1.9 + wob * 0.5 - P.bank) * damp(A.down ? 2 : 5, dt);
-  const base = playing ? 72 + Math.min(run.elapsed * 1.1, 90) : 58;
+  const base = playing ? 72 + Math.min((run.elapsed - TUT.spent) * 1.1, 90) : 58;
   P.boosting = playing && eng && (inp.boost || pilot.ab) && P.energy > 0.02;
   if (pilot.ab && P.energy <= 0.02) pilot.ab = false;
   const thin = 1 + 2.4 * smoothstep(1200, SPACE_ALT, P.pos.y);   // thinner air, less drag
@@ -8151,6 +8382,7 @@ function flight(dt, inp) {
   let target = Math.min((minSpd + Math.max(cruise - minSpd, 0) * thr) * (P.boosting ? upVal('afterburner') * DEV.v('boost') : 1) * A.drag * thin * (admin.turbo ? 3 : 1) * (1 - 0.08 * pilot.gearT), CANYON_MAX * thin);
   const sb = playing && !UW.on ? pilot.brakeT : 0;   // spoilers up
   target *= (1 - 0.42 * sb) * DEV.v('speed');
+  if (TUT.on) { target = TUT.pace(); P.p = Math.min(P.p, TUT.lid()); }
   if (UW.on) target = UW.top() * (0.4 + 0.6 * thr) * (P.boosting ? 1.5 : 1);   // water is thick: you swim rather than fly
   if (!eng) target = clamp(target - Math.sin(P.p) * 120, 18, 170);   // engine out: a glide, trading height for speed
   P.speed += (target - P.speed) * damp(UW.on ? 2.2 : P.boosting ? 2.6 : 1.3 + 1.6 * sb, dt);
@@ -8178,7 +8410,7 @@ function flight(dt, inp) {
   if (pilot.mode !== 'air') return;
   if (UW.on) { if (playing) UW.inside(dt); return; }
   if (TH.liquid === 'lava' && playing && P.pos.y < 1.6) {
-    if (UW.can()) { if (vel.y < 0) UW.enter(-vel.y); else P.pos.y = 1.6; return; }
+    if (UW.can() && !TUT.on) { if (vel.y < 0) UW.enter(-vel.y); else P.pos.y = 1.6; return; }
     P.pos.y = 1.0;
     crash('Fell into the lava river', new THREE.Vector3(P.pos.x, 0.4, P.pos.z), UPV.clone());
     return;
@@ -8186,16 +8418,16 @@ function flight(dt, inp) {
   if (skimmable() && P.pos.y < WATER_MIN) {
     if (playing && A.down) { DITCH.start(-vel.y, false, `Lost the ${A.down < 0 ? 'left' : 'right'} wing and sank in the ${LIQ_NAME[TH.liquid]}`); return; }
     // sealed against the water: nose down and you go in instead of bouncing or breaking up
-    if (playing && UW.can() && -vel.y > 4) { UW.enter(-vel.y); return; }
+    if (playing && UW.can() && -vel.y > 4 && !TUT.on) { UW.enter(-vel.y); return; }
     if (playing && wasAbove) {
       // vertical speed at the moment of contact: water is soft at a glide and like concrete in a dive
       const sink = -vel.y;
-      if (sink > DIVE_CRASH) { DITCH.start(sink, true, `Ditched in the ${LIQ_NAME[TH.liquid]} and sank`); return; }
+      if (sink > DIVE_CRASH && !TUT.on) { DITCH.start(sink, true, `Ditched in the ${LIQ_NAME[TH.liquid]} and sank`); return; }
       if (sink > DIVE_BOUNCE) {
         // hard splashdown: the glider skips off the surface and loses speed
         splashAt(P.pos.x, P.pos.z, vel, sink * 1.5 + 6, 1.25);
         P.p = Math.abs(P.p) * 0.55 + 0.1; P.sy = Math.max(P.sy, 0);
-        P.speed *= 1 - 0.012 * sink;
+        P.speed *= Math.max(0.5, 1 - 0.012 * sink);
         shake = Math.max(shake, 0.9); damage = Math.max(damage, 0.22);
         popup('Hard splashdown', 'dim');
       } else if (sink > 1.5) splashAt(P.pos.x, P.pos.z, vel, sink + 4, 0.75);
@@ -8263,6 +8495,7 @@ function checkCollisions(dt) {
     if (hit && (!hits.has(pr.part) || hit.gap < hits.get(pr.part).gap)) hits.set(pr.part, { probe: pr, point: p.clone(), normal: hit.normal, kind: hit.kind, gap: hit.gap, what: hit.what });
   }
   if (dipped) dipCd = 0.03;
+  if (hits.size && TUT.on) { const [h] = hits.values(); TUT.bump(h.point, h.normal); return; }
   if (hits.size) {
     // how hard each touch was: the speed into the surface. Light ones only dent; hard ones tear off or crash
     const light = [], heavy = new Map();
@@ -9684,7 +9917,7 @@ function enterSpace() {
   breakout();
   world.hintT = 14;
   DEV.fire('space');
-  showBanner('Leaving the atmosphere', home.id === 'earth' ? 'Into orbit' : `${home.name} orbit`, 'T picks a target · hold F to aim at it');
+  showBanner('Leaving the atmosphere', home.id === 'earth' ? 'Into orbit' : `${home.name} orbit`, isTouch ? 'Tap a name to pick it · hold Aim to turn to it' : 'T picks a target · hold F to aim at it');
   if (home.id === 'earth' && !bank.visited.includes('station')) popup('Station ahead: fly into its ring to upgrade', 'dim');
   const mt = missionTarget(); if (mt) world.target = mt;
 }
@@ -10078,7 +10311,7 @@ const RO = ['l1', 'u1', 'l2', 'u2', 'l3', 'u3', 'l4', 'u4'].reduce((o, id) => ((
 function setReadoutLabels(sp) {
   const L = sp ? ['SPD', 'km/s', 'ALT', 'km', 'TGT', '', 'DIST', ''] : ['SPD', 'km/h', 'AGL', 'm', 'HDG', '°', 'DIST', 'km'];
   ['l1', 'u1', 'l2', 'u2', 'l3', 'u3', 'l4', 'u4'].forEach((id, i) => { RO[id].textContent = L[i]; });
-  $('pullup').textContent = 'Pull up'; $('boostName').textContent = 'Boost';
+  $('pullup').textContent = 'Pull up'; $('boostName').textContent = 'Boost'; document.body.classList.toggle('in-space', sp);
   for (const k of ['spd', 'agl', 'hdg', 'dist']) last[k] = null;
 }
 function updateHudSpace() {
@@ -10141,6 +10374,8 @@ let renderPR = pixelRatio;   // the pixel ratio really in use: Auto adapts it, a
 const _gl = renderer.getContext();
 const MAX_BUF = Math.min(_gl.getParameter(_gl.MAX_RENDERBUFFER_SIZE), _gl.getParameter(_gl.MAX_TEXTURE_SIZE), ..._gl.getParameter(_gl.MAX_VIEWPORT_DIMS));
 const aspectOf = (id) => { const a = ASPECTS.find((x) => x.id === id); return a && a.w ? a.w / a.h : 0; };
+// the sharpest picture Auto goes for: the device's own, but on an iPhone no more than two million dots. A folding one has the same chip open as closed, and twice the screen
+const topPR = () => (IPHONE ? Math.min(MAX_PR, Math.sqrt(2e6 / Math.max(1, VIEW.w * VIEW.h))) : MAX_PR);
 function layoutView() {
   const H = innerHeight, ar = aspectOf(SETTINGS.ar);
   // with the Settings panel open, a boxed picture moves left of the panel so its whole shape can be seen
@@ -10168,7 +10403,7 @@ function applySize() {
   // the canvas is sized in drawing-buffer pixels directly (pixel ratio 1); the page stretches it over the view box
   let bw, bh;
   if (SETTINGS.res) ({ w: bw, h: bh } = resSize(SETTINGS.res));
-  else { bw = Math.max(1, Math.floor(VIEW.w * pixelRatio)); bh = Math.max(1, Math.floor(VIEW.h * pixelRatio)); }
+  else { const k = Math.min(pixelRatio, topPR()); bw = Math.max(1, Math.floor(VIEW.w * k)); bh = Math.max(1, Math.floor(VIEW.h * k)); }
   renderer.setPixelRatio(1);
   renderer.setSize(bw, bh, false);
   // the browser can hand back a smaller drawing buffer than asked for (out of memory): follow what it really gave
@@ -10193,6 +10428,19 @@ function applySize() {
   if (SETTINGS.res) finalPass.uniforms.uRays.value = 1;
 }
 addEventListener('resize', () => { sizeDirty = true; });
+// a phone that is opened or closed changes the picture under your fingers, and takes a moment of your attention. In the air the game waits for you, with
+// nothing held down; on foot it carries on. Turning the phone round, or the browser's bars coming and going, is no reason to stop
+if (isTouch) {
+  let area = innerWidth * innerHeight, calm = 0;
+  addEventListener('resize', () => {
+    const now = innerWidth * innerHeight, k = now / area;
+    clearTimeout(calm); calm = setTimeout(() => { area = innerWidth * innerHeight; }, 800);
+    if (k < 1.5 && k > 1 / 1.5) return;
+    area = now; pixelRatio = MAX_PR; prCeiling = Infinity;   // another screen: how sharp a picture it can have is found out again
+    keys.clear(); stick.id = lookT.id = null; vc.x = vc.y = 0; touchBoostOn = brakeHeld = world.aim = false; tb.classList.remove('on');
+    if (state === 'playing' && pilot.mode !== 'foot') togglePause();
+  });
+}
 // Resizing the canvas wipes it, so a resize done after drawing shows a black frame. Size changes are only flagged here
 // and applied at the start of the next frame, before anything is drawn.
 let sizeDirty = false;
@@ -10206,10 +10454,10 @@ function adaptQuality(dt) {
   const now = performance.now();
   if (fps < 44 && pixelRatio > 0.6) {
     // too slow: drop the resolution, and never climb back to a level that was too slow (no flip-flopping)
-    prCeiling = pixelRatio - 0.05;
+    pixelRatio = Math.min(pixelRatio, topPR()); prCeiling = pixelRatio - 0.05;
     pixelRatio = Math.max(0.6, pixelRatio - 0.15); goodWindows = 0; prChangedAt = now; sizeDirty = true;
   } else if (fps > 58) {
-    const top = Math.min(MAX_PR, prCeiling);
+    const top = Math.min(topPR(), prCeiling);
     if (++goodWindows >= 6 && pixelRatio < top - 0.01 && now - prChangedAt > 15000) { pixelRatio = Math.min(top, pixelRatio + 0.1); goodWindows = 0; prChangedAt = now; sizeDirty = true; }
   } else goodWindows = 0;
   finalPass.uniforms.uRays.value = pixelRatio > 0.8 ? 1 : 0;
@@ -11184,7 +11432,7 @@ for (const [k, title, sub] of CHEATS) {
   });
   $('admToggles').appendChild(l); admChecks[k] = inp;
 }
-function godSave(point, normal) {
+function godSave(point, normal, words = 'God mode saved you') {
   // god mode: instead of a crash, the glider is lifted clear of whatever it hit
   const before = P.pos.clone();
   if (world.mode === 'space') {
@@ -11208,7 +11456,7 @@ function godSave(point, normal) {
   const d = P.pos.clone().sub(before);
   camera.position.add(d); lookSmooth.add(d); prevShipPos.copy(P.pos);
   shake = Math.max(shake, 0.6);
-  if (time > admin.godT) { admin.godT = time + 1.5; popup('God mode saved you', 'teal'); Sound.thud(0.5); }
+  if (time > admin.godT) { admin.godT = time + 1.5; popup(words, 'teal'); Sound.thud(0.5); }
 }
 
 // ---- effects on demand
@@ -12393,7 +12641,7 @@ function closeQuiz() {
 // set once the quiz's Apply has been pressed, this visit or just before its restart, so the menu can say so
 let quizApplied = (() => { try { const v = sessionStorage.getItem('sunfall-applied'); sessionStorage.removeItem('sunfall-applied'); return !!v; } catch (e) { return false; } })();
 function updateDeviceLine() {
-  const d = store.get('sunfall-device', null);
+  const d = store.get('sunfall-device', null) || DEVICE;
   $('devLine').hidden = !d;
   if (d) $('devText').textContent = `Flying on ${d.label} · ${TIER_NAME[d.tier] || 'Medium'} graphics${quizApplied ? ' · settings applied' : ''}`;
 }
@@ -12884,7 +13132,7 @@ let brakeHeld = false;
   b.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => { brakeHeld = false; });
 }
-for (const id of ['cockpit', 'actBtn', 'sprintBtn', 'helmBtn', 'navBtn', 'detector', 'inv', 'talk', 'bedBox', 'board', 'sitBox', 'scope', 'soon']) for (const ev of ['mousedown', 'touchstart', 'pointerdown']) $(id).addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+for (const id of ['tut', 'cockpit', 'actBtn', 'sprintBtn', 'helmBtn', 'navBtn', 'detector', 'inv', 'talk', 'bedBox', 'board', 'sitBox', 'scope', 'soon']) for (const ev of ['mousedown', 'touchstart', 'pointerdown']) $(id).addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
 {
   // drag the throttle lever
   const tr = $('thrTrack');
@@ -14669,7 +14917,8 @@ function landingCheck() {
   const onGear = pilot.gearT > 0.9;
   // with the gear up the nose and belly reach the ground well before the centre does, so touchdown is judged higher
   if (P.pos.y > strip.padY + (onGear ? GEAR_H : 1.1)) return;
-  const sink = Math.max(0, -vel.y), spd = P.speed;
+  const sink = TUT.on ? 1.5 : Math.max(0, -vel.y), spd = TUT.on ? 30 : P.speed;   // in the tutorial every landing on the wheels is a good one
+  if (TUT.on && !onGear) { TUT.bump(P.pos.clone(), UPV.clone(), 'Wheels first!'); return; }
   let kind;
   if (onGear && sink < 3.5 && spd < 72) kind = 'smooth';
   else if (onGear && sink < 9 && spd < 100) kind = 'hard';
@@ -14679,7 +14928,7 @@ function landingCheck() {
   DEV.fire('land');
   P.pos.y = strip.padY + (onGear ? GEAR_H : BELLY_H); P.p = 0; P.bank = 0; P.sx = 0; P.sy = 0; vel.y = 0;
   addPartRepairs();
-  FAIL.onLand(strip.emg);
+  FAIL.onLand(strip.emg && !TUT.on);
   if (kind !== 'belly') GEAR.touch(sink);
   if (kind === 'smooth') { if (!strip.emg && !strip.town && !site.landed) { site.landed = true; run.score += 500; popup('Smooth landing +500', 'teal'); } else popup('Smooth landing', 'teal'); Sound.thud(0.3); }
   else if (kind === 'hard') { addHullDamage(sink > 6 ? 3 : 2); shake = 1.2; damage = 0.6; popup('Hard landing: hull damaged', 'ember'); Sound.thud(0.9); }
@@ -16291,19 +16540,27 @@ const HAPTIC = (() => {
   function arrowOff() { arrowK = 0; arrowG.visible = false; aInit = false; }
 
   // ---------------------------------------------------------------- where the screen sits on your visor
-  // a panel to the right of centre, its outer edge taller (nearer your eye) as if it were angled towards you. On a
-  // touch screen it keeps between the buttons on the right and the Haptic button at the top
-  function panelQuad(q) {
-    const W = VIEW.w || innerWidth, H = VIEW.h || innerHeight;
-    let wp = Math.min(0.4 * H, 0.42 * W), yC = 0.6;
-    const mg = Math.max(14, 0.03 * H);
-    if (isTouch) {
-      const lo = (H <= 480 ? 285 : 372) / H, hi = 1 - 92 / H;
-      let hR = (0.84 * wp) / H;
-      if (hi - lo < hR) { hR = Math.max(0.2, hi - lo); wp = Math.min(wp, (hR * H) / 0.84); }
-      yC = Math.max(lo + hR / 2, Math.min(hi - hR / 2, 0.62));
-    }
-    q.set(1 - mg / W - wp / W, 1 - mg / W, yC, (0.84 * wp) / H);
+  // a panel to the right of centre, its outer edge taller (nearer your eye) as if it were angled towards you
+  const spot = { k: '', t: 0, q: new THREE.Vector4() };
+  function panelQuad(q, dt) {
+    const W = VIEW.w || innerWidth, H = VIEW.h || innerHeight, wp = Math.min(0.4 * H, 0.42 * W), mg = Math.max(14, 0.03 * H);
+    if (!isTouch) { q.set(1 - mg / W - wp / W, 1 - mg / W, 0.6, (0.84 * wp) / H); return; }
+    const k = `${W}x${H}`, turned = k !== spot.k; spot.t -= dt;
+    if (turned || spot.t <= 0) { spot.k = k; spot.t = 0.4; findSpot(spot.q, W, H, mg); }
+    if (turned || q.x === q.y) q.copy(spot.q); else q.lerp(spot.q, damp(9, dt));
+  }
+  // on a touch screen: the biggest place that is clear of the buttons, the goal line, the inventory, the prompt and the dot
+  // you aim with. Best at the side, under the Haptic button; on a phone held sideways next to the round buttons
+  function findSpot(q, W, H, mg) {
+    const box = (e, px = 6) => { const r = e.getBoundingClientRect(); return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' ? { x: r.left - VIEW.x - px, r: r.right - VIEW.x + px, y: r.top - VIEW.y - px, b: r.bottom - VIEW.y + px } : null; };
+    const nav = box(navBtn, 0), set = (w, r, y) => { q.set((r - w) / W, r / W, 1 - (y + 0.42 * w) / H, (0.84 * w) / H); return true; };
+    if (!nav) { const w = Math.min(0.3 * H, 0.42 * W); set(w, W - mg, Math.max(mg, 0.38 * H - 0.42 * w)); return; }
+    const pr = $('prompt'), hid = pr.hidden; pr.hidden = false; const ask = box(pr), goalL = box($('objective')), round = ['jumpBtn', 'helmBtn'].map((id) => box($(id))).filter(Boolean); pr.hidden = hid;
+    const no = [box(navBtn), ask, goalL, box($('inv')), box($('detector')), ...['actBtn', 'sprintBtn', 'menuBtn'].map((id) => box($(id))), ...round, { x: W / 2 - 18, r: W / 2 + 18, y: H / 2 - 18, b: H / 2 + 18 }].filter(Boolean);
+    const top = Math.min(H, ...round.map((o) => o.y)), side = Math.min(nav.r, W - mg), big = Math.min(0.4 * H, 0.42 * side), least = Math.min(big, 120);
+    const fit = (w, r) => { const h = 0.84 * w; for (const y of [0.38 * H - h / 2, top - 14 - h, top - 1 - h, nav.b + 8, goalL ? goalL.b + 1 : nav.b, nav.y]) if (y >= nav.y && !no.some((o) => r - w < o.r && r > o.x && y < o.b && y + h > o.y)) return set(w, r, y); return false; };
+    for (let w = big; w >= least; w -= 2) if (fit(w, side)) return;
+    for (let w = big; w >= 60; w -= 2) for (const r of [nav.x - 8, round.length ? Math.min(...round.map((o) => o.x)) - 1 : side, side]) if (fit(w, r)) return;
   }
 
   // ---------------------------------------------------------------- the mode button (touch) and switching modes
@@ -16365,7 +16622,7 @@ const HAPTIC = (() => {
       if (mode >= 2 && route.n > 1) { vidT -= rdt; if (vidT <= 0) { vidT = isTouch ? 1 / 15 : 1 / 30; renderNav(); } }
     }
     arrowStep(rdt, mode === 3);
-    panelQuad(u.uNavQ.value);
+    panelQuad(u.uNavQ.value, rdt);
     u.uNav.value.set(vis, vidMix, mode >= 2 ? fly.fade : 0, renderer.toneMappingExposure);
   }
   const dbg = () => ({ mode, k, vidMix, arrowK, arrow: arrowG.visible, planning: !!plan, goal: { kind: goal.kind, label: goalLabel(), x: goal.p.x, y: goal.p.y, z: goal.p.z, inCave: goal.inCave },
@@ -16386,7 +16643,7 @@ function updateMissions(dt) {
   if (pilot.mode !== 'foot') { $('prompt').hidden = !(pilot.mode === 'ground' && P.speed < 0.8 && state === 'playing'); actBtn.hidden = !(isTouch && state === 'playing' && pilot.mode === 'ground' && P.speed < 0.8); if (pilot.mode === 'ground') { $('promptText').textContent = touchText('E · Leave the ship'); $('promptBar').style.width = '0%'; setAct('Leave ship'); } RIG.hide(); sprintBtn.hidden = true; helmBtn.hidden = true; if (!foot.inCave) flashlight.intensity = 0; }
   // left the strip far behind: never move the player, just put a fresh strip ahead in the direction they're flying
   // (a trip back to town is not that: the strip stays where it is)
-  if (state === 'playing' && SITE && pilot.mode === 'air' && world.mode === 'atmo' && !missionDone(SITE.m.id) && !(SITE.m.deliver && dustFull()) && !LIFE.homeward()) {
+  if (state === 'playing' && !TUT.on && SITE && pilot.mode === 'air' && world.mode === 'atmo' && !missionDone(SITE.m.id) && !(SITE.m.deliver && dustFull()) && !LIFE.homeward()) {
     const dz = SITE.z - P.pos.z, fz = -Math.cos(P.h);
     if (Math.abs(dz) > SITE.len * 0.5 + 1500 && dz * fz < 0) {
       moveSiteAhead(P.pos.z + (fz < 0 ? -2400 : 2400));
@@ -16405,7 +16662,7 @@ function objectiveText() {
       if (full) return 'Incubator full · fly to space and dock at any station';
       const dz = SITE.z - P.pos.z, dist = Math.abs(dz);
       if (dist > 320) return dz * -Math.cos(P.h) >= 0 ? `Fly to the beacon · ${fmtDist(dist)} ahead` : `The beacon is ${fmtDist(dist)} behind you · turn around`;
-      return 'Gear down (G), flaps (V), throttle back (Z) and land on the strip';
+      return isTouch ? 'Gear down, flaps, throttle back and land on the strip' : 'Gear down (G), flaps (V), throttle back (Z) and land on the strip';
     }
     if (full && pilot.mode === 'ground' && !needsRepair()) return 'Incubator full · take off and fly it to any station';
     if (pilot.mode === 'ground') return P.speed > 0.8 ? (pilot.brake ? 'Braking' : isTouch ? 'Rolling out · hold Brake to stop sooner' : 'Rolling out · hold C to brake') : needsRepair() ? (isTouch ? 'Tap Leave ship and weld the damage' : 'Leave the ship (E) and weld the damage') : isTouch ? 'Tap Leave ship to get out' : 'Leave the ship (E)';
@@ -17985,7 +18242,7 @@ function frame(now) {
   if (world.mode === 'atmo') { stepGen(Q(3, 3, 5, 6, 7) * (1 + Math.min(P.speed, 400) / 160)); manageChunks(); }
 
   if (state === 'title' || state === 'playing') {
-    const inp = state === 'title' ? autopilot() : readInput(dt);
+    const inp = state === 'title' ? autopilot() : TUT.steer(readInput(dt), dt);
     if (world.mode === 'space') {
       spaceFlight(dt, inp);
       if (state === 'playing') { run.elapsed += dt; spaceChecks(); }
@@ -18013,7 +18270,7 @@ function frame(now) {
   UW.frame(dt);
   updateDebris(dt);
   if (world.mode === 'atmo') { updateRipples(dt); COVER.update(dt); }
-  updateWeather(dt); updateBirds(); updateReentry(dt); updateMissions(dt); FAIL.update(dt);
+  updateWeather(dt); updateBirds(); updateReentry(dt); updateMissions(dt); TUT.tick(dt); FAIL.update(dt);
   if (world.mode === 'space') updateField(dt); else zoneNow = null;
   sparks.update(dt); smoke.update(dt);
   if (state !== 'station' && state !== 'ejecting' && state !== 'cutscene' && state !== 'egress' && state !== 'sleep') updateCamera(rdt);
@@ -21146,7 +21403,7 @@ const LIFE = (() => {
     if (town.visible !== on) town.visible = on;
     // once, a few seconds into your first flight from here: the town is still there. It waits until that is of some use, with you in the air and the town behind you
     if (filmed || state === 'title') { filmed = false; tell = 5.2; }
-    else if (tell > 0 && state === 'playing' && pilot.mode === 'air' && earth() && (tell -= dt) <= 0 && !store.get('sunfall-town-told', false)) {
+    else if (tell > 0 && !TUT.on && state === 'playing' && pilot.mode === 'air' && earth() && (tell -= dt) <= 0 && !store.get('sunfall-town-told', false)) {
       if (Math.cos(P.h) < 0.25 || P.pos.z > -700) tell = 1;
       else { const d = runD(); store.set('sunfall-town-told', true); showBanner('Look behind you', 'Sunfall Town', `${d < 1500 ? 'It’s still there' : `It’s ${howFar(d)} back, up on the canyon rim`}. Turn round any time and land on its runway`); }
     }
@@ -24934,9 +25191,12 @@ $('introChk').addEventListener('change', (e) => store.set('sunfall-intro', !!e.t
 $('introChk').addEventListener('click', (e) => e.stopPropagation());
 function playFromMenu() {
   if (state !== 'title') return;
+  if (TUT.first()) TUT.ask(); else takeOff();
+}
+function takeOff(film = introOn()) {
   SPOT.clear();   // a fresh flight: the old place is forgotten
   Sound.init(); if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume();
-  if (introOn()) CUT.play(); else startRun();
+  if (film) CUT.play(); else startRun();
 }
 $('resumeBtn').addEventListener('click', (e) => { e.stopPropagation(); SPOT.resume(); });
 // once you have seen the ending, the menu offers it again (in any mode)
