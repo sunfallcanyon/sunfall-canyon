@@ -2,7 +2,7 @@
 //   node tests/online.js            everything
 //   node tests/online.js DOOR       one part: SITE, DOOR, GAME, PAUSE, PANEL, LOOKS, DUO (the door and the panel on a folding phone) or DUOGAME (what comes on top of the game there)
 // It brings its own copy of the server (tests/backend.js) and of the site; the real ones are not touched. Pictures land in tests/out/online.
-const { chromium } = require('playwright'), { execFileSync } = require('child_process'), { start } = require('./backend.js');
+const { chromium } = require('playwright'), { execFileSync } = require('child_process'), { start } = require('./backend.js'), fonts = require('./fonts');
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out/online'); fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : (JSON.stringify(got) || '').slice(0, 400)); if (!ok) bad++; };
@@ -32,7 +32,7 @@ async function visitor(at, { w = 1000, h = 640, touch = false, store = {} } = {}
   const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), p = await c.newPage(), errors = []; p.setDefaultTimeout(20000);
   await c.addInitScript((s) => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, { 'sunfall-settings': '{"q":0}', 'sunfall-tutorial': 'true', ...store });
   p.on('pageerror', (e) => errors.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 200)); });
-  await p.route(/jsdelivr|fonts\./, (rt) => { const m = rt.request().url().match(/three@0\.160\.0\/(.*)$/); return rt.fulfill({ status: 200, contentType: m ? 'application/javascript' : 'text/css', headers: { 'access-control-allow-origin': '*' }, body: m ? fs.readFileSync(path.join(ROOT, 'node_modules/three', m[1])) : '' }); });
+  await p.route(/jsdelivr|fonts\./, async (rt) => { if (await fonts.serve(rt)) return; const m = rt.request().url().match(/three@0\.160\.0\/(.*)$/); return rt.fulfill({ status: 200, contentType: m ? 'application/javascript' : 'text/css', headers: { 'access-control-allow-origin': '*' }, body: m ? fs.readFileSync(path.join(ROOT, 'node_modules/three', m[1])) : '' }); });
   const until = (f, a, ms = +process.env.WAIT || 20000) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
   return { p, c, errors, until, go: (f = '') => p.goto(at + f, { timeout: 60000 }), sees: (t, ms) => until((t) => (document.body ? document.body.innerText : '').toLowerCase().includes(t.toLowerCase()), t, ms), shown: (s, ms) => until((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length > 0), s, ms), gone: (s, ms) => until((s) => [...document.querySelectorAll(s)].every((e) => !e.getClientRects().length), s, ms), shot: (n) => p.screenshot({ path: path.join(OUT, n + '.png') }), say: () => p.evaluate(() => document.body.innerText.slice(0, 400)) };
 }
@@ -60,7 +60,7 @@ async function duo(v) {
     const roll = inside && document.querySelector(inside); if (roll && roll.scrollHeight > roll.clientHeight + 1) { const was = roll.scrollTop; roll.scrollTop = 1e6; const end = Math.max(...[...roll.querySelectorAll('button, p, summary, b, label')].filter((e) => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true }) && e.textContent.trim()).map((e) => e.getBoundingClientRect().bottom)); if (end > H - sb + 1) out.push(`its last line stays ${Math.round(end - H + sb)} px too low`); roll.scrollTop = was; }
     return out;
   }, [S, inside]);
-  return async (name, { inside = '', prep } = {}) => { const bad = []; for (const d of DUO) { await pose(d); if (prep) await prep(); const f = await faults(d[2], inside); if (f.length) bad.push(`${d[0]}x${d[1]} ${d[2]}: ${f.slice(0, 3).join(' | ')}`); await v.p.screenshot({ path: path.join(OUT, `duo-${d[0]}x${d[1]}${d[2][3] ? 'l' : ''}-${name.replace(/\W+/g, '-')}.png`) }); } check(`on a folding phone: ${name}`, !bad.length, bad); };
+  return async (name, { inside = '', prep } = {}) => { const bad = []; if ((await fonts.ready(v.p)) < 6) bad.push('without the web fonts'); for (const d of DUO) { await pose(d); if (prep) await prep(); const f = await faults(d[2], inside); if (f.length) bad.push(`${d[0]}x${d[1]} ${d[2]}: ${f.slice(0, 3).join(' | ')}`); await v.p.screenshot({ path: path.join(OUT, `duo-${d[0]}x${d[1]}${d[2][3] ? 'l' : ''}-${name.replace(/\W+/g, '-')}.png`) }); } check(`on a folding phone: ${name}`, !bad.length, bad); };
 }
 const PARTS = {
   // ---------------------------------------------------------------- what is lying about on the site

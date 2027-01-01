@@ -30,6 +30,7 @@ module.exports = async (page, { gwait, part, SAFE, safe }) => {
 
   // what is wrong with a screen: cut off, under the camera or the home bar, one thing over another, or too small for a finger
   const faults = (S, inside = '') => ev(([[st, sr, sb, sl], inside]) => {
+    for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* one without an end */ }   // what slides in has arrived
     const W = innerWidth, H = innerHeight, out = [], items = [];
     const vis = (e) => { for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false; } return true; };
     const top = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).position === 'fixed') return x; return null; };
@@ -40,6 +41,8 @@ module.exports = async (page, { gwait, part, SAFE, safe }) => {
       if (push || e.matches('canvas, svg, img')) { if (e.parentElement.closest('svg')) continue; r = e.getBoundingClientRect(); }
       else { const t = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()); if (!t.length) continue; const g = document.createRange(); g.setStartBefore(t[0]); g.setEndAfter(t[t.length - 1]); r = g.getBoundingClientRect(); }
       if (r.width < 1 || r.height < 1) continue;
+      const own = [...e.childNodes]; if (push) { own.length = 0; const w = document.createTreeWalker(e, 4); while (w.nextNode()) own.push(w.currentNode); }
+      for (const n of own) if (n.nodeType === 3 && /^\s*[^\s-]{2,}\s*$/.test(n.textContent)) { const g = document.createRange(); g.selectNodeContents(n); if (new Set([...g.getClientRects()].map((q) => Math.round(q.top / 4))).size > 1) out.push(`a word broken in two: ${n.textContent.trim()}`); }
       const f = top(e), box = e.closest('.overlay, #settings, #admin'); items.push({ e, f, push, name: (e.id ? '#' + e.id : `${f && f.id ? '#' + f.id + ' ' : ''}${(e.textContent || e.tagName).trim().slice(0, 22)}`), x: r.left, y: r.top, r: r.right, b: r.bottom, roll: !!box && box.scrollHeight >= box.clientHeight });
     }
     for (const i of items) {
@@ -126,7 +129,7 @@ module.exports = async (page, { gwait, part, SAFE, safe }) => {
   const landed = async () => { await ev(() => { const t = window.__t, S = t.SITE, z = S.z + 40, x = t.pathX(z) + S.side * S.off; t.P.pos.set(x, S.padY + t.GEAR_H, z); t.P.h = t.pathHeading(z); t.P.p = 0; t.P.speed = 0; t.pilot.mode = 'ground'; t.pilot.gear = true; t.pilot.gearT = 1; t.pilot.throttle = 0; t.prevShipPos.copy(t.P.pos); }); await gwait(0.6); };
   if (part === 'FITS') {
     await fits('the menu'); await ev(() => window.__t.TUT && window.__t.TUT.ask()); await fits('the question'); await ev(() => { const e = document.getElementById('tutAsk'); if (e) e.hidden = true; document.getElementById('title').hidden = false; });
-    await press('#setBtn'); await page.waitForTimeout(400); await fits('the settings'); await ev(() => document.getElementById('setClose').click()); await ev(() => window.__t.openQuiz(true)); await fits('the graphics finder'); await ev(() => window.__t.closeQuiz());
+    await press('#setBtn'); await page.waitForTimeout(900); await fits('the settings'); await ev(() => document.getElementById('setClose').click()); await ev(() => window.__t.openQuiz(true)); await fits('the graphics finder'); await ev(() => window.__t.closeQuiz());
   }
   if (part === 'FITS2') {
     await start(); for (const n of [0, 2, 3]) { await leap(n); await gwait(0.4); await fits(['the tutorial: steer', '', 'the tutorial: boost', 'the tutorial: land'][n], still); }
