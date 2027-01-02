@@ -67,7 +67,7 @@
   .boost-lbl { display: flex; gap: 8px; align-items: center; font: 500 10px/1 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
   kbd { font: 700 9px/1 var(--f-mono); letter-spacing: 0.1em; border: 1px solid var(--faint); padding: 3px 5px; color: var(--ink); }
   #popups { position: fixed; left: var(--cx); top: 34%; width: 0; height: 0; }
-  .pop { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); white-space: nowrap; font: 700 clamp(15px, 2.2vw, 22px)/1 var(--f-display); letter-spacing: 0.02em; color: var(--gold); text-shadow: 0 0 18px rgba(255,150,40,0.55), 0 2px 6px rgba(0,0,0,0.4); animation: pop 1.25s ease-out forwards; }
+  .pop { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); width: max-content; max-width: calc(var(--sw) - 28px); text-align: center; text-wrap: balance; font: 700 clamp(15px, 2.2vw, 22px)/1.1 var(--f-display); letter-spacing: 0.02em; color: var(--gold); text-shadow: 0 0 18px rgba(255,150,40,0.55), 0 2px 6px rgba(0,0,0,0.4); animation: pop 1.25s ease-out forwards; }
   .pop.teal { color: var(--teal); text-shadow: 0 0 18px rgba(80,230,210,0.5), 0 2px 6px rgba(0,0,0,0.4); }
   .pop.dim { color: var(--dim); font-size: 13px; text-shadow: none; }
   #nav { position: fixed; inset: 0; pointer-events: none; }
@@ -4613,7 +4613,21 @@ function assignChunk(ch, k) {
 // ailerons sit on the outer trailing edge (x 3.0 → 4.6), hinged along it
 const AIL = { x: 3.8, z: 2.45 - (3.45 / 5) * 0.4, yaw: Math.atan2(0.4, 5.0), span: 1.6, chord: 0.34 };
 // paint scheme for the fuselage, drawn in its own object space (z runs nose −3.6 → tail 3.1)
-const LIVERY = { uBand: { value: new THREE.Color(1.0, 0.16, 0.04) }, uPin: { value: new THREE.Color(0.95, 0.5, 0.1) } };   // the line along her flanks, and the thin one over it (see PAINT)
+const LIVERY = { uHatch: { value: 0 }, uBand: { value: new THREE.Color(1.0, 0.16, 0.04) }, uPin: { value: new THREE.Color(0.95, 0.5, 0.1) } };   // the line along her flanks, and the thin one over it (see PAINT)
+// the cargo hatch on each flank (see HATCH). hh: how far outside its edge; uHatch: 1 or -1 leaves out what lies across it on that side, 2 or -2 all but that (its door)
+const HATCH_GLSL = /* glsl */`
+  float ha = atan(lp.y / 0.78, abs(lp.x)); vec2 hq = vec2(abs(lp.z + 1.39) - 0.33, abs(ha - 0.11) * 0.64 - 0.2536);
+  float hh = length(max(hq, 0.0)) + min(max(hq.x, hq.y), 0.0) - 0.06;
+  if (uHatch != 0.0 && (lp.x * uHatch > 0.0 && hh < 0.0) != (abs(uHatch) > 1.5)) discard;`;
+function hatchCut(m, u = LIVERY.uHatch) {   // for what is bolted onto the hull there
+  m.userData.cut = true; m.customProgramCacheKey = () => 'hatch-cut';
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uHatch = u;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLiv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLiv = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLiv; uniform float uHatch;').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 lp = vLiv;' + HATCH_GLSL + ' }');
+  };
+  return m;
+}
 const LIVERY_GLSL = /* glsl */`
 float livSeam = 0.0, livRadome = 0.0;
 {
@@ -4637,6 +4651,8 @@ float livSeam = 0.0, livRadome = 0.0;
                 max(1.0 - smoothstep(0.006, 0.006 + wz, abs(lp.z - 1.35)), 1.0 - smoothstep(0.006, 0.006 + wz, abs(lp.z - 2.55))));
   vec2 hd = abs(vec2(lp.z - 0.95, lp.y + 0.24)) - vec2(0.32, 0.11);
   livSeam = max(livSeam, step(0.3, lp.x) * (1.0 - smoothstep(0.006, 0.006 + max(wz, wy), abs(max(hd.x, hd.y)))));
+  ${HATCH_GLSL}
+  livSeam = max(livSeam, 1.0 - smoothstep(0.005, 0.005 + max(wz, wy), min(abs(hh), abs(length(vec2(lp.z + 1.88, (ha - 0.11) * 0.56)) - 0.066))));
   diffuseColor.rgb *= 1.0 - 0.55 * livSeam;
 }`;
 function liveryPatch(sh) {
@@ -4645,7 +4661,7 @@ function liveryPatch(sh) {
     .replace('#include <common>', '#include <common>\nvarying vec3 vLiv;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLiv = position;');
   sh.fragmentShader = sh.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vLiv; uniform vec3 uBand, uPin;')
+    .replace('#include <common>', '#include <common>\nvarying vec3 vLiv; uniform vec3 uBand, uPin; uniform float uHatch;')
     .replace('#include <color_fragment>', '#include <color_fragment>\n' + LIVERY_GLSL)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, livSeam);\nroughnessFactor = mix(roughnessFactor, 0.18, livRadome);');
 }
@@ -7446,10 +7462,12 @@ function resetPlayerAt(z) {
 }
 
 function popup(text, cls = '') {
-  const el = document.createElement('div'); el.className = 'pop ' + cls; el.textContent = text;
-  const host = $('popups');
-  el.style.top = `${host.childElementCount * 30}px`;
-  host.appendChild(el); setTimeout(() => el.remove(), 1300);
+  const el = document.createElement('div'), host = $('popups'), live = 1.3 * clamp(`${text}`.length / 30, 1, 2.6); el.className = 'pop ' + cls; el.textContent = text; el.style.animationDuration = `${live - 0.05}s`; host.appendChild(el);
+  // the first place, from the top down, where it covers neither one that is still there nor a box with something else in it
+  const at = host.getBoundingClientRect(), w = el.offsetWidth / 2, h = el.offsetHeight, full = [...host.children].filter((c) => c !== el).map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight]); let y = 0;
+  for (const id of ['banner', 'inv', 'prompt']) { const c = $(id).getBoundingClientRect(); if (c.width && c.left < at.left + w && c.right > at.left - w) full.push([c.top - at.top, c.bottom - at.top]); }
+  for (const [a, b] of full.sort((a, b) => a[0] - b[0])) if (a < y + h + 6 && b + 6 > y) y = b + 6;
+  el.style.top = `${y}px`; setTimeout(() => el.remove(), live * 1000);
 }
 
 function startRun() {
@@ -10187,7 +10205,7 @@ function buy(key, count = 1) {
   row.classList.remove('bought'); void row.offsetWidth; row.classList.add('bought'); setTimeout(() => row.classList.remove('bought'), 1050);
   const mk = u.max !== undefined ? lv + 1 : lv + 2;
   UPVIS.flash(key);
-  Sound.chime(Math.min(5 + n, 10)); popup(n > 1 ? `${u.name} +${n.toLocaleString()} levels · Mk ${mk.toLocaleString()}` : `${u.name} Mk ${mk.toLocaleString()} installed`, 'teal');
+  Sound.chime(Math.min(5 + n, 10)); HAB.owe('ship', key, `${u.name} Mk ${mk.toLocaleString()} installed`, n > 1 ? `${u.name} +${n.toLocaleString()} levels · Mk ${mk.toLocaleString()}` : `${u.name} Mk ${mk.toLocaleString()}`);
 }
 const inRegionSol = (id) => (LANE_BY[id] ? MS.ship >= 3 : id !== 'deep-yard' || MS.ship >= 2);
 function capNote(key) {
@@ -10254,7 +10272,7 @@ function buySuit(key, count = 1) {
   tweenNum($('suitWallet'), before, bank.points, 0.7); bump($('suitWallet'), 'spent');
   const r = suitRows.find((x) => x.key === key).row;
   r.classList.remove('bought'); void r.offsetWidth; r.classList.add('bought'); setTimeout(() => r.classList.remove('bought'), 1050);
-  Sound.chime(Math.min(5 + n, 10)); popup(`${u.name} level ${bank.suit[key]} fitted`, 'teal');
+  Sound.chime(Math.min(5 + n, 10)); HAB.owe('suit', key, `${u.name} level ${bank.suit[key]} fitted`, `${u.name} level ${bank.suit[key]}`);
 }
 function renderSuit() {
   $('suitWallet').textContent = fmtBig(bank.points);
@@ -10288,8 +10306,8 @@ function buyGear(key, count = 1) {
   const r = gearRows.find((x) => x.key === key).row;
   r.classList.remove('bought'); void r.offsetWidth; r.classList.add('bought'); setTimeout(() => r.classList.remove('bought'), 1050);
   Sound.chime(Math.min(5 + n, 10));
-  if (key === 'haptic') { HAPTIC.fitted(); popup(`Haptic Detector Mk ${bank.gear.haptic} fitted · ${NAV_MODES[bank.gear.haptic]}`, 'teal'); }
-  else popup(`${u.name} level ${bank.gear[key]} fitted`, 'teal');
+  if (key === 'haptic') { HAPTIC.fitted(); HAB.owe('gear', key, `Haptic Detector Mk ${bank.gear.haptic} fitted · ${NAV_MODES[bank.gear.haptic]}`, `Haptic Detector Mk ${bank.gear.haptic}`); }
+  else HAB.owe('gear', key, `${u.name} level ${bank.gear[key]} fitted`, `${u.name} level ${bank.gear[key]}`);
 }
 function renderGear() {
   $('gearWallet').textContent = fmtBig(bank.points);
@@ -10858,7 +10876,7 @@ const UPVIS = (() => {
   };
   const canvasTex = (w, h, draw, srgb = true) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
   // ---- materials, made once
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a945, metalness: 1, roughness: 0.26 });
+  const gold = hatchCut(new THREE.MeshStandardMaterial({ color: 0xd8a945, metalness: 1, roughness: 0.26 }));
   const copperMap = canvasTex(8, 64, (c, w, h) => { for (let y = 0; y < h; y++) { const k = y % 4 < 2 ? 0 : 1; c.fillStyle = k ? '#7a3c1c' : '#c47a45'; c.fillRect(0, y, w, 1); } });
   copperMap.repeat.set(1, 6);
   const copper = new THREE.MeshStandardMaterial({ color: 0xc8a08a, map: copperMap, metalness: 1, roughness: 0.42 });
@@ -10881,7 +10899,7 @@ const UPVIS = (() => {
       c.fillStyle = '#9aa1aa'; c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill();
     }
   });
-  const armorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: gunMap, metalness: 0.75, roughness: 0.48, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const armorMat = hatchCut(new THREE.MeshStandardMaterial({ color: 0xffffff, map: gunMap, metalness: 0.75, roughness: 0.48, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const tileMap = canvasTex(128, 128, (c, w, h) => {
     const r = mulberry32(5);
     c.fillStyle = '#4b4b4d'; c.fillRect(0, 0, w, h);
@@ -11226,7 +11244,7 @@ const UPVIS = (() => {
       }
     }
     if ((s = L('drones'))) {
-      const docked = pilot.mode !== 'air';
+      const docked = pilot.mode !== 'air' || HAB.on;
       for (const d of s.live) {
         const u = d.userData;
         d.visible = ship.intact;
@@ -11244,7 +11262,7 @@ const UPVIS = (() => {
   }
   // the shop marks an upgrade so its new hardware pops in where you can see it
   const flash = () => { checkT = 0; };
-  return { update, flash, S, tierOf };
+  return { update, flash, S, tierOf, surf };
 })();
 
 function animateAirframe(dt) {
@@ -13526,6 +13544,15 @@ function moonDust(rng, p) {
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.15), flagMat); flag.position.set(sx + 0.14, sy + 0.95, sz); flag.rotation.y = rng() * 6.28; flag.castShadow = true; g.add(flag);
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.4, 1.1) })); tip.position.set(sx + 0.03, sy + 1.06, sz); g.add(tip);
   g.userData.tick = (t) => { R.glint.uniforms.uT.value = t; };
+  for (const o of [pole, flag, tip]) o.userData.stake = o.position.y;
+  // scooped away by k (0 to 1), from round the spot (dx, dz) first
+  let base = null, last = 0;
+  g.userData.high = heap;
+  g.userData.dig = (k, dx, dz) => {
+    if (k === last) return; last = k;
+    base ??= [mound, rk, ao, glints].map((m) => { const a = m.geometry.attributes.position, n = a.count, y = new Float32Array(n), h = new Float32Array(n), b = new Float32Array(n); for (let i = 0; i < n; i++) { const x = a.getX(i), z = a.getZ(i); y[i] = a.getY(i); h[i] = heap(x, z); b[i] = Math.exp(-((x - dx) ** 2 + (z - dz) ** 2) / 0.16); } return { m, a, y, h, b }; });
+    for (const { m, a, y, h, b } of base) { for (let i = 0; i < y.length; i++) a.setY(i, y[i] - h[i] * Math.min(1, k * (0.84 + 1.5 * b[i]))); a.needsUpdate = true; if (m === mound) m.geometry.computeVertexNormals(); }
+  };
   return g;
 }
 // ---- the things you collect, modelled on the real stuff: impact glass, halite, battery cells, water ice,
@@ -13551,7 +13578,7 @@ const PROPS = (() => {
   const kit = (rng, p) => {
     const g = new THREE.Group();
     const ground = (x, z) => meshY(p.x + x, p.z + z) - p.y;
-    const blob = (x, z, r, a = 0.6) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), blobMat); m.rotation.x = -Math.PI / 2; m.position.set(x, ground(x, z) + 0.02, z); m.renderOrder = 2; if (a !== 0.6) { m.material = blobMat.clone(); m.material.opacity = a; } g.add(m); return m; };
+    const blob = (x, z, r, a = 0.6) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), blobMat); m.rotation.x = -Math.PI / 2; m.position.set(x, ground(x, z) + 0.02, z); m.renderOrder = 2; if (a !== 0.6) { m.material = blobMat.clone(); m.material.opacity = a; } m.userData.shade = true; g.add(m); return m; };
     const put = (geo, mat, x, z, lift = 0, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, ground(x, z) + lift, z); m.castShadow = shadow; m.receiveShadow = true; g.add(m); return m; };
     // a patch draped over the ground: a solid core and rings that fade out into the soil, so it has no hard edge.
     // f(t) wobbles the outline; rings are [radius fraction, opacity]; mat must have transparent and vertexColors on
@@ -13571,10 +13598,12 @@ const PROPS = (() => {
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.15, 4, 1), new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x401000 }));
       if (!airless) { const pa = flag.geometry.attributes.position; for (let k = 0; k < pa.count; k++) { const u = (pa.getX(k) + 0.13) / 0.26; pa.setY(k, pa.getY(k) - u * u * 0.07); pa.setZ(k, Math.sin(u * 3) * 0.02); } flag.geometry.computeVertexNormals(); }
       flag.position.set(x + 0.14, y + 0.95, z); flag.rotation.y = rng() * 6.28; flag.castShadow = true; g.add(flag);
+      for (const o of [pole, flag]) o.userData.stake = o.position.y;
       return flag;
     };
     return { g, ground, blob, put, stake, patch };
   };
+  const find = (...l) => { for (const o of l) o.userData.find = true; };   // what goes into your hand
   const B = {};
   // Mercury: sun-melted ground set into dark impact glass. A glassy glaze on the soil, and shards with conchoidal facets
   B['glass shards'] = (rng, p) => {
@@ -13589,7 +13618,7 @@ const PROPS = (() => {
       const a = rng() * 6.28, d = Math.sqrt(rng()) * 1.2, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 0.09 + rng() * 0.16;
       const m = K.put(lump(r, 0, 0.35, 1.3 + rng() * 0.6, 0.35 + rng() * 0.35, 0.8 + rng() * 0.4), glass, x, z, r * 0.12);
       m.rotation.set((rng() - 0.5) * 0.9, rng() * 6.28, (rng() - 0.5) * 0.9);
-      K.blob(x, z, r * 2.2, 0.45);
+      find(m, K.blob(x, z, r * 2.2, 0.45));
     }
     K.stake(1.8);
     return K.g;
@@ -13612,9 +13641,9 @@ const PROPS = (() => {
         if (s > 0.15) { const step = new THREE.BoxGeometry(s * 0.7, s * 0.12, s * 0.7); step.translate(0, s * 0.5, 0); cubes.push(step.rotateY(rot).rotateZ(tilt).translate(cx + ox, K.ground(cx + ox, cz + oz) + s * 0.38, cz + oz)); }   // a hopper step on top
         cubes.push(box.rotateY(rot + (rng() - 0.5) * 0.2).rotateZ(tilt).translate(cx + ox, K.ground(cx + ox, cz + oz) + s * 0.38, cz + oz));
       }
-      K.blob(cx, cz, 0.55, 0.35);
+      find(K.blob(cx, cz, 0.55, 0.35));
     }
-    const m = new THREE.Mesh(mergeGeometries(cubes), salt); m.castShadow = m.receiveShadow = true; K.g.add(m);
+    const m = new THREE.Mesh(mergeGeometries(cubes), salt); m.castShadow = m.receiveShadow = true; K.g.add(m); find(m);
     K.stake(1.9);
     return K.g;
   };
@@ -13639,14 +13668,14 @@ const PROPS = (() => {
       cg.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       cg.rotation.set(lying ? Math.PI / 2 : (rng() - 0.5) * 0.15, yaw, lying ? 0 : (rng() - 0.5) * 0.15, 'YXZ');
       cg.position.set(x, K.ground(x, z) + (lying ? r * 0.92 : h / 2 - 0.03), z);
-      K.g.add(cg); K.blob(x, z, 0.28, 0.5);
+      K.g.add(cg); find(cg, K.blob(x, z, 0.28, 0.5));
       cg.updateMatrix(); terms.push(new THREE.Vector3(0, h / 2 + 0.035, 0).applyMatrix4(cg.matrix));
     };
     cell(-0.18, 0.05, false, 0); cell(0.15, -0.12, false, 1.1); cell(0.05, 0.42, true, rng() * 6.28); cell(-0.55, -0.35, true, rng() * 6.28);
     // a jagged arc that jumps between two terminals now and then
     const N = 12, arcPos = new Float32Array(N * 3), arcG = new THREE.BufferGeometry(); arcG.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
     const arcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(2.4, 2.8, 4.5), transparent: true, opacity: 1, fog: false });
-    const arc = new THREE.Line(arcG, arcMat); arc.frustumCulled = false; K.g.add(arc);
+    const arc = new THREE.Line(arcG, arcMat); arc.frustumCulled = false; K.g.add(arc); find(arc);
     let next = 0, life = 0;
     K.g.userData.tick = (t) => {
       if (t > next) { next = t + 0.6 + Math.random() * 2.2; life = 0.12 + Math.random() * 0.12; arc.userData.t0 = t; const a = terms[0], b = terms[1 + Math.floor(Math.random() * 1.99)];
@@ -13671,9 +13700,9 @@ const PROPS = (() => {
       for (let k = 0; k < pa.count; k++) { const up = pa.getY(k) / r; const w = clamp(0.55 + up * 0.6, 0.4, 1); col.set([w * 0.92 + 0.08, w * 0.95 + 0.05, 1], k * 3); }   // frost on the tops
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
       geo.rotateY(rng() * 6.28); geo.translate(x, K.ground(x, z) + r * 0.35, z);
-      chunks.push(geo); K.blob(x, z, r * 1.9, 0.4);
+      chunks.push(geo); find(K.blob(x, z, r * 1.9, 0.4));
     }
-    const m = new THREE.Mesh(mergeGeometries(chunks), ice); m.castShadow = true; m.receiveShadow = true; K.g.add(m);
+    const m = new THREE.Mesh(mergeGeometries(chunks), ice); m.castShadow = true; m.receiveShadow = true; K.g.add(m); find(m);
     let acc = 0, last = 0;
     K.g.userData.tick = (t) => {
       const dt = Math.min(0.1, t - last); last = t; acc += dt * 3;
@@ -13700,7 +13729,7 @@ const PROPS = (() => {
       pr.rotateZ(lean); pr.rotateY(a); pr.translate(Math.cos(a) * d, K.ground(Math.cos(a) * d, Math.sin(a) * d) + 0.12, Math.sin(a) * d);
       prisms.push(pr);
     }
-    const q = new THREE.Mesh(mergeGeometries(prisms), quartz); q.castShadow = true; K.g.add(q);
+    const q = new THREE.Mesh(mergeGeometries(prisms), quartz); q.castShadow = true; K.g.add(q); find(q);
     K.g.userData.tick = (t, i) => { quartz.emissiveIntensity = 0.18 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + (i || 0)), 6); };
     K.stake(1.6);
     return K.g;
@@ -13723,10 +13752,10 @@ const PROPS = (() => {
     const n = 3 + Math.floor(rng() * 3);
     for (let i = 0; i < n; i++) {
       const r = 0.05 + rng() * 0.04, a = rng() * 6.28, d = rng() * 0.16;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), pearl); m.position.set(Math.cos(a) * d, -0.125 + r * 0.95 + d * 0.15, Math.sin(a) * d * 0.8); m.castShadow = true; shell.add(m);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), pearl); m.position.set(Math.cos(a) * d, -0.125 + r * 0.95 + d * 0.15, Math.sin(a) * d * 0.8); m.castShadow = true; shell.add(m); find(m);
     }
     // a couple of loose ones that rolled out
-    for (let i = 0; i < 2; i++) { const a = rng() * 6.28, d = 0.6 + rng() * 0.4, r = 0.045 + rng() * 0.03, x = Math.cos(a) * d, z = Math.sin(a) * d; K.put(new THREE.SphereGeometry(r, 20, 14), pearl, x, z, r * 0.8); K.blob(x, z, r * 2.5, 0.5); }
+    for (let i = 0; i < 2; i++) { const a = rng() * 6.28, d = 0.6 + rng() * 0.4, r = 0.045 + rng() * 0.03, x = Math.cos(a) * d, z = Math.sin(a) * d; find(K.put(new THREE.SphereGeometry(r, 20, 14), pearl, x, z, r * 0.8), K.blob(x, z, r * 2.5, 0.5)); }
     K.blob(0, 0, 0.85, 0.5);
     K.stake(1.5);
     return K.g;
@@ -14671,7 +14700,7 @@ const RIG = (() => {
 
     // talking to somebody, the tools go down out of the way; waving, the torch goes right down and that hand comes up empty
     S.waveT = Math.max(0, S.waveT - dt); S.wave = carry ? 0 : smoothstep(0, 0.32, S.waveT) * (1 - smoothstep(WAVE - 0.3, WAVE, S.waveT)); S.talk += ((CAST.talking ? 1 : 0) - S.talk) * damp(7, dt);
-    S.use += ((USE.full ? 1 : 0) - S.use) * damp(8, dt); const off = S.use > 0.95;   // sitting, or with your hands on something, you have put them away altogether
+    S.use += ((USE.full || CARGO.full ? 1 : 0) - S.use) * damp(8, dt); const off = S.use > 0.95;   // sitting, or with your hands on something, you have put them away altogether
     const low = Math.max(0.45 * S.wave, 0.4 * S.talk, 0.75 * S.use);
     // flashlight in the left hand, aimed where you look; it drops and swings when you sprint
     flash.visible = !carry && !off;
@@ -14696,7 +14725,7 @@ const RIG = (() => {
     if (!carry && !off) { flash.updateMatrixWorld(); lensP = flash.localToWorld(t3.set(0, 0, -0.105)); dir = t4.copy(FW).applyQuaternion(flash.quaternion); }
     else { lensP = toWorld(t1.set(-0.13, -0.09, -0.12), t3); dir = t4.set(0, 0.03, -1).normalize().applyQuaternion(vq); }   // clipped to your shoulder, shining over the load
     flashlight.position.copy(lensP); flashlight.target.position.copy(lensP).addScaledVector(dir, 12); flashlight.target.updateMatrixWorld();
-    flashlight.intensity = on ? (cave ? 30 : 6) * suitV('lamp') * (1 - 0.8 * S.use) : 0; flashlight.distance = 60 * Math.sqrt(suitV('lamp'));
+    flashlight.intensity = on ? (cave ? 30 : 6) * suitV('lamp') * (1 - (CARGO.on && !cave ? 0.97 : 0.8) * S.use) : 0; flashlight.distance = 60 * Math.sqrt(suitV('lamp'));
     lensMat.emissive.setRGB(on ? 3 : 0, on ? 2.8 : 0, on ? 2.4 : 0);
     glow.visible = beam.visible = on && !carry;
     beamMat.uniforms.uI.value = cave ? 0.05 : 0.01;
@@ -14778,6 +14807,7 @@ const RIG = (() => {
       place(carryR, t2.set(0.33 + bx * 0.5, -0.39 + by, -0.6));
       // and the forearms turn back from the load toward your elbows instead of hanging straight down from it
       if (kb > 0) { bendTo(carryL, -1, kb); bendTo(carryR, 1, kb); }
+      CARGO.load(heldItem, carryL, carryR);
     }
     waveH.visible = S.wave > 0.01;
     if (waveH.visible) {   // from the elbow, side to side
@@ -14786,7 +14816,7 @@ const RIG = (() => {
       eu.set(-0.12, 0.2, a); waveH.quaternion.copy(vq).multiply(qa.setFromEuler(eu)).multiply(qOpen);
     }
     for (const h of OUT) h.g.visible = false;
-    USE.hands(reach, dt);
+    USE.hands(reach, dt); CARGO.hands(reach, dt);
     arms();
   }
   // ---- your own hands out in the world, where things are: on your knees as you sit, round a handle, flat on a bell. Each
@@ -14804,7 +14834,7 @@ const RIG = (() => {
     root.add(g); OUT.push((h = { sd, kind, g })); return h;
   }
   // sd: 1 your right hand, -1 your left; p, q: where it is and how it is turned; k: how far it has come up from out of view
-  function reach(sd, kind, p, q, k = 1) { if (k <= 0.01) return; const { g } = outHand(sd, kind); g.visible = true; g.position.copy(p); g.position.y -= 0.45 * (1 - k); g.quaternion.copy(q); }
+  function reach(sd, kind, p, q, k = 1, bar = false) { if (k <= 0.01) return; const { g } = outHand(sd, kind); g.visible = true; g.position.copy(p); g.position.y -= 0.45 * (1 - k); g.quaternion.copy(q); if (bar) bendTo(g, sd, 1, true); }
   // a tool held by your arm rather than by the view: its glove's elbow where your upper arm hangs, forward and down from
   // the shoulder, the tool turned as it is in view (qBody); blended in by k
   function holdAt(G, hand, sd, qBody, k) {
@@ -14817,7 +14847,7 @@ const RIG = (() => {
   }
   // a hand that has to stay where it is (round a load): turn it about its grip so its forearm points at where the elbow
   // falls, given your shoulder and the lengths of your upper arm and forearm, bent down, out and back (blended in by k)
-  function bendTo(G, sd, k) {
+  function bendTo(G, sd, k, bar) {
     const gl = G.userData.gl, e = gl && gl.m.geometry.userData.elbow; if (!e || !gl.piece || k <= 0) return;
     G.updateMatrixWorld(true);
     const H = G.position, E0 = gl.m.localToWorld(_hb.copy(e)).sub(H), lf = E0.length(), lu = gl.piece.geometry.userData.len;
@@ -14827,6 +14857,7 @@ const RIG = (() => {
     const yw = FPBODY.yaw, cy = Math.cos(yw), sy = Math.sin(yw);
     const pole = t3.set(cy * sd * 0.5 + sy * 0.3, -1, -sy * sd * 0.5 + cy * 0.3); pole.addScaledVector(n, -pole.dot(n)).normalize();
     const want = t4.copy(n).multiplyScalar(a).addScaledVector(pole, h).normalize();
+    if (bar) { const z = pole.set(0, 0, 1).applyQuaternion(G.quaternion); E0.addScaledVector(z, -E0.dot(z)); want.addScaledVector(z, -want.dot(z)); G.quaternion.premultiply(qK.setFromAxisAngle(z, Math.atan2(_hs.crossVectors(E0, want).dot(z), E0.dot(want)))); return; }
     qK.setFromUnitVectors(E0.divideScalar(lf || 1), want); qK0.identity().slerp(qK, k);
     G.quaternion.premultiply(qK0);
   }
@@ -14857,7 +14888,7 @@ const RIG = (() => {
       pc.scale.set(1, clamp(L / u.len, 0.6, 2.6), 1);
     }
   }
-  function hide() { root.visible = false; heldItem.visible = false; S.init = false; S.insp = 0; S.waveT = S.wave = S.talk = S.use = 0; FPBODY.hide(); for (const gl of gloves) if (gl.piece) gl.piece.visible = false; }
+  function hide() { root.visible = false; heldItem.visible = false; for (const h of OUT) h.g.visible = false; S.init = false; S.insp = 0; S.waveT = S.wave = S.talk = S.use = 0; FPBODY.hide(); for (const gl of gloves) if (gl.piece) gl.piece.visible = false; }
   function blip() { S.blip = 1; }
   // rebuild the gloves with other hold settings (k: which glove, or all)
   function regloves(o, k) { gloves.forEach((gl, i) => { if (k != null && k !== i) return; Object.assign(gl.o, o); gl.m.geometry.dispose(); gl.m.geometry = ASTRO.glove(gl.o); }); }
@@ -15084,7 +15115,7 @@ function getOut() {
   Sound.thud(0.2);
 }
 function board() {
-  pilot.mode = 'ground'; P.speed = 0; promptNow = null;
+  pilot.mode = 'ground'; P.speed = 0; promptNow = null; CARGO.aboard();
   document.body.classList.remove('on-foot');
   RIG.hide(); flashlight.intensity = 0; foot.sprintOn = false; sprintBtn.classList.remove('on'); sprintBtn.hidden = true; jumpBtn.hidden = true; jetEl.hidden = true; helmBtn.hidden = true;
   setHelmet(true, true); foot.peerOn = false; foot.peerK = 0; water.material.uniforms.uCalm.value.w = 0;   // it goes back on before you climb in
@@ -15098,13 +15129,15 @@ function board() {
   popup('Throttle up to take off', 'dim');
 }
 const progressOf = (m) => (m.deliver ? MS.dust : (MS.got[m.id] || []).length);
-function completeMission(m) {
-  if (missionDone(m.id)) return;
+function completeMission(m, hush = false) {   // hush: what you are to be told comes back, to be called when the time is right
+  if (missionDone(m.id)) return null;
   MS.done.push(m.id); saveMS(); DEV.fire('mission');
   run.score += m.reward; scoreSeen += m.reward; bank.points += m.reward * ampMul(); saveBank();
+  const tell = () => { missionTold(m); }; if (state === 'station') renderShop(); if (hush) return tell; tell(); return null;
+}
+function missionTold(m) {
   showBanner(`Mission complete · +${fmtBig(m.reward * ampMul())}`, m.title, `Unlocked: ${m.unlock}`);
   Sound.chime(4); Sound.chime(7); Sound.chime(10);
-  if (state === 'station') renderShop();
   const next = recommended(), go = dustFull() ? 'any station · deliver the moon dust' : next && worldName(next.world);
   if (go) setTimeout(() => popup(`Recommended: ${go}`, 'teal'), 2600);
   if (m.id === 'proxb') setTimeout(() => showBanner('Hyperdrive online', 'Press H in space', 'Jump to other stars in the Milky Way, then on to other galaxies'), 4200);
@@ -15120,7 +15153,7 @@ const jetPuff = (o) => { for (let i = 0; i < 2; i++) sparks.emit(o.pos.x + Math.
 function footUpdate(dt) {
   const f = foot, m = SITE && SITE.m;
   USE.step(dt);
-  const ctl = !detUI.open && !USE.busy;   // with the detector raised to choose a mode you stand still, and the arrow keys move along its screen; and so you do while you sit, or have your hands on something
+  const ctl = !detUI.open && !USE.busy && !CARGO.busy;   // with the detector raised to choose a mode you stand still, and the arrow keys move along its screen; and so you do while you sit, or have your hands on something
   if (ctl && isTouch && stick.id !== null) f.yaw -= vc.x * 2.4 * dt;
   let mx = 0, mz = 0;
   if (ctl) {
@@ -15482,7 +15515,7 @@ function updatePrompt(dt) {
       popup(spot.d.part ? 'Part fabricated' : 'Hull welded', 'teal'); Sound.chime(5);
       if (!needsRepair()) finishRepairs();
     } };
-    else if (f.carrying && shipD < 6) p = { key: 'install', text: `Hold E · ${m.verb.toLowerCase()} the ${m.item}`, btn: m.verb, hold: 3, act: () => { f.carrying = null; heldItem.clear(); completeMission(m); } };
+    else if (f.carrying && shipD < 6) p = { key: 'install', text: `Hold E · ${m.verb.toLowerCase()} the ${m.item}`, btn: m.verb, hold: 3, act: () => { CARGO.finish(); f.carrying = null; heldItem.clear(); completeMission(m); } };
     else if (shipD < 6 && !needsRepair() && (f.grounded || f.swim)) p = { key: 'board', text: 'E · Enter the ship', btn: 'Enter ship', hold: 0, act: () => EGR.in() };
     else if (shipD < 6 && needsRepair()) p = { key: 'nb', text: 'Weld the damage before you can fly', btn: 'Weld first', hold: 0, act: () => {} };
     if (!p || p.key === 'board' || p.key === 'nb') { const tk = CAST.prompt(); p = USE.prompt(tk) || tk || p; }   // something to use, or somebody you are looking at, comes before the glider's door
@@ -15494,7 +15527,7 @@ function updatePrompt(dt) {
   } else {
     const cv = site.cave;
     if (!cv.taken && f.pos.distanceTo(cv.itemPos) < 2.8) p = { key: 'take', text: `E · Pick up the ${m.item}`, btn: 'Pick up', hold: 0, act: () => {
-      cv.taken = true; cv.item.parent.remove(cv.item); heldItem.clear(); heldItem.add(cv.item); RIG.vm(cv.item);
+      cv.taken = true; CARGO.take(cv.item); cv.item.parent.remove(cv.item); heldItem.clear(); heldItem.add(cv.item); RIG.vm(cv.item);
       if (cv.item.userData.tick) cv.item.userData.dim = 0.4;   // held at arm's length the glow would glare
       else cv.item.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.32); } });
       cv.item.position.set(0, 0, 0); cv.item.rotation.set(0, 0, 0); cv.item.scale.setScalar(0.55);
@@ -15512,7 +15545,7 @@ function updatePrompt(dt) {
       if (f.hold >= p.hold) { f.hold = 0; f.holdKey = ''; p.act(); }
     } else if (holding) { f.holdKey = p.key; f.hold = 0; } else { f.hold = 0; f.holdKey = p.key; }
   } else f.hold = 0;
-  promptNow = p;
+  promptNow = p; CARGO.hold(p, p && p.hold ? f.hold / p.hold : 0);
   const el = $('prompt');
   el.hidden = !p || !!p.mute || detUI.open || CAST.talking || AFTER.asking || !!PLAY.kind; actBtn.hidden = !(p && isTouch) || detUI.open || CAST.talking || AFTER.asking || !!PLAY.kind;   // the prompt would sit right over the raised detector's screen
   if (p) { $('promptText').textContent = touchText(p.text); $('promptBar').style.width = p.hold ? `${clamp(f.hold / p.hold, 0, 1) * 100}%` : '0%'; setAct(p.btn || 'Use', p.hold, p.hold && f.holdKey === p.key ? f.hold / p.hold : 0, p.key === 'nb'); }
@@ -15520,14 +15553,15 @@ function updatePrompt(dt) {
 function collectPrompt(m, it) {
   const verb = m.type === 'detect' ? 'dig up' : m.item === 'moon dust' ? 'scoop' : 'collect';
   const label = m.item === 'moon dust' ? `${it.amt.toFixed(2)} t of moon dust` : m.type === 'detect' ? `what the detector found` : m.item.replace(/s$/, '');
-  return { key: `c${it.i}`, text: `Hold E · ${verb} ${label}`, btn: verb[0].toUpperCase() + verb.slice(1), hold: (m.type === 'detect' ? 2.4 : 1.4) * gearV('dig'), act: () => {
+  return { key: `c${it.i}`, m, it, text: `Hold E · ${verb} ${label}`, btn: verb[0].toUpperCase() + verb.slice(1), hold: (m.type === 'detect' ? 2.4 : 1.4) * gearV('dig'), act: () => {
     it.done = true;
     (MS.got[m.id] = MS.got[m.id] || []).push(it.i);
     if (m.deliver) MS.dust = Math.min(DUST_NEED + 2, MS.dust + it.amt);
     saveMS();
-    if (it.obj) { it.obj.parent.remove(it.obj); }
-    if (m.type === 'detect') { siteGroup.add(PROPS.pit(it.p)); const fl = TH.flat || [0.5, 0.45, 0.4]; for (let i = 0; i < 26; i++) smoke.emit(it.p.x + rnd(0.5), it.p.y + 0.2, it.p.z + rnd(0.5), rnd(2.2), 2 + Math.random() * 2.5, rnd(2.2), fl[0] * 0.5, fl[1] * 0.46, fl[2] * 0.42, 0.7, 0.08 + Math.random() * 0.1, 0.9 + Math.random() * 0.4, 9.8, 0, 0.2); }
-    if (m.item === 'moon dust') for (let i = 0; i < 46; i++) smoke.emit(it.p.x + rnd(1.2), it.p.y + 0.25, it.p.z + rnd(1.2), rnd(2.4), 1.5 + Math.random() * 2.5, rnd(2.4), 0.5, 0.49, 0.47, 0.5, 0.18 + Math.random() * 0.25, 1.1 + Math.random() * 0.5, 4.5, 0, 0.2);
+    const by = CARGO.got(m, it);   // (you see it go; with nobody looking it is just gone)
+    if (!by && it.obj) it.obj.parent.remove(it.obj);
+    if (by) { /* nothing more to show */ } else if (m.type === 'detect') { siteGroup.add(PROPS.pit(it.p)); const fl = TH.flat || [0.5, 0.45, 0.4]; for (let i = 0; i < 26; i++) smoke.emit(it.p.x + rnd(0.5), it.p.y + 0.2, it.p.z + rnd(0.5), rnd(2.2), 2 + Math.random() * 2.5, rnd(2.2), fl[0] * 0.5, fl[1] * 0.46, fl[2] * 0.42, 0.7, 0.08 + Math.random() * 0.1, 0.9 + Math.random() * 0.4, 9.8, 0, 0.2); }
+    if (by) { /* nor here */ } else if (m.item === 'moon dust') for (let i = 0; i < 46; i++) smoke.emit(it.p.x + rnd(1.2), it.p.y + 0.25, it.p.z + rnd(1.2), rnd(2.4), 1.5 + Math.random() * 2.5, rnd(2.4), 0.5, 0.49, 0.47, 0.5, 0.18 + Math.random() * 0.25, 1.1 + Math.random() * 0.5, 4.5, 0, 0.2);
     else for (let i = 0; i < 30; i++) smoke.emit(it.p.x + rnd(1), it.p.y + 0.3, it.p.z + rnd(1), rnd(2), 1 + Math.random() * 2, rnd(2), 0.6, 0.58, 0.55, 0.3, 1 + Math.random(), 1, 0, 1, 1.5);
     const have = progressOf(m);
     popup(m.deliver ? `Incubator ${MS.dust.toFixed(2)} / ${DUST_NEED.toFixed(2)} t` : `${m.item}: ${have} / ${m.need}`, 'teal'); Sound.chime(Math.min(10, 3 + Math.floor(have)));
@@ -15650,7 +15684,7 @@ const FPBODY = (() => {
     root.visible = true;
     if (!S.init) { S.yaw = f.yaw; S.init = true; }
     // the body turns after the view, never more than about 35 degrees behind it
-    const sit = USE.body;
+    const sit = USE.body || CARGO.body;
     S.yaw += wrapA(f.yaw - S.yaw) * (1 - Math.exp(-dt * (f.mv > 0.2 || (sit && sit.k < 1) ? 10 : 4)));
     const lag = wrapA(f.yaw - S.yaw); if (Math.abs(lag) > 0.6) S.yaw = f.yaw - Math.sign(lag) * 0.6;
     // sitting, it is your chest that turns after the view: your hips stay on the seat, coming round only a little way when you look far to one side
@@ -15783,7 +15817,7 @@ const CHAT = (() => {
 function footCamera(dt) {
   const nearest = SCOPE.near ? 1 : 0.05; if (camera.near !== nearest) { camera.near = nearest; camera.updateProjectionMatrix(); }
   camera.up.set(0, 1, 0);
-  camera.position.copy(foot.pos); USE.view(camera.position, dt);
+  camera.position.copy(foot.pos); USE.view(camera.position, dt); CARGO.view(camera.position, dt);
   // head bob with each step, bigger when you sprint, and a wider view at a run
   const f = foot, bob = f.mv * (1 + 0.9 * f.sp);
   if (f.lift) { f.lift *= Math.exp(-dt * 11); if (f.lift > -0.004) f.lift = 0; camera.position.y += f.lift; }
@@ -16218,8 +16252,26 @@ const HAPTIC = (() => {
   }
   const distText = () => { const m = remaining(); return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`; };
   function rrect(x, y, w, h, r) { g2.beginPath(); if (g2.roundRect) g2.roundRect(x, y, w, h, r); else g2.rect(x, y, w, h); }
+  // the ship from above: a little plane in a colour of her own, pointing the way she points (size 1: about 31 long and 29 across)
+  const PLANE = new Path2D('M0-15C2.2-13.5 2.8-10 2.8-6L14.5 4.5V8L2.8 4.2 2.2 10.5 6.2 13.6V16L0 14.2-6.2 16V13.6L-2.2 10.5-2.8 4.2-14.5 8V4.5L-2.8-6C-2.8-10-2.2-13.5 0-15Z');
+  function plane(x, y, size = 1, alpha = 1) {
+    const fx = Math.sin(P.h), fz = -Math.cos(P.h);
+    g2.save(); g2.translate(x, y); g2.rotate(Math.atan2(fx * ms + fz * mc, fx * mc - fz * ms) + Math.PI / 2); g2.scale(size, size); g2.globalAlpha = alpha;
+    g2.lineJoin = 'round'; g2.strokeStyle = '#1a0d16'; g2.lineWidth = 4; g2.stroke(PLANE); g2.fillStyle = '#ff7d66'; g2.fill(PLANE);
+    g2.restore();
+  }
+  // where the line from you to a point off the map leaves it, pad in from the edge, and which way it runs
+  function edgeTo(x, y, pad) {
+    const dx = x - PXc, dy = y - PYc, kx = dx > 0 ? (CW - pad - PXc) / dx : dx < 0 ? (pad - PXc) / dx : Infinity, ky = dy > 0 ? (MB - pad - PYc) / dy : dy < 0 ? (MT + pad - PYc) / dy : Infinity, k = Math.min(kx, ky);
+    return [PXc + dx * k, PYc + dy * k, Math.atan2(dy, dx)];
+  }
   function marker(x, y, kind, t) {
     const pulse = (t * 1.2) % 1;
+    if (kind === 'ship') {   // where you are going is the ship herself: rings round her, and nothing over her
+      g2.lineWidth = 2.5; g2.strokeStyle = '#ffc45a'; g2.beginPath(); g2.arc(x, y, 21, 0, Math.PI * 2); g2.stroke();
+      g2.strokeStyle = `rgba(255,196,90,${(1 - pulse).toFixed(3)})`; g2.beginPath(); g2.arc(x, y, 21 + 13 * pulse, 0, Math.PI * 2); g2.stroke();
+      plane(x, y); return;
+    }
     g2.strokeStyle = `rgba(255,196,90,${(1 - pulse).toFixed(3)})`; g2.lineWidth = 2;
     g2.beginPath(); g2.arc(x, y, 6 + 14 * pulse, 0, Math.PI * 2); g2.stroke();
     g2.fillStyle = '#ffc45a'; g2.strokeStyle = '#1a0d16'; g2.lineWidth = 2;
@@ -16262,12 +16314,8 @@ const HAPTIC = (() => {
         for (const it of m.type === 'collect' ? site.nodes : site.buried) { if (it.done || it === goal.it) continue; g2.beginPath(); g2.arc(mX(it.p.x, it.p.z), mY(it.p.x, it.p.z), 3, 0, Math.PI * 2); g2.fill(); }
       }
       const sx = mX(P.pos.x, P.pos.z), sy = mY(P.pos.x, P.pos.z);
-      if (sx > -20 && sx < CW + 20 && sy > MT - 20 && sy < MB + 20) {
-        const fx = Math.sin(P.h), fz = -Math.cos(P.h), a = Math.atan2(fx * ms + fz * mc, fx * mc - fz * ms);
-        g2.save(); g2.translate(sx, sy); g2.rotate(a + Math.PI / 2);
-        g2.fillStyle = '#fff3e6'; g2.strokeStyle = '#1a0d16'; g2.lineWidth = 1.5;
-        g2.beginPath(); g2.moveTo(0, -9); g2.lineTo(8, 6); g2.lineTo(0, 3); g2.lineTo(-8, 6); g2.closePath(); g2.fill(); g2.stroke();
-        g2.restore();
+      if (goal.kind !== 'ship') {   // (as the goal she is drawn with its marker, over the way there)
+        if (sx > 8 && sx < CW - 8 && sy > MT + 8 && sy < MB - 8) plane(sx, sy); else { const [x, y] = edgeTo(sx, sy, 17); plane(x, y, 0.72, 0.8); }   // off the map: small, at the edge, on the side she is on
       }
     }
     // the way: a glow, then a bright dashed line running on towards the goal
@@ -16284,8 +16332,8 @@ const HAPTIC = (() => {
       const gx = mX(goal.p.x, goal.p.z), gy = mY(goal.p.x, goal.p.z), pad = 14;
       if (gx > pad && gx < CW - pad && gy > MT + pad && gy < MB - pad) marker(gx, gy, goal.kind, t);
       else {
-        const dx = gx - PXc, dy = gy - PYc, kx = dx > 0 ? (CW - pad - PXc) / dx : dx < 0 ? (pad - PXc) / dx : Infinity, ky = dy > 0 ? (MB - pad - PYc) / dy : dy < 0 ? (MT + pad - PYc) / dy : Infinity;
-        const kk = Math.min(kx, ky), ex = PXc + dx * kk, ey = PYc + dy * kk, a = Math.atan2(dy, dx);
+        const [ex, ey, a] = edgeTo(gx, gy, pad);
+        if (goal.kind === 'ship') plane(ex - Math.cos(a) * 25, ey - Math.sin(a) * 25, 0.85);
         g2.save(); g2.translate(ex, ey); g2.rotate(a);
         g2.fillStyle = '#ffc45a'; g2.strokeStyle = '#1a0d16'; g2.lineWidth = 2;
         g2.beginPath(); g2.moveTo(9, 0); g2.lineTo(-6, -7); g2.lineTo(-3, 0); g2.lineTo(-6, 7); g2.closePath(); g2.fill(); g2.stroke();
@@ -16714,8 +16762,7 @@ function updateMissionHud() {
 function deliverAtStation() {
   if (dustFull()) {
     MS.dust = 0; saveMS();
-    completeMission(MISSION_BY.moon);
-    popup('3.5 t of moon dust delivered · Hull plating unlocked for good', 'teal');
+    const tell = completeMission(MISSION_BY.moon, true); HAB.owe('dust', '', () => { popup('3.5 t of moon dust delivered', 'teal'); if (tell) setTimeout(tell, 1500); });   // (the card after it says what that unlocks)
   }
 }
 function resetPilot() {
@@ -18283,7 +18330,7 @@ function frame(now) {
   UW.post(rdt);
   updateLight();
   STEPS.update(dt);
-  LIFE.frame(dt); LIVE.frame(dt); USE.frame(dt); PLAY.frame(dt); SHOW.frame(dt); FAVOR.frame(dt);
+  LIFE.frame(dt); LIVE.frame(dt); USE.frame(dt); CARGO.frame(dt); PLAY.frame(dt); SHOW.frame(dt); FAVOR.frame(dt);
   dust.uniforms.uCam.value.copy(camera.position); dust.uniforms.uTime.value = time;
   dust.visible = world.mode === 'atmo' || P.speed < 2500;
   finalPass.uniforms.uTime.value = time;
@@ -24335,6 +24382,370 @@ const USE = (() => {
     get cans() { return range() ? RANGE.th.cans.map((c) => ({ down: c.s !== 'up', still: c.s === 'up' || c.s === 'lie', at: outOf(RANGE.th.b, c.p.x, c.p.z, c.p.y, new V3()) })) : null; }, get full() { return !!on || !!carry; }, get seats() { return seats(); }, get things() { return things().map(ready); }, get water() { return flow; }, get held() { return carry ? carry.kind : shown[0] || ''; }, get turned() { return Object.fromEntries(things().filter((h) => ready(h).angle).map((h) => [h.id, h.angle(h)])); }, leave: () => rise() };
 })();
 
+// ============================================================ the cargo hatch, one on each flank under the canopy. Its door folds down into a tray with rails; behind
+// it is a bay lit amber (teal once all is locked), with a clamp at either end, and beside it a handle to turn. Nothing of it is there while it is shut
+const HATCH = (() => {
+  const V3 = THREE.Vector3, PI = Math.PI, Z = -1.39, A = 0.11, HZ = 0.39, HV = 0.3136, W = 0.64, { surf } = UPVIS;
+  const std = (color, roughness, metalness, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o }), two = { side: THREE.DoubleSide };
+  const put = (g, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; }, box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+  // round the opening, d outside its edge: points along and up from its middle, in metres; `on` puts them on the hull, off metres out from it
+  const ring = (d) => { const a = HZ + d, b = HV + d, r = Math.max(0.004, 0.06 + d), s = new THREE.Shape(); s.moveTo(r - a, -b); s.absarc(a - r, r - b, r, -PI / 2, 0); s.absarc(a - r, b - r, r, 0, PI / 2); s.absarc(r - a, b - r, r, PI / 2, PI); s.absarc(r - a, r - b, r, PI, PI * 1.5); s.closePath(); return s.getSpacedPoints(60); };
+  const on = (x, y, off = 0) => surf(Z + x, A + y / W, off), row = (d, off) => ring(d).map((p) => on(p.x, p.y, off));
+  function loft(g, rows, m, shade) {
+    const n = rows[0].length, pos = [], col = [], ix = []; rows.forEach((r, i) => r.forEach((p, q) => { pos.push(p.x, p.y, p.z); if (shade) { const s = shade(i, p); col.push(s, s, s); } if (i && q) { const a = (i - 1) * n + q - 1, b = a + n; ix.push(a, b, a + 1, b, b + 1, a + 1); } }));
+    const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (shade) e.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); e.setIndex(ix); e.computeVertexNormals(); return put(g, e, m);
+  }
+  const AMBER = new THREE.Color(1, 0.56, 0.22), TEAL = new THREE.Color(0.3, 0.95, 0.88), lamp = new THREE.MeshBasicMaterial(), wall = new THREE.MeshBasicMaterial({ vertexColors: true, ...two }), steel = std(0xb9bec4, 0.34, 1), dark = std(0x2a2e34, 0.55, 0.6, two), rubber = std(0x141414, 0.85, 0), grip = std(0xff6a1a, 0.5, 0);
+  let bay = null, face = null;
+  function build() {
+    bay = new THREE.Group(); const back = ring(0).map((p) => new V3(0.1, 0.03 + (p.y / HV) * 0.23, Z + p.x * 0.98)), mouth = row(0, -0.004), lit = [1, 0.8, 0.5, 0.32, 0.2];
+    loft(bay, [0, 0.05, 0.3, 0.7, 1].map((k) => mouth.map((p, i) => p.clone().lerp(back[i], k))), wall, (i, p) => lit[i] * (p.y < -0.16 ? 1 : p.y > 0.22 ? 0.55 : 0.75) * 0.34);
+    loft(bay, [row(0.024, 0.013), row(0.022, 0.017), row(0.001, 0.017), mouth], dark);
+    // the back wall: panels, bolts, and what it says on them
+    const c = document.createElement('canvas'); c.width = 256; c.height = 160; const q = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; q.fillStyle = '#4d5257'; q.fillRect(0, 0, 256, 160);
+    for (const [x, y, w, h] of [[6, 6, 76, 148], [88, 6, 80, 70], [88, 82, 80, 72], [174, 6, 76, 148]]) { q.fillStyle = '#62686e'; q.fillRect(x, y, w, h); q.strokeStyle = '#1c1f22'; q.lineWidth = 2; q.strokeRect(x, y, w, h); q.fillStyle = '#202326'; for (const [u, v] of [[6, 6], [w - 6, 6], [6, h - 6], [w - 6, h - 6]]) { q.beginPath(); q.arc(x + u, y + v, 2.2, 0, 7); q.fill(); } }
+    for (let i = 0; i < 9; i++) { q.fillStyle = i % 2 ? '#15171a' : '#e8b62a'; q.beginPath(); q.moveTo(88 + i * 9, 66); q.lineTo(97 + i * 9, 66); q.lineTo(93 + i * 9, 76); q.lineTo(84 + i * 9, 76); q.fill(); } for (let i = 0; i < 6; i++) { q.fillStyle = '#26292d'; q.fillRect(16, 24 + i * 9, 56, 4); } q.fillStyle = '#e9ecef'; q.font = '700 15px system-ui, sans-serif'; q.textAlign = 'center'; q.fillText('CARGO', 128, 32); q.font = '600 9px system-ui, sans-serif'; q.fillText('LOCK BEFORE', 128, 46); q.fillText('FLIGHT', 128, 56);
+    face = new THREE.MeshBasicMaterial({ map: tex }); (bay.face = put(bay, new THREE.PlaneGeometry(0.79, 0.49), face, 0.104, 0.03, Z)).rotation.y = PI / 2;
+    for (const z of [-0.24, 0.24]) { const p = put(bay, new THREE.CylinderGeometry(0.014, 0.014, 0.46, 10), steel, 0.13, 0.03, Z + z); p.castShadow = false; } for (const z of [-0.15, 0.15]) put(bay, box(0.5, 0.014, 0.022), steel, 0.36, -0.185, Z + z);
+    for (const s of [1, -1]) { const e = on(s * (HZ - 0.02), 0, -0.05); put(bay, box(0.012, 0.3, 0.008), lamp, e.x, 0.05, Z + s * (HZ - 0.024)); } put(bay, box(0.016, 0.008, 0.56), lamp, on(0, HV, -0.05).x, on(0, HV, -0.05).y + 0.008, Z);
+    bay.pads = [1, -1].map((s) => { const g = new THREE.Group(); g.position.set(0.33, -0.02, Z); g.s = s; bay.add(g); put(g, new THREE.CylinderGeometry(0.019, 0.019, 0.34, 12).rotateX(PI / 2), steel, 0, 0, s * 0.19); put(g, box(0.17, 0.2, 0.022), rubber, 0, 0, s * 0.011); put(g, box(0.1, 0.1, 0.02), steel, 0, 0, s * 0.032); return g; });
+    // the handle beside it
+    const h = (bay.knob = new THREE.Group()), v = surf(-1.88, A, 0.006); h.position.copy(v); h.quaternion.setFromUnitVectors(new V3(0, 0, 1), new V3(Math.cos(A), Math.sin(A), -0.17).normalize()); bay.add(h); const disc = new THREE.CylinderGeometry(0.06, 0.064, 0.012, 24).rotateX(PI / 2); put(h, disc, dark); h.led = put(h, new THREE.TorusGeometry(0.052, 0.003, 6, 28), lamp, 0, 0, 0.007);
+    h.bar = new THREE.Group(); h.add(h.bar); put(h.bar, new THREE.CylinderGeometry(0.012, 0.014, 0.05, 12).rotateX(PI / 2), steel, 0, 0, 0.028); put(h.bar, new THREE.CylinderGeometry(0.0135, 0.0135, 0.13, 12).rotateZ(PI / 2), grip, 0, 0, 0.056); for (const s of [1, -1]) put(h.bar, new THREE.SphereGeometry(0.0155, 12, 8), steel, s * 0.066, 0, 0.056);
+  }
+  // the door: outside it is the hull's own skin there, with whatever is bolted onto that; inside, a lining and two rails
+  const skins = new Map(), keep = { value: 0 }; let door = null, lining = null;
+  const skinOf = (m) => { let c = skins.get(m); if (!c) { c = m.clone(); if (m === ship.mats.fuselage) { c.onBeforeCompile = (sh) => { liveryPatch(sh); sh.uniforms.uHatch = keep; }; c.customProgramCacheKey = m.customProgramCacheKey; } else hatchCut(c, keep); skins.set(m, c); } c.color.copy(m.color); c.metalness = m.metalness; return c; };
+  function makeDoor(sd) {
+    const H = on(-HZ, -HV), E = on(HZ, -HV); H.x *= sd; E.x *= sd; door = new THREE.Group(); door.position.copy(H); door.axis = E.sub(H).normalize(); const g = (door.inner = new THREE.Group()); g.position.copy(H).negate(); door.add(g); keep.value = 2 * sd;
+    ship.parts.find((p) => p.name === 'hull').obj.traverse((o) => { if (!o.isMesh || !(o.material === ship.mats.fuselage || (o.material.userData?.cut && o.position.lengthSq() < 1e-9))) return; const b = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox); if (b.min.z < -1 && b.max.z > -1.78 && b.max.y > -0.2 && b.min.y < 0.3 && (sd > 0 ? b.max.x > 0.3 : b.min.x < -0.3)) put(g, o.geometry, skinOf(o.material)).receiveShadow = true; });
+    if (!lining) {
+      lining = new THREE.Group(); loft(lining, [row(0, 0), row(-0.012, -0.02)], dark); loft(lining, [-0.012, -0.11, -0.21, -HV].map((d) => row(d, -0.02)), dark).castShadow = true;
+      for (const z of [-0.15, 0.15]) { const a = on(z, 0.05 - HV, -0.022), b = on(z, HV - 0.05, -0.022), r = put(lining, box(0.014, a.distanceTo(b), 0.022), steel); r.position.copy(a).lerp(b, 0.5); r.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.sub(a).normalize()); const o = on(z, 0, -0.045); put(lining, box(0.07, 0.03, 0.02), dark, o.x, o.y, o.z); }
+    }
+    lining.scale.x = sd; g.add(lining);
+  }
+  let side = 0, open = 0; const glass = () => ship.parts.find((p) => p.name === 'canopy').obj.children[0].geometry;
+  // sd: which flank (1 her right); o: how far open. glow: from amber to teal; grab: the clamps, closed on something `half` to each side; turn: the handle
+  function set(sd, o, { glow = 0, grab = 0, turn = 0, half = 0.3 } = {}) {
+    if (o <= 0.001) { shut(); return; } if (side !== sd) { shut(); if (!bay) build(); makeDoor(sd); side = sd; bay.scale.x = bay.face.scale.x = sd; ship.body.add(bay, door); LIVERY.uHatch.value = sd; const g = glass(); g.setDrawRange(0, g.index.count / 2); }   // (the lower half of the canopy's glass is inside the hull, where the bay is now)
+    open = o; door.quaternion.setFromAxisAngle(door.axis, -1.712 * sd * o); const k = clamp(o * 3, 0, 1);
+    lamp.color.copy(AMBER).lerp(TEAL, glow).multiplyScalar(3.1 * k); wall.color.copy(AMBER).lerp(TEAL, glow).multiplyScalar(1.9 * k); face.color.copy(AMBER).lerp(TEAL, glow).lerp(_w, 0.3).multiplyScalar(0.62 * k);
+    for (const p of bay.pads) p.position.z = Z + p.s * lerp(HZ - 0.035, half, grab); bay.knob.bar.rotation.z = PI - turn * PI / 2; bay.knob.scale.setScalar(clamp(o * 2, 0.01, 1));
+  }
+  const _w = new THREE.Color(1, 1, 1);
+  function shut() { if (!side) return; ship.body.remove(bay, door); LIVERY.uHatch.value = 0; glass().setDrawRange(0, Infinity); side = open = 0; }
+  // places on her, in the world: x out from her middle on that flank, y up, z back
+  const at = (x, y, z, sd = side) => ship.body.localToWorld(new V3(x * sd, y, z));
+  return {
+    set, shut, at, Z, get open() { return open; }, get side() { return side; },
+    edge(s) { const p = on(s, HV - 0.005, -0.008); p.x *= side; door.updateMatrixWorld(true); return door.inner.localToWorld(p); },   // along the door's free edge
+    bar() { const b = bay.knob.bar; b.updateWorldMatrix(true, false); const p = b.localToWorld(new V3(0, 0, 0.056)); return [p, b.localToWorld(new V3(0.05, 0, 0.056)).sub(p).normalize()]; },   // the handle: its middle, and the way your thumb lies on it
+  };
+})();
+// ============================================================ things done by hand. Moon dust is scooped up and poured into the incubator, finds
+// are picked up (or dug out first) and put away in a case, and what lies in a cave is lifted into your arms. What you have
+// counts the moment it always did, so nothing here can lose it: this only shows how it gets there.
+const CARGO = (() => {
+  const V3 = THREE.Vector3, sin = Math.sin, cos = Math.cos, PI = Math.PI, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const soft = (k) => smoothstep(0, 1, k), part = (t, a, b) => soft(clamp((t - a) / (b - a), 0, 1)), wrap = (a) => Math.atan2(sin(a), cos(a));
+  // on: what you are doing ('' nothing). u: how far through the part you hold the button for, from 0 to 1; w: then how far through
+  // putting it away, which runs by itself. want: how far the button has got; done: it has counted
+  let on = '', u = 0, w = 0, want = 0, done = false, j = null, dip = 0;
+  const body = { k: 0, yaw: 0, floor: 0, foot: [0.3, 0], lean: -0.28, apart: 0.17, eye: new V3() };
+
+  // ---------------------------------------------------------------- where your hands work: a frame at your eyes, level, turned to what you are
+  // doing (right, up, ahead, in metres). Once it has counted, it comes back round to where you look
+  const F = { yaw: 0, tip: 0 }, _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _x = new V3(), _y = new V3(), _z = new V3();
+  const dir = (a) => new V3(a[0], a[1], -a[2]).applyQuaternion(_q), loc = (a) => dir(a).add(camera.position);
+  const here = (p) => { const v = new V3().copy(p).sub(camera.position).applyQuaternion(_qi.copy(_q).invert()); return [v.x, v.y, -v.z]; };
+  // turned so that its -z runs along `way`, and its y as near as can be to `up`. (A hand round a bar: the way its thumb points, and the way the forearm runs back)
+  const aimed = (way, up) => { _y.copy(up); _z.copy(way).negate().normalize(); _y.addScaledVector(_z, -up.dot(_z)).normalize(); _x.crossVectors(_y, _z); return new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(_x, _y, _z)); };
+  // from one pose to the next without stopping at each: rows of [when, numbers…]
+  function glide(t, K) {
+    const n = K.length; let i = 0; while (i < n - 2 && t >= K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], h = b[0] - a[0], s = clamp((t - a[0]) / h, 0, 1), s2 = s * s, s3 = s2 * s, tan = (q, c) => (q > 0 && q < n - 1 ? (K[q + 1][c] - K[q - 1][c]) / (K[q + 1][0] - K[q - 1][0]) : 0);
+    return a.slice(1).map((x, c) => (2 * s3 - 3 * s2 + 1) * x + (s3 - 2 * s2 + s) * h * tan(i, c + 1) + (3 * s2 - 2 * s3) * b[c + 1] + (s3 - s2) * h * tan(i + 1, c + 1));
+  }
+
+  // ---------------------------------------------------------------- what you hold, made when it is first wanted
+  const mat = (color, roughness = 0.6, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
+  const add = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const cyl = (a, b, h, n = 14, open = false, t0 = 0, t1 = PI * 2) => new THREE.CylinderGeometry(a, b, h, n, 1, open, t0, t1), box = (x, y, z) => new THREE.BoxGeometry(x, y, z), ball = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b);
+  const steel = mat(0xb4b9bf, 0.5, 1, { side: THREE.DoubleSide }), black = mat(0x1a1b1e, 0.82), paint = mat(0xe8e6e0, 0.5, 0.1), orange = mat(0xff6a1a, 0.55), teal = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 2.3, 2.0) });
+  const soil = mat(0x8f8d88, 1, 0, { flatShading: true }), tone = (k = 1) => { const f = (TH && TH.flat) || [0.56, 0.55, 0.53]; return [f[0] * k, f[1] * k * 0.99, f[2] * k * 0.98]; };
+  const lumpy = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = sin(p.getX(i) * 91.7 + p.getY(i) * 37.3 + p.getZ(i) * 57.1) * 43758.5, f = 1 - k + 2 * k * (a - Math.floor(a)); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); } geo.computeVertexNormals(); return geo; };
+  const MAKE = {
+    // a steel hand scoop: the grip at its middle, the pan out in front of it, open at the top and the far end
+    scoop(g) {
+      add(g, cyl(0.0165, 0.018, 0.13), black, 0, 0, 0, PI / 2); add(g, cyl(0.0195, 0.0195, 0.008), orange, 0, 0, -0.066, PI / 2); add(g, ball(0.0185, 12, 8), black, 0, 0, 0.066); add(g, cyl(0.0085, 0.01, 0.12, 10), steel, 0, -0.004, -0.125, PI / 2);
+      const p = new THREE.Group(); p.position.set(0, 0.006, -0.17); p.rotation.x = 0.1; g.add(p);
+      const t = add(p, cyl(0.08, 0.07, 0.19, 18, true, PI / 2, PI), steel, 0, 0, -0.095, -PI / 2); t.scale.z = 0.8; const b = add(p, new THREE.CircleGeometry(0.07, 16, PI, PI), steel, 0, 0, 0); b.scale.y = 0.8;
+      for (const sd of [1, -1]) add(p, cyl(0.0032, 0.0032, 0.191, 6), steel, sd * 0.075, 0, -0.095, PI / 2, 0, sd * -0.053); add(p, new THREE.TorusGeometry(0.07, 0.0032, 5, 16, PI), steel, 0, 0, 0, 0, 0, PI).scale.y = 0.8;
+      g.load = add(p, lumpy(new THREE.SphereGeometry(1, 16, 10), 0.06), soil, 0, -0.008, -0.092); g.load.scale.set(0.066, 0.05, 0.085);
+    },
+    // the incubator: a glass canister in a white frame, held by the bar at its side. Its lid swings up; the ring and the read-out glow
+    can(g) {
+      const X = 0.118, glass = new THREE.MeshPhysicalMaterial({ color: 0xd4eef0, roughness: 0.06, transparent: true, opacity: 0.2, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+      add(g, cyl(0.0135, 0.0135, 0.13), black); for (const y of [0.062, -0.062]) add(g, box(0.05, 0.016, 0.024), paint, 0.022, y, 0);
+      add(g, cyl(0.082, 0.088, 0.042, 28), paint, X, -0.122); add(g, cyl(0.0885, 0.0885, 0.008, 28), black, X, -0.14); add(g, cyl(0.081, 0.081, 0.022, 28, true), paint, X, 0.1); add(g, cyl(0.072, 0.072, 0.022, 28, true), steel, X, 0.1); add(g, new THREE.RingGeometry(0.072, 0.081, 28), paint, X, 0.111, 0, -PI / 2);
+      for (let i = 0; i < 3; i++) { const a = 0.5 + (i * PI * 2) / 3; add(g, cyl(0.0045, 0.0045, 0.2, 8), steel, X + 0.079 * cos(a), -0.005, -0.079 * sin(a)); }
+      add(g, new THREE.TorusGeometry(0.0815, 0.0028, 6, 32), teal, X, 0.087, 0, PI / 2).castShadow = false;
+      const gl = add(g, cyl(0.0745, 0.0745, 0.2, 28, true), glass, X, -0.005); gl.castShadow = false; gl.renderOrder = 3;
+      g.fill = add(g, cyl(0.071, 0.071, 1, 24).translate(0, 0.5, 0), soil, X, -0.1); g.top = add(g, lumpy(new THREE.ConeGeometry(0.07, 0.016, 18, 3), 0.03), soil, X, -0.1);
+      g.lid = new THREE.Group(); g.lid.position.set(X - 0.082, 0.116, 0); g.add(g.lid); add(g.lid, cyl(0.08, 0.082, 0.014, 28), paint, 0.082); add(g.lid, cyl(0.03, 0.034, 0.012, 16), black, 0.082, 0.012); add(g.lid, box(0.022, 0.014, 0.03), steel, 0, 0, 0);
+      const c = document.createElement('canvas'); c.width = 128; c.height = 44; g.cx = c.getContext('2d'); g.tex = new THREE.CanvasTexture(c); g.tex.colorSpace = THREE.SRGBColorSpace;
+      add(g, box(0.096, 0.036, 0.014), black, X, -0.121, 0.083, -0.3); const s = add(g, new THREE.PlaneGeometry(0.088, 0.03), new THREE.MeshBasicMaterial({ map: g.tex, color: new THREE.Color(1.5, 1.5, 1.5) }), X, -0.1188, 0.0905, -0.3); s.castShadow = s.receiveShadow = false;
+      g.stream = add(g, cyl(0.011, 0.006, 1, 8, true).translate(0, -0.5, 0), soil); g.stream.castShadow = false;
+    },
+    // the sample case: a slot in the foam for each one you need, held by the bar along its side
+    case(g) {
+      const n = (g.n = j.m.need), W = 0.052 * n + 0.024, X = W / 2 + 0.036, shell = mat(0x3d4651, 0.55, 0.2), rim = (o, y, h, z0) => { for (const z of [0.0715, -0.0715]) add(o, box(W, h, 0.007), shell, o === g ? X : 0, y, z0 + z); for (const sd of [1, -1]) add(o, box(0.007, h, 0.15), shell, (o === g ? X : 0) + sd * (W / 2 - 0.0035), y, z0); };
+      add(g, cyl(0.0135, 0.0135, 0.13), black, 0, 0, 0, PI / 2); for (const z of [0.06, -0.06]) add(g, box(0.05, 0.016, 0.016), steel, 0.024, 0, z);
+      add(g, box(W, 0.032, 0.15), shell, X, -0.021); add(g, box(W - 0.014, 0.004, 0.136), black, X, -0.003); rim(g, 0.01, 0.032, 0);
+      g.at = Array.from({ length: n }, (_, i) => [0.036 + 0.038 + 0.052 * i, 0.016, 0]); for (const p of g.at) add(g, new THREE.CircleGeometry(0.0225, 20), mat(0x07070a, 1), p[0], 0, 0, -PI / 2).scale.y = 2.4;
+      g.lid = new THREE.Group(); g.lid.position.set(X, 0.026, -0.075); g.add(g.lid); rim(g.lid, 0.014, 0.028, 0.075); add(g.lid, box(W, 0.006, 0.15), shell, 0, 0.03, 0.075); add(g.lid, box(W - 0.014, 0.002, 0.136), black, 0, 0.026, 0.075); add(g.lid, box(W * 0.5, 0.001, 0.03), orange, 0, 0.0334, 0.08); for (const sd of [1, -1]) add(g.lid, box(0.02, 0.02, 0.008), steel, sd * W * 0.3, 0.004, 0.152);
+      g.put = [];
+    },
+    // the folding shovel: your right hand at the top of the shaft, your left further down, the blade beyond
+    shovel(g) {
+      add(g, cyl(0.0155, 0.0155, 0.62), mat(0x5e4630, 0.75), 0, 0, -0.26, PI / 2); add(g, ball(0.021, 12, 8), black, 0, 0, 0.055); add(g, cyl(0.02, 0.018, 0.07), steel, 0, 0, -0.58, PI / 2);
+      const b = new THREE.PlaneGeometry(0.16, 0.22, 8, 8), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const v = 0.5 - p.getY(i) / 0.22, x = p.getX(i) * (v > 0.55 ? 1 - ((v - 0.55) / 0.45) ** 2 * 0.86 : 1); p.setXYZ(i, x, 0.028 - 4.2 * x * x - 0.02 * v, -0.6 - 0.22 * v); } b.computeVertexNormals(); add(g, b, mat(0x4d5358, 0.42, 0.9, { side: THREE.DoubleSide }));
+      g.load = add(g, lumpy(new THREE.SphereGeometry(1, 12, 8), 0.2), soil, 0, 0.03, -0.7); g.load.scale.set(0.066, 0.045, 0.085);
+    },
+  };
+  const kit = {}; let shown = [];
+  function item(kind) { let g = kit[kind]; if (!g || (kind === 'case' && g.n !== j.m.need)) { if (g) RIG.root.remove(g); g = kit[kind] = new THREE.Group(); MAKE[kind](g); RIG.root.add(g); } return g; }
+  function hold3(kind, p, q) { const g = item(kind); g.visible = true; g.position.copy(p); g.quaternion.copy(q); shown.push(kind); return g; }
+  // a small one of each find, as you hold it: lying along z, in metres
+  const PIECE = {
+    'glass shards': (g) => add(g, lumpy(new THREE.IcosahedronGeometry(0.036, 0), 0.3), new THREE.MeshPhysicalMaterial({ color: 0x0b1410, roughness: 0.05, clearcoat: 1, envMapIntensity: 1.8, flatShading: true })).scale.set(0.75, 0.55, 1.5),
+    'salt crystals': (g) => { const m = new THREE.MeshPhysicalMaterial({ color: 0xf3efe6, roughness: 0.3, clearcoat: 0.4 }); add(g, box(0.042, 0.042, 0.042), m, 0, 0, 0.016, 0.1, 0.4); add(g, box(0.03, 0.03, 0.03), m, 0.012, 0.006, -0.028, 0.2, 0.9, 0.3); },
+    'charged cells': (g) => { add(g, cyl(0.021, 0.021, 0.088, 20), new THREE.MeshPhysicalMaterial({ color: 0x1d3f8a, roughness: 0.35, clearcoat: 0.6 }), 0, 0, 0, PI / 2); add(g, cyl(0.0206, 0.0206, 0.092, 20), steel, 0, 0, 0, PI / 2); add(g, cyl(0.008, 0.008, 0.1, 10), steel, 0, 0, -0.003, PI / 2); add(g, cyl(0.0213, 0.0213, 0.014, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.4, 2.6) }), 0, 0, 0.02, PI / 2); },
+    'ring ice samples': (g) => add(g, lumpy(new THREE.IcosahedronGeometry(0.034, 1), 0.2), new THREE.MeshPhysicalMaterial({ color: 0xbfd9ee, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.9, emissive: 0x0b1c30, flatShading: true })).scale.set(0.9, 0.8, 1.35),
+    'singing crystals': (g) => { const m = new THREE.MeshPhysicalMaterial({ color: 0xc6b3ee, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.9, emissive: new THREE.Color(0.35, 0.18, 0.7), emissiveIntensity: 0.5, flatShading: true }); add(g, cyl(0.015, 0.017, 0.07, 6), m, 0, 0, 0.012, -PI / 2); add(g, new THREE.ConeGeometry(0.015, 0.034, 6), m, 0, 0, -0.04, -PI / 2); add(g, cyl(0.008, 0.009, 0.045, 6), m, 0.016, 0, 0.022, -PI / 2, 0, 0.35); },
+    'void pearls': (g) => add(g, ball(0.026, 24, 18), new THREE.MeshPhysicalMaterial({ color: 0x15141a, roughness: 0.1, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [250, 800], envMapIntensity: 2.2 })),
+    'ice cores': (g) => { const m = new THREE.MeshPhysicalMaterial({ color: 0xcfe6f4, roughness: 0.14, clearcoat: 1, transparent: true, opacity: 0.88, emissive: 0x0e2438 }); add(g, cyl(0.02, 0.02, 0.12, 18), m, 0, 0, 0, PI / 2); for (const z of [-0.032, 0.006, 0.03]) add(g, cyl(0.0203, 0.0203, 0.005, 18), mat(0xa4624a, 0.9), 0, 0, z, PI / 2); },
+    'lander parts': (g) => { const b = mat(0xc99a3e, 0.4, 0.9); add(g, box(0.046, 0.034, 0.062), mat(0x8b9098, 0.45, 0.9)); add(g, cyl(0.015, 0.015, 0.05, 16), b, 0, 0.002, -0.045, PI / 2); add(g, cyl(0.02, 0.02, 0.007, 16), b, 0, 0.002, -0.07, PI / 2); add(g, new THREE.TorusGeometry(0.016, 0.003, 6, 14, PI * 1.3), mat(0xa8322a, 0.5), 0.012, 0.018, 0.02, 0.4, 1.2); for (const sd of [1, -1]) add(g, cyl(0.004, 0.004, 0.037, 8), b, sd * 0.017, 0, 0.022); },
+    diamonds: (g) => { const m = new THREE.MeshPhysicalMaterial({ color: 0xf2fbff, roughness: 0.02, clearcoat: 1, envMapIntensity: 2.6, transparent: true, opacity: 0.86, flatShading: true, emissive: 0x16303a }); add(g, cyl(0.016, 0.03, 0.012, 8), m, 0, 0.008); add(g, new THREE.ConeGeometry(0.03, 0.034, 8), m, 0, -0.015, 0, PI); },
+    'nitrogen cores': (g) => { const m = new THREE.MeshPhysicalMaterial({ color: 0xf0e4ea, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.92, emissive: 0x241a28 }); add(g, cyl(0.021, 0.021, 0.11, 18), m, 0, 0, 0, PI / 2); for (const z of [-0.055, 0.055]) add(g, cyl(0.0225, 0.0225, 0.008, 18), steel, 0, 0, z, PI / 2); },
+    'seed pods': (g) => { const b = ball(0.028, 18, 12), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), f = 1 + 0.1 * cos(a * 6); p.setXY(i, p.getX(i) * f, p.getY(i) * f); } b.computeVertexNormals(); add(g, b, mat(0x6b5a2c, 0.75)).scale.z = 1.7; add(g, cyl(0.003, 0.005, 0.02, 7), mat(0x4a3b20, 0.9), 0, 0, -0.054, PI / 2); add(g, ball(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.5, 0.5) }), 0, 0.02, 0.012); },
+    'relic shards': (g) => { add(g, lumpy(new THREE.OctahedronGeometry(0.036, 0), 0.24), mat(0x17181d, 0.28, 0.8, { flatShading: true })).scale.set(0.8, 0.42, 1.5); add(g, box(0.005, 0.004, 0.066), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 1.9, 2.6) }), 0.004, 0.0135, 0, 0, 0.3); },
+  };
+  const small = (name) => { const g = new THREE.Group(); (PIECE[name] || PIECE['salt crystals'])(g); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; };
+  let piece = null;
+  const inHand = () => { if (!piece || piece.name !== j.m.item) { if (piece) RIG.root.remove(piece); piece = small(j.m.item); piece.name = j.m.item; RIG.root.add(piece); } return piece; };
+
+  // ---------------------------------------------------------------- the incubator's read-out, and what is in it: k from 0 to 1
+  function fillCan(g, k, grey) {
+    const h = 0.186 * clamp(k, 0, 1); g.fill.visible = g.top.visible = h > 0.0015; g.fill.scale.y = Math.max(h, 0.001); g.top.position.y = -0.1 + h + 0.007; soil.color.setRGB(...(grey ? [0.48, 0.47, 0.46] : tone(0.86)), THREE.SRGBColorSpace);
+    const t = (k * DUST_NEED).toFixed(2); if (t === g.lcd) return; g.lcd = t; const c = g.cx; c.fillStyle = '#04100f'; c.fillRect(0, 0, 128, 44); c.textBaseline = 'middle'; c.fillStyle = k >= 1 ? '#ffc45a' : '#7df0e0'; c.font = '700 21px ui-monospace, Menlo, monospace'; c.textAlign = 'left'; c.fillText(k >= 1 ? 'FULL' : `${t} t`, 7, 16); c.fillStyle = 'rgba(125,240,224,0.25)'; c.fillRect(7, 31, 114, 6); c.fillStyle = k >= 1 ? '#ffc45a' : '#7df0e0'; c.fillRect(7, 31, 114 * clamp(k, 0, 1), 6); g.tex.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- beginning: where you go in to, and what you work on
+  const KIND = {
+    scoop: { T: 1.5, low: 0.72, lean: 0.1, look: -0.68, far: 0.66 }, case: { T: 1.35, low: 0.9, lean: 0.15, look: -0.68, far: 0.6 }, dig: { T: 1.75, low: 0.52, lean: 0.05, look: -0.7, far: 0.76 }, take: { T: 1.25, low: 0.7, lean: 0.1, look: 0, far: 0.75 }, install: { T: 1, back: 1.1 },
+  };
+  const finds = (o) => { const l = []; if (o) o.traverse((c) => { if (c.userData.find) l.push(c); }); return l; };
+  function start(kind, m, it) {
+    const f = foot, K = KIND[kind]; on = kind; u = w = 0; done = false; dip = 0;
+    j = { kind, m, it, K, at: new V3(), to: null, free: false, n0: it ? (MS.got[m.id] || []).length : 0, l0: clamp(MS.dust / DUST_NEED, 0, 1), last: 0, s: 0 }; j.l1 = j.l0;
+    if (it) {
+      // from where you stand in to where you can reach it: the near side of a heap, or of whatever lies there
+      const c = it.p; let dx = f.pos.x - c.x, dz = f.pos.z - c.z, d = Math.hypot(dx, dz); if (d < 0.35) { dx = sin(f.yaw); dz = cos(f.yaw); d = d || 0.01; } else { dx /= d; dz /= d; }
+      const up = it.obj && it.obj.userData.high; let r = Math.max(0, d - K.far);
+      if (kind === 'scoop' && up) { while (r > 0.3 && up(dx * r, dz * r) < 0.13) r -= 0.08; } else if (kind === 'case') r = Math.min(r, 0.24); else r = 0;
+      j.at.set(c.x + dx * r, 0, c.z + dz * r);
+      if (kind === 'case') {
+        j.finds = finds(it.obj).map((o) => ({ o, p: o.position.clone(), s: o.scale.clone() })); let best = 9;
+        const near = (x, z, y) => { const q = Math.hypot(x - dx * 0.4, z - dz * 0.4); if (q < best) { best = q; j.at.set(c.x + x, y, c.z + z); } };
+        for (const { o, p } of j.finds) if (o.parent === it.obj && !o.userData.shade && !o.isLine) { if (p.lengthSq() > 0.01) near(p.x, p.z, p.y); else { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) if (a.getY(i) > 0.06) near(a.getX(i), a.getZ(i), a.getY(i)); } }
+      }
+      j.at.y = kind === 'case' ? Math.max(c.y + j.at.y, meshY(j.at.x, j.at.z) + 0.05) : meshY(j.at.x, j.at.z) + (kind === 'scoop' && up ? up(j.at.x - c.x, j.at.z - c.z) : 0);
+      const tx = j.at.x - f.pos.x, tz = j.at.z - f.pos.z, t = Math.hypot(tx, tz), k = t > 0.05 ? (t - K.far) / t : 0; j.to = [f.pos.x + tx * k, f.pos.z + tz * k]; j.face = t > 0.05 ? Math.atan2(-tx, -tz) : f.yaw;
+      if (t <= 0.05) { j.to = [f.pos.x + sin(f.yaw) * K.far, f.pos.z + cos(f.yaw) * K.far]; }
+      j.turns = kind === 'dig' ? clamp(Math.round(2.9 * gearV('dig')), 1, 3) : 1; if (kind === 'dig') { j.pit = PROPS.pit(it.p); siteGroup.add(j.pit); }
+    } else if (kind === 'install') toHatch(); else j.face = f.yaw;
+    F.yaw = j.face; F.tip = 0; if (kind !== 'take') Sound.noiseHit(0.12, 1800, 900, 0.05, 'bandpass');
+  }
+  // in front of the hatch on your side of her: from close by you walk up to it, from further off it goes dark for a moment and there you stand
+  function toHatch() {
+    const f = foot; ship.root.updateMatrixWorld(true); const l = ship.body.worldToLocal(_x.copy(f.pos)), sd = (j.side = l.x < 0 ? -1 : 1), x = Math.abs(l.x), a = HATCH.at(2.05, 0, HATCH.Z, sd), b = HATCH.at(0.5, 0.05, HATCH.Z, sd), y = footGround(a.x, a.z) + 1.65;
+    j.face = Math.atan2(a.x - b.x, a.z - b.z); j.look = clamp(Math.atan2(b.y - y, 1.05), -0.7, 0.35) - 0.17; j.to = [a.x, a.z]; j.o = heldItem.children[0];
+    if (calm.matches || x < 1.2 || Math.hypot(x - 2.05, l.z - HATCH.Z) > 2.7 || l.z > 0.5 * x - 1.05) { flashFade(); f.pos.set(a.x, y, a.z); f.yaw = j.face; f.pitch = j.look; }
+    // how big the load is, and how small it has to be to go in
+    const h = heldItem, B = new THREE.Box3(); h.updateMatrixWorld(true); const inv = h.matrixWorld.clone().invert(); h.traverse((m) => { if (m.isMesh) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); B.union(m.geometry.boundingBox.clone().applyMatrix4(_m.multiplyMatrices(inv, m.matrixWorld))); } });
+    j.mid = B.getCenter(new V3()).divideScalar(0.55); j.size = B.getSize(new V3()).divideScalar(0.55); j.fit = Math.min(0.55, 0.7 / j.size.x, 0.44 / j.size.y, 0.5 / j.size.z);
+  }
+  // what the button is held down on, and how far it has got with it
+  function hold(p, k) {
+    const kind = !p || !(k > 0) ? '' : p.it ? (p.m.item === 'moon dust' ? 'scoop' : p.m.type === 'detect' ? 'dig' : 'case') : p.key === 'install' && !foot.swim && heldItem.children[0] ? 'install' : '';
+    want = kind ? k : 0; if (kind && (on !== kind || done || (p.it && j.it !== p.it))) { finish(); start(kind, p.m, p.it); }
+  }
+  // it has counted: the rest runs by itself. False if nobody was watching, and then what lay there simply goes
+  function got(m, it) { fresh = m; if (!on || j.it !== it) return false; done = true; j.l1 = clamp(MS.dust / DUST_NEED, 0, 1); if (!j.moved) { foot.pos.x = j.to[0]; foot.pos.z = j.to[1]; } return true; }
+
+  // ---------------------------------------------------------------- what is there to be taken: a heap goes down, things go into your hand, the flag comes out
+  function heap(k) { j.sink = k; const o = j.it.obj; if (o && o.userData.dig) o.userData.dig(k, j.at.x - j.it.p.x, j.at.z - j.it.p.z); }
+  function gather(k) { const c = j.it.p, x = j.at.x - c.x, y = j.at.y - c.y, z = j.at.z - c.z; for (const { o, p, s } of j.finds || []) { o.visible = k < 1; o.scale.copy(s).multiplyScalar(Math.max(0.001, 1 - k)); if (o.parent === j.it.obj) o.position.set(lerp(p.x, x, k), lerp(p.y, y, k), lerp(p.z, z, k)); } }
+  function unstake(k) { const o = j.it && j.it.obj; if (o) o.traverse((c) => { if (c.userData.stake !== undefined) { c.visible = k < 1; c.position.y = c.userData.stake - 1.15 * k; } }); }
+
+  // ---------------------------------------------------------------- each of them, as your hands do it. to: puts a hand somewhere; t: 0 to 1 while you hold, 1 to 2 as you put it away
+  const grip = (to, sd, p, way, k, as = 'grab') => to(sd, as, p, aimed(way, Math.abs(way.y) > 0.9 ? _x.set(1, 0, 0) : _x.set(0, 1, 0)), k, true), wide = () => clamp((camera.aspect - 0.7) / 0.9, 0, 1);
+  const RUN = {
+    scoop(to, t) {
+      const d = reached(), up = part(t, 0, 0.16), off = 1 - part(t, 1.76, 2), L = [lerp(-0.31, -0.37, wide()), -0.5, 0.36], cx = L[0] + 0.118, M = 0.36, over = [cx - 0.09, L[1] + 0.215, L[2] + 0.03, -0.95, -0.12, 0.28];   // L: your left hand; M: from the grip to the scoop's lip
+      // where the lip of the scoop is, and which way the handle runs to it
+      const [x, y, z, hx, hy, hz] = glide(t, [[0, 0.3, -0.62, 0.5, -0.1, -0.5, 0.86], [0.2, d[0] + 0.05, d[1] + 0.2, d[2] - 0.08, -0.1, -0.72, 0.69], [0.38, d[0] + 0.02, d[1] - 0.01, d[2] - 0.02, -0.06, -0.76, 0.65], [0.56, d[0], d[1] - 0.045, d[2] + 0.15, -0.05, -0.36, 0.93], [0.7, d[0] - 0.01, d[1] + 0.1, d[2] + 0.1, -0.08, 0.02, 1], [0.86, d[0] - 0.08, d[1] + 0.32, d[2] - 0.06, -0.5, 0.04, 0.86], [1, cx - 0.05, L[1] + 0.245, L[2] + 0.05, -0.93, -0.1, 0.34], [1.12, ...over], [1.46, ...over], [1.6, cx + 0.1, L[1] + 0.22, L[2], -0.9, -0.15, 0.4], [1.8, 0.24, -0.5, 0.5, -0.3, -0.5, 0.8], [2, 0.3, -0.9, 0.5, -0.1, -0.6, 0.8]]);
+      const h = new V3(hx, hy, hz).normalize(), way = dir([h.x, h.y, h.z]), p = loc([x - h.x * M, y - h.y * M, z - h.z * M]);
+      const g = hold3('scoop', p, aimed(way, dir([0, 1, 0]))), full = part(t, 0.42, 0.66) * (1 - part(t, 1.16, 1.47)), q = g.load; g.position.y -= 0.45 * (1 - up * off);
+      g.rotateZ(1.9 * part(t, 1.06, 1.2) * (1 - part(t, 1.47, 1.6)) + 0.09 * sin(t * 95) * part(t, 1.3, 1.33) * (1 - part(t, 1.4, 1.43)));   // a turn of the wrist tips it out, and a tap or two
+      q.visible = full > 0.02; q.scale.set(0.066 * (0.6 + 0.4 * full), 0.05 * full, 0.085 * (0.5 + 0.5 * full)); q.position.x = -0.05 * part(t, 1.14, 1.4);
+      grip(to, 1, p, way, up * off);
+      const c = hold3('can', loc(L), aimed(dir([0, 0, 1]), dir([0, 1, 0]))); c.position.y -= 0.45 * (1 - up * off); c.lid.rotation.z = 1.95 * part(t, 0.1, 0.3) * (1 - part(t, 1.58, 1.7));
+      j.level = lerp(j.l0, j.l1, part(t, 1.16, 1.48)); fillCan(c, j.level); grip(to, -1, loc(L), dir([0, 1, 0]), up * off);
+      // the pour: off the edge of the pan, down onto what is in there already
+      const run = part(t, 1.13, 1.18) * (1 - part(t, 1.42, 1.5)), s = c.stream; s.visible = run > 0.02;
+      if (s.visible) {
+        g.updateMatrixWorld(true); c.updateMatrixWorld(true); const a = c.worldToLocal(q.parent.localToWorld(new V3(-0.074, 0, -0.1))), b = -0.094 + 0.186 * j.level; s.position.copy(a); s.scale.set(run * (3.4 + 0.4 * sin(time * 47)), Math.max(0.01, a.y - b), run * 1.3);
+        if (run > 0.3) { const e = c.localToWorld(new V3(0.118 + rnd(0.035), b + 0.012, rnd(0.035))); smoke.emit(e.x, e.y, e.z, rnd(0.3), 0.25 + Math.random() * 0.35, rnd(0.3), ...tone(0.9), 0.55, 0.008 + Math.random() * 0.01, 0.4, 2.4, 0, 0, 0); }
+      }
+    },
+    case(to, t) {
+      const d = reached(), up = part(t, 0, 0.16), off = 1 - part(t, 1.72, 2), c = boxed(to, t, up, off, 0.12, 1.34), s = here(c.slot), held = t > 0.5 && t < 1.34;
+      const at = glide(t, [[0, 0.34, -0.7, 0.3, 0.5], [0.24, d[0] + 0.06, d[1] + 0.2, d[2] - 0.1, 0.9], [0.44, d[0] + 0.03, d[1] + 0.03, d[2], 0.9], [0.54, d[0] + 0.03, d[1] + 0.03, d[2], 0.9], [0.78, 0.1, -0.33, 0.44, 0.1], [1, 0.09, -0.29, 0.43, 0.05], ...c.to, [1.5, s[0] + 0.15, s[1] + 0.15, s[2] - 0.04, 0.7], [1.75, 0.34, -0.6, 0.3, 0.5], [2, 0.34, -0.95, 0.3, 0.5]]);
+      pick(to, at, up * off, held, t, c, 0.5); inHand().visible = held;
+    },
+    dig(to, t) {
+      const d = reached(), up = part(t, 0, 0.12), N = j.turns, s0 = 0.1, s1 = 0.8, q = clamp((t - s0) / (s1 - s0), 0, 1) * N, k = q >= N ? 1 : q % 1, side = Math.floor(q) % 2 ? -1 : 1, M = 0.8;
+      if (t < 0.98) {   // the shovel: in, back on the handle, up with it, and over to one side
+        const [x, y, z, hx, hy, hz, roll] = t < s0 ? glide(t / s0, [[0, 0.2, -0.9, 0.6, -0.1, -0.5, 0.8, 0], [1, d[0], d[1] + 0.2, d[2] - 0.06, -0.04, -0.78, 0.62, 0]]) : glide(k, [[0, d[0], d[1] + 0.2, d[2] - 0.06, -0.04, -0.78, 0.62, 0], [0.26, d[0], d[1] - 0.1, d[2] + 0.02, -0.02, -0.86, 0.5, 0], [0.46, d[0], d[1] - 0.06, d[2] + 0.08, 0, -0.56, 0.83, 0], [0.68, d[0] - 0.06 * side, d[1] + 0.2, d[2] + 0.06, 0.02, -0.34, 0.94, 0], [0.86, d[0] - 0.34 * side, d[1] + 0.26, d[2] + 0.1, -0.24 * side, -0.36, 0.9, 1.2 * side], [1, d[0], d[1] + 0.2, d[2] - 0.06, -0.04, -0.78, 0.62, 0]]);
+        const away = part(t, 0.78, 0.92), h = new V3(hx, hy, hz).normalize(), way = dir([h.x, h.y, h.z]), b = loc([x - h.x * M - 0.1 * away, y - h.y * M - 0.5 * away, z - h.z * M]), g = hold3('shovel', b, aimed(way, dir([0, 1, 0]))); g.rotateZ(roll); g.position.y -= 0.45 * (1 - up); g.load.visible = t >= s0 && k > 0.4 && k < 0.84;
+        if (t < 0.82) grip(to, 1, b, way, up); grip(to, -1, b.clone().addScaledVector(way, 0.34), way, up * (1 - away));
+        if (t >= s0 && j.s !== Math.floor(q) * 10 + (k > 0.2 ? 1 : 0) + (k > 0.72 ? 1 : 0)) { const n = (j.s = Math.floor(q) * 10 + (k > 0.2 ? 1 : 0) + (k > 0.72 ? 1 : 0)) % 10; if (n === 1 && q < N) { Sound.noiseHit(0.16, 1500, 500, 0.14, 'bandpass'); Sound.thud(0.08); spray(j.at, 8, 1, 0); } if (n === 2) { Sound.noiseHit(0.2, 2200, 900, 0.08, 'bandpass'); spray(loc([x, y, z]), 14, 1.2, -side); } }
+      }
+      pitTo(Math.max(0.3 * part(t, 0.08, 0.16), t < s0 ? 0 : (Math.floor(Math.min(q, N - 0.001)) + part(k, 0.2, 0.6)) / N));
+      if (t < 0.78) { inHand().visible = false; return; }
+      const off = 1 - part(t, 1.78, 2), c = boxed(to, t, part(t, 1, 1.2), off, 1.08, 1.44), s = here(c.slot), e = d[1] - 0.04;
+      const at = glide(t, [[0.78, d[0] + 0.14, e + 0.34, d[2] - 0.16, 0.8], [0.88, d[0] + 0.03, e + 0.05, d[2], 0.9], [0.93, d[0] + 0.03, e + 0.06, d[2], 0.9], [1.08, 0.1, -0.34, 0.44, 0.15], [1.22, 0.09, -0.29, 0.43, 0.05], ...c.to, [1.58, s[0] + 0.15, s[1] + 0.15, s[2] - 0.04, 0.7], [1.8, 0.34, -0.6, 0.3, 0.5], [2, 0.34, -0.95, 0.3, 0.5]]);
+      const held = t > 0.9 && t < 1.44, p = pick(to, at, part(t, 0.78, 0.84) * off, held, t, c, 0), o = inHand(); o.visible = t < 1.44;
+      if (!held) { o.position.copy(j.at); o.position.y += lerp(-0.07, 0.01, part(t, 0.78, 0.86)) - 0.04; o.rotation.set(0.5, j.face + 1.2, 0.3); o.scale.setScalar(1.15); }
+      if (held && t < 1.06 && Math.random() < 0.5) smoke.emit(p.x + rnd(0.02), p.y - 0.02, p.z + rnd(0.02), rnd(0.1), -0.1, rnd(0.1), ...tone(0.6), 0.5, 0.014, 0.5, 5, 0, 0, 0);   // crumbs of soil dropping off it
+    },
+  };
+  // the hatch opens, the load goes over the tray and in, the clamps close on it, you turn the handle, and swing the door shut
+  RUN.install = (to, t) => {
+    const sd = j.side; HATCH.set(sd, part(t, 0.05, 0.2) * (1 - part(t, 0.86, 0.97)), { glow: part(t, 0.7, 0.75), grab: part(t, 0.49, 0.55), turn: part(t, 0.62, 0.7), half: Math.min(0.345, (j.size.x * j.fit) / 2 + 0.002) }); if (!HATCH.side) return;
+    const h = part(t, 0.54, 0.6) * (1 - part(t, 0.73, 0.78)); if (h > 0) { const [p, way] = HATCH.bar(); grip(to, sd, p, way, h, 'rope'); }
+    const e = part(t, 0.77, 0.83) * (1 - part(t, 0.965, 1)); if (e > 0) for (const hd of [1, -1]) { const p = HATCH.edge(-0.2 * hd * sd); grip(to, hd, p, HATCH.edge(0).sub(p).normalize(), e, 'rim'); }
+  };
+  function loadIn(h, l, r) {
+    const t = now(), o = j.o, e = part(t, 0.2, 0.33), s = lerp(0.55, j.fit, e), q = _q.setFromEuler(_e.set(0, j.face, 0, 'YXZ')), x = lerp(0.9, 0.33, part(t, 0.35, 0.49)), y = -0.176 + (j.size.y * j.fit) / 2 + 0.05 * (1 - part(t, 0.27, 0.35)); h.updateMatrixWorld(true);
+    const c = HATCH.at(x, y, HATCH.Z, j.side), p = c.clone().sub(_x.copy(j.mid).multiplyScalar(s).applyQuaternion(q)); o.position.copy(h.worldToLocal(p)).multiplyScalar(e); o.position.y += 0.05 * sin(PI * e); o.quaternion.identity().slerp(_qi.copy(h.quaternion).invert().multiply(q), e); o.scale.setScalar(s);
+    if (e > 0.85 !== !!j.real) { j.real = e > 0.85; if (j.real) o.traverse((m) => { delete m.onBeforeRender; delete m.onAfterRender; }); else RIG.vm(o); }   // from here on it is behind what is in front of it
+    // your hands go in with it as far as your arms do, and then let go
+    const off = part(t, 0.46, 0.54); for (const [g, d] of [[l, -1], [r, 1]]) { const a = here(c); _x.set(a[0] + d * ((j.size.x * s) / 2 + 0.01), a[1] - 0.03, -Math.min(a[2] - 0.05, 0.74)).applyQuaternion(_q).add(camera.position); g.position.lerp(_x, e); g.position.y -= 0.6 * off; g.visible = off < 0.98; }
+  }
+  // where it is you reach to. (With the view kept still your eyes stay up, and your hand goes down only as far as an arm does)
+  function reached() { const d = here(j.at); if (calm.matches) { d[1] = Math.max(d[1], -0.95); d[2] = Math.min(d[2], 0.55); } return d; }
+  // the case in your left hand, open from a to b: what comes back is where the next one goes, and how your hand gets there
+  function boxed(to, t, up, off, a, b) {
+    const L = [lerp(-0.3, -0.4, wide()), -0.5, 0.36], n = Math.min(j.n0, j.m.need - 1), c = hold3('case', loc(L), aimed(dir([0.06, 0, 1]), dir([0, 1, 0]))); c.visible = up > 0; c.position.y -= 0.45 * (1 - up * off); c.lid.rotation.x = -1.9 * part(t, a, a + 0.2) * (1 - part(t, b + 0.14, b + 0.28)); grip(to, -1, loc(L), dir([0.06, 0, 1]), up * off); stock(c, t > b ? n + 1 : n); j.in = t > b;
+    c.updateMatrixWorld(true); c.slot = c.localToWorld(new V3(...c.at[n])); const s = here(c.slot); c.to = [[b - 0.12, s[0] + 0.045, s[1] + 0.1, s[2] + 0.02, 0.9], [b, s[0] + 0.03, s[1] + 0.03, s[2] + 0.022, 1]]; c.b = b; return c;
+  }
+  // your right hand with a find between finger and thumb. at: where, and how far your forearm is turned (0: thumb up, 1: palm down), which is what
+  // says where the find sticks out. You turn it over once to see it, and let it down into its place
+  function pick(to, [x, y, z, a], k, held, t, c, from) {
+    const e = new V3(0.28 - x, -0.34 - y, -0.13 - z).normalize(), u = new V3(0, 1, 0).addScaledVector(e, -e.y).normalize(), l = new V3(-1, 0, 0).addScaledVector(e, e.x).addScaledVector(u, u.x).normalize(), h = u.multiplyScalar(cos(a * PI / 2)).addScaledVector(l, sin(a * PI / 2));
+    const p = loc([x, y, z]), way = dir([h.x, h.y, h.z]), q = aimed(way, dir([-e.x, -e.y, -e.z])); to(1, 'pinch', p, q, k, true); if (!held) return p;
+    const o = inHand(), n = part(t, c.b - 0.09, c.b); o.position.copy(p).addScaledVector(way, 0.036).lerp(c.slot, n); o.quaternion.copy(q); o.rotateZ(1.2 * sin(clamp((t - c.b + 0.56) / 0.4, 0, 1) * PI)); if (n > 0) o.quaternion.slerp(c.quaternion, n); o.scale.setScalar(lerp(from ? 0.4 + 0.75 * part(t, from, from + 0.1) : 1.15, 0.85, n)); return p;
+  }
+  // the case with the first n of what you have found in it
+  function stock(c, n) { const name = j.m.item; if (c.what !== name) { for (const o of c.put) c.remove(o); c.put = []; c.what = name; } while (c.put.length < n) { const o = small(name); o.position.set(...c.at[c.put.length]); o.scale.setScalar(0.85); o.rotation.y = rnd(0.25); c.add(o); c.put.push(o); } c.put.forEach((o, i) => { o.visible = i < n; }); }
+  function pitTo(k) { const g = j.pit; if (!g || j.pk === k) return; j.pk = k; g.visible = k > 0.01; const s = 0.35 + 0.65 * k; g.scale.set(s, Math.max(0.05, k), s); }
+  function spray(p, n, v, side) { const [r, g, b] = tone(0.62), sx = cos(j.face) * side, sz = -sin(j.face) * side; for (let i = 0; i < n; i++) smoke.emit(p.x + rnd(0.08), p.y + 0.04, p.z + rnd(0.08), rnd(0.7) + sx * 1.6 * v, (0.8 + Math.random() * 1.5) * v, rnd(0.7) + sz * 1.6 * v, r, g, b, 0.75, 0.025 + Math.random() * 0.05, 0.6 + Math.random() * 0.5, 7, 0, 0.3, 0); }
+
+  // what happens along the way, once each: [when, what]
+  const BEAT = {
+    scoop: [[0.34, () => { Sound.noiseHit(0.3, 1300, 420, 0.13, 'bandpass'); spray(j.at, 6, 0.6, 0); }], [0.48, () => { Sound.noiseHit(0.26, 900, 380, 0.1, 'bandpass'); spray(j.at, 6, 0.5, 0); }], [1.13, () => Sound.noiseHit(0.55, 3200, 1500, 0.07, 'bandpass')], [1.69, () => { Sound.beep(1900, 0.03, 0.05); Sound.thud(0.1); }]],
+    case: [[0.5, () => { Sound.thud(0.07); spray(j.at, 7, 0.5, 0); }], [1.34, () => { Sound.beep(1250, 0.03, 0.05); Sound.thud(0.05); }], [1.65, () => { Sound.beep(1900, 0.03, 0.04); Sound.thud(0.1); }]],
+    dig: [[0.9, () => Sound.thud(0.07)], [1.44, () => { Sound.beep(1250, 0.03, 0.05); Sound.thud(0.05); }], [1.69, () => { Sound.beep(1900, 0.03, 0.04); Sound.thud(0.1); }]],
+    take: [[0.24, () => Sound.thud(0.12)]],
+    install: [[0.05, () => { Sound.thud(0.12); Sound.noiseHit(0.5, 5200, 1400, 0.12, 'bandpass'); for (let i = 0; i < 14; i++) { const p = HATCH.at(0.62, rnd(0.25), HATCH.Z + rnd(0.4), j.side), v = dir([0, 0, -1]); smoke.emit(p.x, p.y, p.z, v.x * 0.9 + rnd(0.3), rnd(0.4), v.z * 0.9 + rnd(0.3), 0.85, 0.87, 0.9, 0.3, 0.03, 0.5, -0.2, 0, 1.6, 0); } }], [0.19, () => Sound.thud(0.14)], [0.36, () => Sound.noiseHit(0.42, 500, 900, 0.12, 'bandpass')], [0.49, () => Sound.thud(0.16)],
+      [0.54, () => { Sound.thud(0.2); for (const z of [-0.3, 0.3]) { const p = HATCH.at(0.4, -0.02, HATCH.Z + z, j.side), v = dir([0, 0, -1]); for (let i = 0; i < 12; i++) sparks.emit(p.x, p.y, p.z, v.x * (0.6 + Math.random() * 1.4) + rnd(0.8), 0.4 + Math.random(), v.z * (0.6 + Math.random() * 1.4) + rnd(0.8), 2.6, 1.7, 0.7, 1, 0.012, 0.4, 4, 0.5, 0, 0); } }], [0.64, () => Sound.noiseHit(0.16, 1800, 900, 0.12, 'bandpass')], [0.71, () => { Sound.thud(0.14); Sound.beep(880, 0.07, 0.06); setTimeout(() => Sound.beep(1320, 0.1, 0.06), 90); }], [0.86, () => Sound.noiseHit(0.34, 1200, 3200, 0.07, 'bandpass')], [0.965, () => { Sound.thud(0.24); Sound.noiseHit(0.25, 4200, 1500, 0.08, 'bandpass'); }]],
+  };
+
+  // ---------------------------------------------------------------- each frame
+  const now = () => (u < 1 ? u : 1 + w);
+  function frame(dt) {
+    if (!on) return;
+    if (!(state === 'playing' && pilot.mode === 'foot')) { finish(); return; }
+    if (on === 'take') { u = 1; w = Math.min(1, w + dt / j.K.T); }
+    else if (done) { if (u < 1) u = Math.min(1, u + dt * Math.max(1.15, 1 / 0.9)); else w = Math.min(1, w + dt / j.K.T); }
+    else { u += clamp(want - u, -dt / (j.K.back || 0.38), dt * 1.15); if (u <= 0 && !want) { finish(); return; } }
+    const t = now(), b = BEAT[on]; if (t > j.last) for (const [s, fn] of b) if (j.last < s && t >= s) fn(); j.last = t;
+    if (on === 'install') { const a = HATCH.at(lerp(2.05, lerp(1.72, 1.5, wide()), part(t, 0.2, 0.34)), 0, HATCH.Z, j.side); j.to = [a.x, a.z]; j.moved = false; }
+    // in to it, at a walk
+    if (j.to && !j.moved) { const f = foot.pos, dx = j.to[0] - f.x, dz = j.to[1] - f.z, d = Math.hypot(dx, dz), s = Math.min(d * damp(9, dt), 3.2 * dt); if (d < 0.02 || calm.matches || (done && (j.o ? w > 0.35 || foot.mv > 0.3 : u >= 1))) j.moved = true; else if (want || done) { f.x += (dx / d) * s; f.z += (dz / d) * s; } }
+    if (on === 'scoop') heap(Math.max(part(t, 0.34, 0.72), done ? 0 : 0)); else if (on === 'case') gather(part(t, 0.5, 0.64));
+    if (done) unstake(part(t, 1, 1.25));
+    if (w >= 1) finish();
+  }
+  // whatever it was is over, and nothing is left half done
+  function finish() {
+    if (!on) return; const o = j.it && j.it.obj;
+    if (on === 'scoop' && o) heap(done ? 1 : 0); if (on === 'case') gather(done ? 1 : 0); if (j.it && done) { unstake(1); if (o) o.userData.tick = null; } if (j.pit) { if (done) pitTo(1); else siteGroup.remove(j.pit); }
+    for (const n of shown) kit[n].visible = false; shown = []; if (piece) piece.visible = false; if (on === 'take' || on === 'install') settle(); HATCH.shut();
+    on = ''; u = w = want = dip = 0; done = false; j = null; body.k = 0;
+  }
+  // your eyes go down to it and up again, and your view to what you are doing, until you look somewhere yourself
+  function view(p, dt) {
+    if (!on) return; const t = now(), K = j.K, still = calm.matches, inst = on === 'install';
+    const k = still ? 0 : on === 'take' ? part(t, 1, 1.3) * (1 - part(t, 1.4, 1.95)) : part(t, 0.02, 0.26) * (1 - part(t, 1.05, 1.45)), e = on === 'dig' ? part(t, 0.74, 0.88) : 0, ln = (K.lean + 0.27 * e) * k;
+    if (inst) { const n = still ? 0 : lerp(0.05, 0.26, wide()) * (part(t, 0.3, 0.42) - 0.85 * part(t, 0.73, 0.81) + 0.85 * part(t, 0.87, 0.95)); p.x -= sin(F.yaw) * n; p.z -= cos(F.yaw) * n; }
+    dip = inst ? 0 : (K.low + 0.42 * e) * k; if (!inst) { p.y -= dip; p.x -= sin(F.yaw) * ln; p.z -= cos(F.yaw) * ln; }
+    if (j.yaw !== undefined && Math.abs(wrap(foot.yaw - j.yaw)) + Math.abs(foot.pitch - j.pitch) > 0.006) j.free = true;
+    if ((j.it || inst) && !still && !j.free && !(done && u >= 1) && (want || done)) { const f = damp(6, dt), a = j.face - (inst ? (0.3 - 0.06 * wide()) * part(t, 0.53, 0.6) * (1 - part(t, 0.72, 0.78)) * j.side : 0); foot.yaw += wrap(a - foot.yaw) * f; foot.pitch += ((j.look ?? K.look) - foot.pitch) * f; }
+    j.yaw = foot.yaw; j.pitch = foot.pitch;
+    const back = done && u >= 1 ? damp(9, dt) : 0; F.yaw += wrap(foot.yaw - F.yaw) * back; F.tip += (clamp(foot.pitch + 0.5, -0.3, 0.4) * 0.6 - F.tip) * back;
+    body.k = clamp(dip / 0.6, 0, 1); body.yaw = F.yaw; body.floor = foot.pos.y - 1.65; body.eye.copy(p);
+  }
+  function hands(to) { for (const n of shown) kit[n].visible = false; shown = []; if (!on || !RUN[on]) return; _q.setFromEuler(_e.set(F.tip, F.yaw, 0, 'YXZ')); RUN[on](to, now()); }
+
+  // ---------------------------------------------------------------- lifting what lay in the cave: it starts where it was, as big as it was, and comes up into your arms
+  function take(o) {
+    finish(); const p = new V3(), q = new THREE.Quaternion(), s = new V3(); o.updateWorldMatrix(true, false); o.matrixWorld.decompose(p, q, s); start('take', null, null); j.o = o; j.p0 = p; j.q0 = q; j.s0 = s.x; u = 1; done = true;
+    const dx = p.x - foot.pos.x, dz = p.z - foot.pos.z, d = Math.hypot(dx, dz), k = Math.max(0, d - j.K.far) / (d || 1); j.to = [foot.pos.x + dx * k, foot.pos.z + dz * k];
+  }
+  function settle() { const o = j.o; o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.setScalar(0.55); if (j.real) RIG.vm(o); }
+  // the load in your arms, after the rig has put it (and your two hands) where you carry it
+  function load(h, l, r) {
+    if (on === 'install') loadIn(h, l, r); if (on !== 'take') return; const t = w, e = part(t, 0.3, 0.94), o = j.o; h.updateMatrixWorld(true); _m.copy(h.matrixWorld).invert(); const q = _qi.copy(h.quaternion).invert();
+    o.position.copy(j.p0).applyMatrix4(_m).multiplyScalar(1 - e); o.position.y += 0.1 * sin(PI * e); o.quaternion.copy(q.multiply(j.q0)).slerp(new THREE.Quaternion(), e); o.scale.setScalar(lerp(j.s0, 0.55, e));
+    const c = h.localToWorld(o.position.clone()), k = part(t, 0.02, 0.3); for (const [g, sd] of [[l, -1], [r, 1]]) { _x.set(sd * 0.3, -0.03, 0.05).applyQuaternion(h.quaternion).add(c); g.position.lerpVectors(_x, g.position, Math.max(e, 1 - k)); g.position.y -= 0.4 * (1 - k); }
+  }
+  // ---------------------------------------------------------------- the can or the case as somebody else sees it, its middle at the middle
+  function prop(kind, m) { const g = new THREE.Group(), o = (g.o = new THREE.Group()), was = j; j = { m }; MAKE[kind](o); j = was; if (o.stream) o.stream.visible = false; o.position.x = kind === 'can' ? -0.118 : -0.048 - 0.026 * m.need; g.add(o); return g; }
+  // back at the ship with something new (fresh: what it is for) you put it in the hatch before you climb in. p: the figure of you; t: 0 to 1
+  let fresh = null, put = null;
+  function stow(p, t) {
+    const m = fresh, dust = m.item === 'moon dust', S = 1.35, beat = (at, fn) => { if (put.last < at && t >= at) fn(); }; if (!put) { put = prop(dust ? 'can' : 'case', m); put.last = -1; put.scale.setScalar(S); scene.add(put); if (dust) fillCan(put.o, MS.dust / DUST_NEED); }
+    const half = (dust ? 0.082 : 0.026 * m.need + 0.012) * S, hy = -0.178 + (dust ? 0.143 : 0.037) * S, Z = HATCH.Z; HATCH.set(1, part(t, 0, 0.15) * (1 - part(t, 0.78, 0.95)), { glow: part(t, 0.6, 0.66), grab: part(t, 0.52, 0.6), half: half + 0.01 });
+    const a = HATCH.at(1.62, 0, Z), b = HATCH.at(0.4, 0, Z), yaw = Math.atan2(a.x - b.x, a.z - b.z); a.y = footGround(a.x, a.z); HANDS.tidy(p); PILOT.pose({ walk: 0, sit: 0, torso: -0.06 - 0.26 * part(t, 0.12, 0.34) * (1 - part(t, 0.5, 0.62)) }); p.root.position.copy(a); p.root.rotation.set(0, yaw, 0); p.root.updateMatrixWorld(true);
+    put.rotation.y = yaw + (dust ? PI : 0); put.position.set(a.x - sin(yaw) * 0.4, a.y + 1.14, a.z - cos(yaw) * 0.4).lerp(HATCH.at(1.0, hy + 0.05 * (1 - part(t, 0.24, 0.32)), Z), part(t, 0.08, 0.3)).lerp(HATCH.at(0.33, hy, Z), part(t, 0.32, 0.5));
+    const off = 1 - part(t, 0.44, 0.56), shut = part(t, 0.7, 0.8) * (1 - part(t, 0.93, 1)); for (const A of p.arms) for (const [q, k] of [[_x.set(cos(yaw) * A.sd * half, 0, -sin(yaw) * A.sd * half).add(put.position), off], [shut > 0 ? HATCH.edge(-0.2 * A.sd) : null, shut]]) if (q && k > 0) { const v = A.sh.parent.worldToLocal(q.clone()).sub(A.sh.position), n = 0.51 / -(A.el.position.y + A.hand.position.y); HANDS.reach(A, HANDS.arm(A.sd * v.x * n, v.y * n, -v.z * n, 0.3), k); }
+    beat(0, () => { Sound.thud(0.12); Sound.noiseHit(0.4, 5200, 1400, 0.1, 'bandpass'); }); beat(0.32, () => Sound.noiseHit(0.3, 500, 900, 0.1, 'bandpass')); beat(0.56, () => { Sound.thud(0.18); Sound.beep(880, 0.07, 0.06); }); beat(0.94, () => Sound.thud(0.22)); put.last = t;
+  }
+  function stowed() { if (!put) return; scene.remove(put); put.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); put = null; HANDS.tidy(PILOT.get()); HATCH.shut(); }
+  const aboard = () => { finish(); stowed(); fresh = null; };
+  return {
+    glide, prop, fill: fillCan, stow, stowed, aboard, get fresh() { return !!fresh && !calm.matches; }, hold, got, take, load, frame, view, hands, finish, get on() { return on; }, get u() { return on ? now() : 0; }, get busy() { return !!on && !!want && !done; }, get full() { return !!on && now() < 1.8; }, get body() { return on && body.k > 0.01 ? body : null; },
+    get level() { return on === 'scoop' ? j.level ?? j.l0 : clamp(MS.dust / DUST_NEED, 0, 1); }, get slots() { const m = on ? j.m : SITE && SITE.m, n = m && MS.got[m.id] ? MS.got[m.id].length : 0; return on === 'case' || on === 'dig' ? j.n0 + (j.in ? 1 : 0) : n; }, get sink() { return on === 'scoop' ? j.sink || 0 : 0; }, get piece() { return piece && piece.visible ? piece : null; }, get open() { return HATCH.open; }, get side() { return HATCH.side; },
+    // where on the screen you are working, from 0 to 1 across and down
+    spot() { if (!j || !(j.it || j.side)) return null; const v = (j.side ? HATCH.at(0.5, 0.05, HATCH.Z, j.side) : j.at.clone()).project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; },
+  };
+})();
+
 // ============================================================ inside the station: the hangar bay, the two consoles, and getting in and out
 // Docking flies the glider in through the bay doors onto a turntable. You climb out down a rolling stair and walk over to
 // the Suit console or the Ship console. Boarding again climbs you back in, and the glider launches out through the doors.
@@ -24663,7 +25074,7 @@ const HAB = (() => {
     for (let i = 0; i < 7; i++) box(0.62, 2.1, 0.5, lockM, -1.95 + i * 0.65, 1.05, L / 2 - 0.3);
     box(4.4, 0.08, 0.45, paint, 0, 0.48, L / 2 - 1.3); for (const x of [-1.9, 1.9]) box(0.08, 0.46, 0.4, dark, x, 0.23, L / 2 - 1.3);
     const crateTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#c4672a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7a3c14'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); g.beginPath(); g.moveTo(14, 14); g.lineTo(w - 14, h - 14); g.stroke(); g.fillStyle = 'rgba(20,12,6,0.8)'; g.font = '700 30px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('SUNFALL', w / 2, h / 2 - 20); g.font = '600 18px ui-monospace, Menlo, monospace'; g.fillText('SPARES · 240 KG', w / 2, h / 2 + 30); });
-    const crateM = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.75 });
+    const crateM = (parts.crateM = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.75 }));
     parts.boxes = [];
     for (const [x, y, z, s, r] of [[10.6, 0.6, -12, 1.2, 0.1], [11.0, 0.6, -10.6, 1.2, -0.05], [10.7, 1.8, -11.3, 1.2, 0.3], [10.8, 0.5, 4.5, 1.0, 0.2], [-10.9, 0.55, 14.5, 1.1, -0.2]]) {
       const c = box(s, s, s, crateM, x, y, z); c.rotation.y = r;
@@ -24775,7 +25186,7 @@ const HAB = (() => {
     } else {
       const s = (t - 4.6) / 1.8; _v.set(lerp(11, 8.8, s), lerp(8.6, 7.2, s), lerp(14, 10.5, s)); shot(_v, V(PAD.x + 1, 1.2, PAD.z - 0.5), 50);
     }
-    if (t >= 6.4) { phase = 'egress'; t = 0; for (const k2 in ev) delete ev[k2]; }
+    if (t >= 6.4) { if (due('dust').length && !still.matches) { show('dust', 'egress'); return; } pay(due('dust')); phase = 'egress'; t = 0; for (const k2 in ev) delete ev[k2]; }
   }
   // ---- climbing out: the canopy lifts, you stand, step over the sill onto the stair and walk down to the deck
   const PLAT = () => V(PLAT_X, stairY(PLAT_X), STB.z), FOOT = () => V(STB.x + 0.6, PAD.y, STB.z);
@@ -24885,6 +25296,7 @@ const HAB = (() => {
   function closeConsole() {
     if (phase !== 'console') return;
     $('station').hidden = true; $('suitDock').hidden = true; $('gearDock').hidden = true; phase = 'walk'; cons = null; quietMouse(); Sound.beep(880, 0.05, 0.05);
+    if (due('ship').length && !still.matches) show('ship', ''); else { if (due('ship').length) { UPVIS.flash(); UPVIS.update(0.001); pay(due('ship')); } wear(due('suit', 'gear')); }
   }
   function consoleCam(dt) {
     // turn to face the screen while you use it
@@ -24893,11 +25305,120 @@ const HAB = (() => {
     foot.yaw += d * damp(5, dt); foot.pitch += (-0.42 - foot.pitch) * damp(5, dt);
     camera.position.copy(H.pos); camera.rotation.set(foot.pitch, foot.yaw, 0, 'YXZ');
   }
+  // ---- deliveries. What you hand in or buy counts at once; then a courier drone comes for it, or brings it and puts it on.
+  // owed: what you have yet to be told is done. Skip it, or leave, and you are told all the same
+  const owed = [], still = matchMedia('(prefers-reduced-motion: reduce)'), CR = V(-2.9, PAD.y, PAD.z - 2.7), _b = V(0, 0, 0), _c = V(0, 0, 0), _b3 = new THREE.Box3();
+  let job = null, fit = null, next = '', drone = null, crate = null, glow = null;
+  const due = (...kinds) => owed.filter((q) => kinds.includes(q.kind)), once = (s, n, fn) => { if (t >= s && !ev[n]) { ev[n] = true; fn(); } };
+  function owe(kind, key, done, what) {
+    const tell = typeof done === 'string' ? () => popup(done, 'teal') : done; if (!on && kind !== 'dust') { tell(); return; }
+    const q = owed.find((o) => o.kind === kind && o.key === key); if (q) q.tell = tell; else owed.push({ kind, key, tell }); if (what) popup(`${what} · on its way`, 'teal');
+  }
+  function pay(list) { const many = list.filter((q) => q.kind !== 'dust' && owed.includes(q)); if (many.length > 3) { for (const q of many) owed.splice(owed.indexOf(q), 1); popup(`${many.length} upgrades ${many.every((q) => q.kind === 'ship') ? 'installed' : 'fitted'}`, 'teal'); } for (const q of list) { const i = owed.indexOf(q); if (i >= 0) { owed.splice(i, 1); q.tell(); } } }
+  const lay = (p, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; }, bx = (x, y, z) => new THREE.BoxGeometry(x, y, z), tube = (a, b, h, n = 24, open = false) => new THREE.CylinderGeometry(a, b, h, n, 1, open);
+  // the drone: a body with a visor, four fans in rings, two claws underneath, and beams to steer things with
+  function courier() {
+    if (drone) return drone; const g = (drone = new THREE.Group()), M = ship.mats, PI = Math.PI, black = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.25, metalness: 0.4, side: THREE.DoubleSide }), orange = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.5 });
+    glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 3, 2.7) }); const blur = new THREE.MeshBasicMaterial({ color: 0x0b0c0e, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide });
+    lay(g, new THREE.CapsuleGeometry(0.17, 0.26, 8, 24).rotateX(PI / 2), M.hull).scale.y = 0.74; lay(g, tube(0.1745, 0.1745, 0.07, 32, true).rotateX(PI / 2), orange, 0, 0, 0.08).scale.y = 0.74; lay(g, new THREE.SphereGeometry(0.174, 24, 14, 0, PI * 2, 0, 1.05).rotateX(-PI / 2), black, 0, 0, -0.131).scale.y = 0.74;
+    for (const x of [-0.05, 0.05]) lay(g, new THREE.SphereGeometry(0.017, 12, 8), glow, x, 0.012, -0.292); lay(g, new THREE.TorusGeometry(0.06, 0.008, 8, 24).rotateX(PI / 2), glow, 0, -0.122, 0); lay(g, tube(0.05, 0.065, 0.04), black, 0, -0.125, 0);
+    g.fans = []; for (const x of [1, -1]) for (const z of [1, -1]) {
+      const f = new THREE.Group(); f.position.set(x * 0.4, 0.05, z * 0.33); g.add(f); lay(f, new THREE.TorusGeometry(0.17, 0.022, 10, 32).rotateX(PI / 2), M.hull, 0, 0.022); lay(f, tube(0.18, 0.162, 0.07, 32, true), black, 0, -0.014); lay(f, tube(0.026, 0.034, 0.07), M.metal); lay(f, new THREE.CircleGeometry(0.158, 28).rotateX(-PI / 2), blur, 0, 0.016); lay(f, bx(0.33, 0.012, 0.016), M.metal, 0, -0.03); lay(f, new THREE.SphereGeometry(0.013, 8, 6), glow, x * 0.19, 0.022);
+      const r = lay(f, bx(0.31, 0.005, 0.026), black, 0, 0.012); lay(r, bx(0.026, 0.005, 0.31), black); r.w = x * z * 38; g.fans.push(r); lay(g, bx(0.3, 0.036, 0.055), M.carbon, x * 0.2, 0.03, z * 0.165).rotation.y = -Math.atan2(z * 0.33, x * 0.4);
+    }
+    g.jaws = [1, -1].map((s) => { const c = new THREE.Group(); c.position.set(s * 0.05, -0.12, 0); c.s = s; g.add(c); lay(c, bx(0.022, 0.14, 0.05), M.metal, s * 0.036, -0.052, 0).rotation.z = s * 0.55; lay(c, bx(0.02, 0.12, 0.07), black, s * 0.052, -0.158, 0).rotation.z = -s * 0.32; return c; });
+    const beam = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 1.3, 1.15), vertexColors: true, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), cone = tube(0.012, 0.13, 1, 24, true).translate(0, -0.5, 0);
+    cone.setAttribute('color', new THREE.Float32BufferAttribute([...Array(cone.attributes.position.count * 3)].map((_, i) => (cone.attributes.position.getY(Math.floor(i / 3)) < -0.5 ? 0.05 : 1)), 3)); g.beams = [0, 1, 2].map(() => { const o = lay(hs, cone, beam); o.visible = false; return o; });
+    g.rotation.order = 'YXZ'; g.visible = false; hs.add(g); return g;
+  }
+  // it flies at p, facing yaw, leaning into the way it goes; open: its claws
+  function fly(p, yaw, dt, size, open) {
+    const g = courier(), d = Math.max(dt, 0.004), s = Math.sin(yaw), c = Math.cos(yaw); _b.copy(p).sub(g.position).divideScalar(d); if (!g.visible) { _b.set(0, 0, 0); g.rotation.set(0, yaw, 0); g.visible = true; } g.position.copy(p); g.position.y += 0.02 * size * Math.sin(time * 4.1); g.scale.setScalar(size);
+    const q = damp(7, dt), a = clamp((-_b.x * s - _b.z * c) * -0.07, -0.42, 0.42), b = clamp((_b.x * c - _b.z * s) * -0.07, -0.42, 0.42); g.rotation.x += (a - g.rotation.x) * q; g.rotation.z += (b - g.rotation.z) * q; g.rotation.y = yaw;
+    for (const r of g.fans) r.rotation.y += r.w * dt; for (const w of g.jaws) w.rotation.z = w.s * 0.75 * open; for (const o of g.beams) o.visible = false; return g;
+  }
+  function aim(i, to) { const o = drone.beams[i % 3]; o.position.copy(drone.position); o.position.y -= 0.13 * drone.scale.x; _b.copy(to).sub(o.position); o.scale.set(1, Math.max(0.01, _b.length()), 1); o.quaternion.setFromUnitVectors(_c.set(0, -1, 0), _b.normalize()); o.visible = true; }
+  // the crate it brings: two flaps on top, each with a bar for the claws to hold them shut by, and light inside
+  function crated() {
+    if (crate) return crate; const g = (crate = new THREE.Group()), m = parts.crateM, M = ship.mats; courier();
+    for (const s of [1, -1]) { lay(g, bx(0.95, 0.5, 0.04), m, 0, 0.25, s * 0.31); lay(g, bx(0.04, 0.5, 0.58), m, s * 0.455, 0.25, 0); for (const z of [1, -1]) lay(g, bx(0.07, 0.52, 0.07), M.metal, s * 0.46, 0.26, z * 0.315); } lay(g, bx(0.88, 0.02, 0.6), M.carbon, 0, 0.03); lay(g, bx(0.7, 0.012, 0.42), glow, 0, 0.045);
+    g.flaps = [1, -1].map((s) => { const c = new THREE.Group(); c.position.set(0, 0.5, s * 0.33); c.s = s; g.add(c); lay(c, bx(0.95, 0.03, 0.325), m, 0, 0.015, -s * 0.1625); lay(c, bx(0.34, 0.05, 0.028), M.metal, 0, 0.055, -s * 0.3); return c; }); hs.add(g); return g;
+  }
+  // what goes inside the hull, or into your suit: a white unit with a band of light
+  const unit = () => { const g = new THREE.Group(); courier(); lay(g, bx(0.17, 0.11, 0.26), ship.mats.hull); lay(g, bx(0.176, 0.028, 0.266), glow); lay(g, bx(0.1, 0.118, 0.12), ship.mats.black); hs.add(g); return g; };
+  const burst = (p, n) => { for (let i = 0; i < n; i++) sparks.emit(p.x, p.y, p.z, rnd(2.4), 0.5 + Math.random() * 2.2, rnd(2.4), 3, 1.9, 0.8, 1, 0.02 + Math.random() * 0.02, 0.35 + Math.random() * 0.4, 6, 0.6, 0, 1); };
+  const lens = (f) => f * (1 + 0.75 * clamp(1 - camera.aspect, 0, 0.6));   // (wider on a screen held upright)
+
+  function show(kind, then) {
+    endFit(); phase = 'deliver'; t = 0; next = then; for (const q in ev) delete ev[q]; $('habSkip').hidden = false; $('habHud').hidden = true; flashFade(); FX.ring = FX.beacon = 1; courier().visible = false;
+    job = { kind, list: due(kind), bits: [], T: 3.9 }; Sound.noiseHit(1.3, 700, 1100, 0.07, 'bandpass'); if (kind === 'dust') { job.can = CARGO.prop('can'); CARGO.fill(job.can.o, 1, true); job.can.scale.setScalar(1.45); hs.add(job.can); return; }
+    // what is new on her, piece by piece; an upgrade that looks the same as before is a unit or two that go inside
+    const S = UPVIS.S, was = job.list.map((q) => S[q.key] && S[q.key].groups[0]), mid = V(0, 0, 0); UPVIS.flash(); UPVIS.update(0.001); ship.root.updateMatrixWorld(true); crated().visible = true;
+    job.list.forEach((q, i) => {
+      const s = S[q.key]; if (!s) return; const l = (q.key === 'drones' ? s.groups : s.groups.flatMap((g) => g.children)).filter((o) => o.visible).map((o) => { const at = _b3.setFromObject(o).getCenter(V(0, 0, 0)); return { o, q, at, mid: o.parent.worldToLocal(at.clone()), p: o.position.clone(), r: o.quaternion.clone(), s: o.scale.clone() }; });
+      if (s.groups[0] !== was[i] && l.length) job.bits.push(...l); else for (let n = 0; n < clamp(l.length, 1, 2); n++) { const at = l.length ? l[Math.floor((n + 0.5) * l.length / 2) % l.length].at : V(-0.3, SH_Y + 0.15, PAD.z - 0.4); job.bits.push({ o: unit(), q, at, mid: at.clone(), p: at.clone(), r: new THREE.Quaternion(), s: V(1, 1, 1), inn: true }); }
+    });
+    const n = job.bits.length, span = clamp(0.3 * n, 0.5, 2.7); job.bits.forEach((c, i) => { c.t = 1.5 + (span * i) / Math.max(1, n); c.o.visible = false; c.spin = V(rnd(1), 1, rnd(1)).normalize(); mid.addScaledVector(c.at, 1 / n); }); job.T = 1.5 + span + 1.25;
+    job.back = mid.z > PAD.z + 1; CR.set(-2.9, PAD.y, PAD.z + (job.back ? 4.4 : -2.7));   // (the crate is put down on the side you look from)
+    job.cam = job.back ? [V(-7.6, mid.y < 1.2 ? 1.6 : 3.6, PAD.z + 7.6), V(-1, 1.05, PAD.z + 1)] : [V(-7.3, mid.y < 1.2 ? 1.2 : 3.2, PAD.z - 7), V(-0.9, 1.25, PAD.z - 0.6)];
+  }
+  // one piece on its way from the crate (u 0) to its place (1): its middle goes over there in an arc while it turns and grows
+  function bring(c, u, f) {
+    const e = ease(u); _q.setFromAxisAngle(c.spin, (1 - e) * 2.6); c.o.visible = true; c.o.quaternion.copy(_q).multiply(c.r); c.o.scale.copy(c.s).multiplyScalar(f); _b.set(CR.x, CR.y + 0.45, CR.z); c.o.parent.worldToLocal(_b); _b.lerp(c.mid, e); _b.y += Math.sin(Math.PI * u) * (0.55 + Math.max(0, c.at.x + 0.6) * 0.45);
+    _v2.copy(_b); c.o.parent.localToWorld(_v2); c.o.position.copy(_b).sub(_b.copy(c.mid).sub(c.p).multiplyScalar(f).applyQuaternion(_q)); return _v2;
+  }
+  function deliver(dt) {
+    const j = job; if (j.kind === 'dust') {
+      // out of the hatch on her left the incubator slides, and the drone takes it from there
+      const sd = -1, Z = HATCH.Z, s = 1.45, out = k(0.8, 1.4), up = k(1.95, 3.9), y = -0.178 + 0.143 * s; ship.root.updateMatrixWorld(true); HATCH.set(sd, k(0.15, 0.65) * (1 - k(2.5, 3.1)), { grab: 1 - k(0.6, 0.8), half: 0.14, glow: k(1.6, 1.8) });
+      const a = HATCH.at(1.0, y, Z, sd), [x, h, z] = CARGO.glide(t, [[0, -6.4, 5.4, 1.5], [1.25, a.x - 0.1, a.y + 1.35, a.z], [1.7, a.x, a.y + 0.49, a.z], [1.95, a.x, a.y + 0.49, a.z], [2.6, a.x - 0.5, a.y + 1.45, a.z - 0.1], [3.9, a.x - 1.6, a.y + 3.3, a.z + 8.5]]);
+      const d = fly(_v.set(x, h, z), lerp(-1.2, -3, up), dt, 1, 1 - k(1.72, 1.9)), c = j.can; if (t < 1.9) c.position.copy(HATCH.at(lerp(0.33, 1.0, out), y, Z, sd)); else { c.position.copy(d.position); c.position.y -= 0.49; } c.rotation.y = -Math.PI / 2 - 0.9 * up;
+      once(0.15, 'a', () => { Sound.thud(0.12); Sound.noiseHit(0.5, 5200, 1400, 0.12, 'bandpass'); for (let i = 0; i < 9; i++) { const p = HATCH.at(0.6, rnd(0.2), Z + rnd(0.4), sd); puff(p.x, p.y, p.z, -1.6 - Math.random(), rnd(0.5), rnd(0.8), 0.3, 0.33, 0.36); } }); once(0.8, 'b', () => Sound.noiseHit(0.5, 500, 900, 0.1, 'bandpass')); once(1.86, 'c', () => { Sound.thud(0.2); Sound.beep(880, 0.07, 0.06); }); once(2.05, 'd', () => pay(j.list)); once(3.05, 'e', () => Sound.thud(0.22));
+      _v2.copy(HATCH.at(0.85, 0.1, Z, sd)).lerp(c.position, 0.62 * k(1.95, 3.1)); shot(V(-4.5 - 0.3 * up, 2.5 + 0.1 * up, a.z - 3.3), _v2, lens(42));
+    } else {
+      // it sets the crate down beside her and rises; the flaps open, and it steers each piece to where it belongs
+      const q = j.back ? -1 : 1, [x, h, z] = CARGO.glide(t, [[0, CR.x - 3.6, 5.6, CR.z + q * 11], [1.0, CR.x, CR.y + 1.5, CR.z], [1.22, CR.x, CR.y + 0.97, CR.z], [1.36, CR.x, CR.y + 0.97, CR.z], [1.95, CR.x + 0.3, CR.y + 3.1, CR.z + q * 0.5], [j.T, CR.x + 0.5, CR.y + 2.95, CR.z + q * 0.9]]), d = fly(_v.set(x, h, z), lerp(j.back ? 3.5 : -0.35, j.back ? 5.5 : -2.4, k(1.3, 2)), dt, 1.5, k(1.24, 1.36)), down = t >= 1.24;
+      crate.position.copy(down ? CR : d.position); if (!down) crate.position.y -= 0.97; crate.rotation.set(down ? 0 : d.rotation.x * 0.6, 0.35, down ? 0 : d.rotation.z * 0.6); for (const f of crate.flaps) f.rotation.x = f.s * 2.3 * k(1.38, 1.62);
+      once(1.24, 'a', () => { Sound.thud(0.34); for (let i = 0; i < 14; i++) { const a = Math.random() * 6.3; puff(CR.x + Math.cos(a) * 0.5, CR.y + 0.1, CR.z + Math.sin(a) * 0.4, Math.cos(a) * 2.4, 0.3, Math.sin(a) * 2.4, 0.3, 0.32, 0.35); } }); once(1.4, 'b', () => { Sound.beep(1100, 0.06, 0.05); Sound.noiseHit(0.3, 1400, 2600, 0.07, 'bandpass'); });
+      j.bits.forEach((c, i) => {
+        const u = (t - c.t) / 0.78; if (u <= 0) return; if (!c.go) { c.go = true; Sound.noiseHit(0.5, 600, 1500, 0.04, 'bandpass'); }
+        if (u < 1) { aim(i, bring(c, u, lerp(0.22, 1, k(c.t, c.t + 0.5)) * (c.inn ? 1 - 0.9 * k(c.t + 0.6, c.t + 0.78) : 1))); return; }
+        if (!c.in) { c.in = true; burst(c.at, c.inn ? 16 : 9); Sound.thud(0.16); Sound.noiseHit(0.12, 3200, 1600, 0.07, 'bandpass'); if (!j.bits.some((b) => b.q === c.q && !b.in)) { pay([c.q]); Sound.chime(8); } }
+        if (c.inn) c.o.visible = false; else bring(c, 1, 1 + 0.22 * Math.exp(-9 * (u - 1)) * Math.cos(22 * (u - 1)));
+      });
+      const [from, to] = j.cam; shot(_v.copy(from).addScaledVector(_c.set(from.z - to.z, 0, to.x - from.x).normalize(), 0.5 * (t / j.T - 0.5)), to, lens(42));
+    }
+    if (t >= j.T) delivered();
+  }
+  // it is over, or you have skipped it: everything is where it belongs, and you go on with what you were at
+  function endShow() {
+    if (job) { const j = job; job = null; for (const c of j.bits) { if (c.inn) hs.remove(c.o); else { c.o.visible = true; c.o.position.copy(c.p); c.o.quaternion.copy(c.r); c.o.scale.copy(c.s); } } for (const q of j.list) if (UPVIS.S[q.key]) UPVIS.S[q.key].pop = -1; if (j.can) hs.remove(j.can); HATCH.shut(); pay(j.list); FX.ring = FX.beacon = 0; }
+    if (drone && !fit) { drone.visible = false; for (const o of drone.beams) o.visible = false; } if (crate) crate.visible = false;
+  }
+  function delivered() {
+    endShow(); flashFade(); if (next === 'board') { phase = 'walk'; launch(); return; } t = 0; for (const q in ev) delete ev[q]; if (next === 'egress') { phase = 'egress'; return; }
+    phase = 'walk'; $('habSkip').hidden = true; $('habHud').hidden = false; camera.fov = 72; camera.updateProjectionMatrix(); quietMouse();
+  }
+  // ---- what you wear or carry is brought to you where you stand, and you can walk on meanwhile
+  const WHERE = { legs: [0.13, -1.15, 0.2], jump: [-0.13, -1.25, 0.2], grip: [0.13, -1.4, 0.2], swim: [-0.13, -1.4, 0.2], thrust: [0.3, -0.12, -0.15], oxygen: [-0.3, -0.12, -0.15], lamp: [0.16, 0.2, 0.2], haptic: [0.24, 0.12, 0.22] };
+  function wear(list) {
+    endFit(); if (!list.length) return; if (still.matches) { pay(list); return; }
+    fit = { t: 0, list, yaw: foot.yaw, p: foot.pitch, mods: list.slice(-3).map((q) => { const o = unit(); o.to = WHERE[q.key] || [0.05, -0.5, 0.25]; return o; }), ring: lay(hs, new THREE.TorusGeometry(0.52, 0.007, 8, 64).rotateX(Math.PI / 2), courier() && glow) }; drone.visible = false; Sound.noiseHit(0.9, 900, 1500, 0.05, 'bandpass');
+  }
+  function wearing(dt) {
+    if (!fit) return; const w = (fit.t += dt), s = (a, b) => ease(clamp((w - a) / (b - a), 0, 1)), end = 1.95 + 0.22 * (fit.mods.length - 1); let d = foot.yaw - fit.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); fit.yaw += d * damp(4, dt); fit.p += (foot.pitch - fit.p) * damp(4, dt); const slim = clamp(camera.aspect, 0.4, 1), lift = 0.8 * Math.tan(clamp(fit.p, -0.6, 0.4));
+    const c = Math.cos(fit.yaw), n = Math.sin(fit.yaw), at = (r, u, f) => V(H.pos.x + c * r - n * f, H.pos.y + u, H.pos.z - n * r - c * f), [r, u, f] = CARGO.glide(w, [[0, 2.4, 1.5, 3.4], [0.85, 0.36 * slim * slim, 0.2, 1.7 - 0.4 * slim], [end, 0.3 * slim * slim, 0.17, 1.65 - 0.4 * slim], [end + 1.05, -2.6, 2, 3.6]]), g = fly(at(r, u + f * lift, f), fit.yaw + Math.PI, dt, 0.5, s(0.98, 1.12));
+    fit.mods.forEach((m, i) => { const a = 1.1 + 0.22 * i, e = s(a, a + 0.8), from = _v.copy(g.position); from.y -= 0.13; m.visible = (!i || w > a) && e < 1; m.position.copy(from).lerp(at(...m.to), e); m.position.y += 0.08 * Math.sin(Math.PI * e); m.scale.setScalar(0.5 - 0.22 * e); m.rotation.set(0.5 * e, fit.yaw + Math.PI + 3 * e, 0); if (e > 0 && e < 1 && i < 3) aim(i, m.position); });
+    const o = fit.ring, v = w < end ? lerp(0.32, -1.5, s(0.75, 1.6)) : lerp(-1.5, 0.32, s(end, end + 0.4)); o.visible = (w > 0.75 && w < 1.6) || (w > end && w < end + 0.4); o.position.set(H.pos.x, H.pos.y + v, H.pos.z);
+    if (w > 0.75 && !fit.hum) { fit.hum = true; Sound.noiseHit(0.8, 1200, 2400, 0.05, 'bandpass'); } if (w >= end && !fit.told) { fit.told = true; pay(fit.list); Sound.thud(0.12); Sound.chime(8); } if (w >= end + 1.05) endFit();
+  }
+  function endFit() { if (!fit) return; const f = fit; fit = null; hs.remove(f.ring, ...f.mods); drone.visible = false; for (const o of drone.beams) o.visible = false; pay(f.list); }
+
   // ---- boarding: back up the stair, into the seat, canopy down, then out through the doors
   function launch() {
     if (!on) { undock(); return; }
-    if (phase === 'board' || phase === 'launch') return;
-    $('station').hidden = true; $('suitDock').hidden = true; $('gearDock').hidden = true; cons = null;
+    if (phase === 'board' || phase === 'launch' || phase === 'deliver') return;
+    $('station').hidden = true; $('suitDock').hidden = true; $('gearDock').hidden = true; cons = null; endFit(); pay(due('suit', 'gear')); if (due('ship').length && !still.matches) { show('ship', 'board'); return; } pay(due('ship'));
     phase = 'board'; t = 0; for (const k2 in ev) delete ev[k2];
     flashFade(); $('habHud').hidden = true; $('habSkip').hidden = false;
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { /* ignore */ } }
@@ -24941,7 +25462,8 @@ const HAB = (() => {
     if (t >= 4.1) { flashFade(); undock(); }
   }
   function skip() {
-    if (phase === 'arrive' || phase === 'egress') { pilot.gear = true; pilot.gearT = 1; startWalk(FOOT(), yawTo(FOOT(), V(0, 0, 12))); flashFade(); }
+    if (phase === 'deliver' && next !== 'egress') { delivered(); return; }
+    if (phase === 'arrive' || phase === 'egress' || phase === 'deliver') { endShow(); pay(due('dust')); pilot.gear = true; pilot.gearT = 1; startWalk(FOOT(), yawTo(FOOT(), V(0, 0, 12))); flashFade(); }
     else if (phase === 'board' || phase === 'launch') { flashFade(); undock(); }
   }
 
@@ -24974,6 +25496,8 @@ const HAB = (() => {
     else if (phase === 'console') consoleCam(dt);
     else if (phase === 'board') boarding(dt);
     else if (phase === 'launch') launching(dt);
+    else if (phase === 'deliver') deliver(dt);
+    wearing(dt); if (phase !== 'walk' && phase !== 'console' && phase !== 'deliver') UPVIS.update(dt);   // (her own drones come down onto her wings)
     if (phase !== 'egress' && phase !== 'board') placeGlider();
     life(dt);
   }
@@ -24997,12 +25521,12 @@ const HAB = (() => {
     on = true; phase = 'arrive'; t = 0; cons = null; for (const k2 in ev) delete ev[k2];
     parent0 = ship.root.parent; hs.add(ship.root); ship.root.visible = true; ship.root.scale.setScalar(0.95);
     near0 = camera.near; fov0 = camera.fov; camera.near = 0.05; camera.up.set(0, 1, 0); camera.updateProjectionMatrix();
-    renderPass.scene = hs;
+    renderPass.scene = hs; hs.add(sparks.pts);
     pilot.gear = true; pilot.gearT = 0; P.bank = 0; P.sx = 0; P.sy = 0;
     headHidden = false; setCanopy(0); FX.stair = 6; FX.door = 0;
     reentryT = 0; plasma.visible = false;
     // build every shader the bay needs now, under the flash, so the pilot climbing out later doesn't stall a frame
-    { const p = PILOT.get(); if (p.root.parent !== hs) hs.add(p.root); p.root.visible = true; try { renderer.compile(hs, camera); } catch (e) { /* compiled lazily instead */ } p.root.visible = false; }
+    { const p = PILOT.get(); if (p.root.parent !== hs) hs.add(p.root); p.root.visible = true; crated().visible = false; if (due('dust').length) HATCH.set(-1, 0.01); try { renderer.compile(hs, camera); } catch (e) { /* compiled lazily instead */ } HATCH.shut(); p.root.visible = false; }
     parts.signM.map.dispose(); parts.signM.map = signTex('HANGAR 1', DOCK.name); parts.signM.needsUpdate = true;
     $('habWhere').textContent = `Hangar 1 · ${DOCK.name}`;
     $('habKeys').textContent = isTouch ? 'Left thumb walks · drag on the right to look · Jump button jumps' : 'WASD walk · mouse look · Space jump · E use · Enter undock';
@@ -25013,7 +25537,7 @@ const HAB = (() => {
   function exit() {
     if (!on) return;
     on = false; phase = 'off';
-    renderPass.scene = scene;
+    renderPass.scene = scene; scene.add(sparks.pts); endShow(); endFit(); pay(owed.slice());
     (parent0 || scene).add(ship.root); ship.root.scale.setScalar(0.95); ship.root.rotation.set(0, 0, 0);
     hideFig(); headHidden = false; setCanopy(0);
     pilot.gear = false; pilot.gearT = 0;
@@ -25024,7 +25548,7 @@ const HAB = (() => {
   }
   addEventListener('keydown', (e) => {
     if (!on || e.repeat) return;
-    if (phase === 'arrive' || phase === 'egress' || phase === 'board' || phase === 'launch') { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); skip(); } return; }
+    if (phase === 'arrive' || phase === 'egress' || phase === 'board' || phase === 'launch' || phase === 'deliver') { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); skip(); } return; }
     if (e.code === 'KeyE') { e.preventDefault(); act(); }
     else if (e.code === 'Escape' && phase === 'console') { e.preventDefault(); closeConsole(); }
     else if (e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); launch(); }
@@ -25035,7 +25559,7 @@ const HAB = (() => {
   $('suitBack').addEventListener('click', closeConsole);
   $('gearBack').addEventListener('click', closeConsole);
   return {
-    enter, exit, update, post, act, launch, skip, closeConsole, openConsole,
+    enter, exit, update, post, act, launch, skip, closeConsole, openConsole, owe, get fitting() { return !!fit; },
     get on() { return on; }, get phase() { return phase; }, get t() { return t; }, set t(v) { t = v; },
     walking: () => on && phase === 'walk', H, scene: hs, spot, CONS, PAD, STB,
   };
@@ -25058,7 +25582,7 @@ const EGR = (() => {
     return out.copy(c);
   }
   function begin(kd) {
-    kind = kd; t = 0; ev = {};
+    kind = kd; t = kd === 'in' && CARGO.fresh ? -1.9 : 0; ev = {};
     cam0.copy(camera.position); q0.copy(camera.quaternion); fov0 = camera.fov;
     state = 'egress';
     $('prompt').hidden = true; actBtn.hidden = true; sprintBtn.hidden = true; jumpBtn.hidden = true; helmBtn.hidden = true; jetEl.hidden = true;
@@ -25107,8 +25631,11 @@ const EGR = (() => {
         camera.quaternion.slerpQuaternions(qa, qb, s); camera.fov = lerp(55, 72, s); camera.updateProjectionMatrix();
       }
       if (t >= 3.2) finish();
+    } else if (t < 0) {
+      headHidden = true; setCanopy(1); fig.root.visible = true; CARGO.stow(fig, 1 + t / 1.9);
+      const c = w(L(3.3, 0.72, -3.9)); c.y = Math.max(c.y, footGround(c.x, c.z) + 1); camera.position.copy(c); camera.up.set(0, 1, 0); camera.lookAt(w(L(1.0, -0.22, -1.3))); camera.fov = 44 * (1 + 0.5 * clamp(1 - camera.aspect, 0, 0.6)); camera.updateProjectionMatrix();
     } else {
-      const start = outSpot();
+      CARGO.stowed(); const start = outSpot();
       if (t < 0.4) { pos.copy(start); yaw = yaw0 + Math.PI / 2 - 0.4; o.crouch = 0.6 * Math.sin(t / 0.4 * Math.PI); }
       else if (t < 0.85) { const s = (t - 0.4) / 0.45; pos.lerpVectors(start, w(WING_OUT), s); pos.y += Math.sin(s * Math.PI) * 0.5; o.step = Math.sin(s * Math.PI) * 0.7; yaw = yaw0 + Math.PI / 2 - 0.4 * (1 - s); }
       else if (t < 1.3) { const s = (t - 0.85) / 0.45; pos.lerpVectors(w(WING_OUT), w(WING_IN), s); o.walk = 1; fig.ph += dt * 8; yaw = yaw0 + Math.PI / 2; }
